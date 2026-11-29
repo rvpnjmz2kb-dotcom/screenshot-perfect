@@ -14,13 +14,634 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      assets: {
+        Row: {
+          base_asset: string
+          category: string
+          change_24h: number
+          created_at: string
+          funding_rate: number
+          instrument_type: string
+          is_tradable: boolean
+          market_cap: number
+          name: string
+          price: number
+          quote_asset: string
+          symbol: string
+          updated_at: string
+          volume_24h: number
+        }
+        Insert: {
+          base_asset: string
+          category: string
+          change_24h?: number
+          created_at?: string
+          funding_rate?: number
+          instrument_type: string
+          is_tradable?: boolean
+          market_cap?: number
+          name: string
+          price: number
+          quote_asset?: string
+          symbol: string
+          updated_at?: string
+          volume_24h?: number
+        }
+        Update: {
+          base_asset?: string
+          category?: string
+          change_24h?: number
+          created_at?: string
+          funding_rate?: number
+          instrument_type?: string
+          is_tradable?: boolean
+          market_cap?: number
+          name?: string
+          price?: number
+          quote_asset?: string
+          symbol?: string
+          updated_at?: string
+          volume_24h?: number
+        }
+        Relationships: []
+      }
+      balances: {
+        Row: {
+          available: number
+          currency: string
+          id: string
+          initial_balance: number
+          portfolio_id: string
+          reserved: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          available?: number
+          currency?: string
+          id?: string
+          initial_balance?: number
+          portfolio_id: string
+          reserved?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          available?: number
+          currency?: string
+          id?: string
+          initial_balance?: number
+          portfolio_id?: string
+          reserved?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "balances_portfolio_id_fkey"
+            columns: ["portfolio_id"]
+            isOneToOne: true
+            referencedRelation: "portfolios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "balances_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          read_at: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          asset_symbol: string
+          created_at: string
+          fee: number
+          filled_price: number | null
+          id: string
+          leverage: number
+          limit_price: number | null
+          notional: number
+          order_type: string
+          quantity: number
+          side: string
+          status: string
+          stop_loss: number | null
+          take_profit: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          asset_symbol: string
+          created_at?: string
+          fee?: number
+          filled_price?: number | null
+          id?: string
+          leverage?: number
+          limit_price?: number | null
+          notional: number
+          order_type: string
+          quantity: number
+          side: string
+          status: string
+          stop_loss?: number | null
+          take_profit?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          asset_symbol?: string
+          created_at?: string
+          fee?: number
+          filled_price?: number | null
+          id?: string
+          leverage?: number
+          limit_price?: number | null
+          notional?: number
+          order_type?: string
+          quantity?: number
+          side?: string
+          status?: string
+          stop_loss?: number | null
+          take_profit?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_asset_symbol_fkey"
+            columns: ["asset_symbol"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["symbol"]
+          },
+          {
+            foreignKeyName: "orders_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      portfolios: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portfolios_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      positions: {
+        Row: {
+          asset_symbol: string
+          close_price: number | null
+          closed_at: string | null
+          entry_price: number
+          id: string
+          leverage: number
+          margin: number
+          mark_price: number
+          opened_at: string
+          quantity: number
+          realized_pnl: number
+          side: string
+          status: string
+          stop_loss: number | null
+          take_profit: number | null
+          user_id: string
+        }
+        Insert: {
+          asset_symbol: string
+          close_price?: number | null
+          closed_at?: string | null
+          entry_price: number
+          id?: string
+          leverage?: number
+          margin: number
+          mark_price: number
+          opened_at?: string
+          quantity: number
+          realized_pnl?: number
+          side: string
+          status?: string
+          stop_loss?: number | null
+          take_profit?: number | null
+          user_id: string
+        }
+        Update: {
+          asset_symbol?: string
+          close_price?: number | null
+          closed_at?: string | null
+          entry_price?: number
+          id?: string
+          leverage?: number
+          margin?: number
+          mark_price?: number
+          opened_at?: string
+          quantity?: number
+          realized_pnl?: number
+          side?: string
+          status?: string
+          stop_loss?: number | null
+          take_profit?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "positions_asset_symbol_fkey"
+            columns: ["asset_symbol"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["symbol"]
+          },
+          {
+            foreignKeyName: "positions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      price_history: {
+        Row: {
+          asset_symbol: string
+          candle_time: string
+          close: number
+          high: number
+          id: number
+          low: number
+          open: number
+          timeframe: string
+          volume: number
+        }
+        Insert: {
+          asset_symbol: string
+          candle_time: string
+          close: number
+          high: number
+          id?: number
+          low: number
+          open: number
+          timeframe: string
+          volume?: number
+        }
+        Update: {
+          asset_symbol?: string
+          candle_time?: string
+          close?: number
+          high?: number
+          id?: number
+          low?: number
+          open?: number
+          timeframe?: string
+          volume?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "price_history_asset_symbol_fkey"
+            columns: ["asset_symbol"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["symbol"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string
+          email: string | null
+          id: string
+          preferences: Json
+          updated_at: string
+          username: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string
+          email?: string | null
+          id: string
+          preferences?: Json
+          updated_at?: string
+          username: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string
+          email?: string | null
+          id?: string
+          preferences?: Json
+          updated_at?: string
+          username?: string
+        }
+        Relationships: []
+      }
+      strategies: {
+        Row: {
+          asset_symbol: string | null
+          created_at: string
+          description: string
+          id: string
+          leverage: number
+          name: string
+          position_size: number
+          side: string
+          status: string
+          stop_loss: number | null
+          take_profit: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          asset_symbol?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          leverage?: number
+          name: string
+          position_size?: number
+          side?: string
+          status?: string
+          stop_loss?: number | null
+          take_profit?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          asset_symbol?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          leverage?: number
+          name?: string
+          position_size?: number
+          side?: string
+          status?: string
+          stop_loss?: number | null
+          take_profit?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "strategies_asset_symbol_fkey"
+            columns: ["asset_symbol"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["symbol"]
+          },
+          {
+            foreignKeyName: "strategies_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      strategy_conditions: {
+        Row: {
+          condition_type: string
+          created_at: string
+          id: string
+          metric: string
+          operator: string
+          strategy_id: string
+          user_id: string
+          value: number
+        }
+        Insert: {
+          condition_type: string
+          created_at?: string
+          id?: string
+          metric: string
+          operator: string
+          strategy_id: string
+          user_id: string
+          value: number
+        }
+        Update: {
+          condition_type?: string
+          created_at?: string
+          id?: string
+          metric?: string
+          operator?: string
+          strategy_id?: string
+          user_id?: string
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "strategy_conditions_strategy_id_fkey"
+            columns: ["strategy_id"]
+            isOneToOne: false
+            referencedRelation: "strategies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "strategy_conditions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trades: {
+        Row: {
+          action: string
+          asset_symbol: string
+          created_at: string
+          fee: number
+          id: string
+          notional: number
+          order_id: string | null
+          position_id: string
+          price: number
+          quantity: number
+          realized_pnl: number
+          side: string
+          user_id: string
+        }
+        Insert: {
+          action: string
+          asset_symbol: string
+          created_at?: string
+          fee?: number
+          id?: string
+          notional: number
+          order_id?: string | null
+          position_id: string
+          price: number
+          quantity: number
+          realized_pnl?: number
+          side: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          asset_symbol?: string
+          created_at?: string
+          fee?: number
+          id?: string
+          notional?: number
+          order_id?: string | null
+          position_id?: string
+          price?: number
+          quantity?: number
+          realized_pnl?: number
+          side?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trades_asset_symbol_fkey"
+            columns: ["asset_symbol"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["symbol"]
+          },
+          {
+            foreignKeyName: "trades_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trades_position_id_fkey"
+            columns: ["position_id"]
+            isOneToOne: false
+            referencedRelation: "positions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trades_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      watchlists: {
+        Row: {
+          asset_symbol: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          asset_symbol: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          asset_symbol?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "watchlists_asset_symbol_fkey"
+            columns: ["asset_symbol"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["symbol"]
+          },
+          {
+            foreignKeyName: "watchlists_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      paper_cancel_order: { Args: { p_order_id: string }; Returns: Json }
+      paper_close_position: { Args: { p_position_id: string }; Returns: Json }
+      paper_place_order: {
+        Args: {
+          p_asset_symbol: string
+          p_leverage?: number
+          p_limit_price?: number
+          p_notional: number
+          p_order_type: string
+          p_side: string
+          p_stop_loss?: number
+          p_take_profit?: number
+        }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never
