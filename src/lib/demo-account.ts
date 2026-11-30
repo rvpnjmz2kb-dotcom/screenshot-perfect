@@ -156,6 +156,47 @@ export function requestDemoWithdrawal(amount: number, destination: string) {
 }
 
 
+
+const WALLET_SEEDED_KEY = "kyven-demo-wallet-seeded-v1";
+
+/** One-time paper allocation so a fresh demo wallet opens with separate crypto balances. */
+export function seedDemoWallet(prices: Record<string, number>) {
+  if (typeof window === "undefined" || window.localStorage.getItem(WALLET_SEEDED_KEY)) return false;
+  const account = getDemoAccount();
+  if (account.holdings.length > 0 || account.balance <= 0) {
+    window.localStorage.setItem(WALLET_SEEDED_KEY, "1");
+    return false;
+  }
+  const targets = [
+    { symbol: "BTC", weight: 0.30 },
+    { symbol: "ETH", weight: 0.25 },
+    { symbol: "SOL", weight: 0.20 },
+    { symbol: "XRP", weight: 0.15 },
+    { symbol: "DOGE", weight: 0.10 },
+  ].filter((item) => Number.isFinite(prices[item.symbol]) && prices[item.symbol] > 0);
+  if (targets.length === 0) return false;
+  const weightTotal = targets.reduce((sum, item) => sum + item.weight, 0);
+  const invested = account.balance * 0.8;
+  const now = new Date().toISOString();
+  const holdings: DemoHolding[] = targets.map((item) => {
+    const amount = invested * item.weight / weightTotal;
+    const price = prices[item.symbol];
+    return { symbol: item.symbol, quantity: amount / price, averageBuyPrice: price, updatedAt: now };
+  });
+  const event: DemoEvent = {
+    id: `evt-wallet-${Date.now()}`,
+    type: "trade",
+    title: "Created demo crypto allocation",
+    detail: "Simulated BTC, ETH, SOL, XRP and DOGE balances",
+    amount: -invested,
+    status: "Completed",
+    createdAt: now,
+  };
+  publish({ ...account, balance: account.balance - invested, holdings, events: [event, ...account.events] });
+  window.localStorage.setItem(WALLET_SEEDED_KEY, "1");
+  return true;
+}
+
 export function addDemoHolding(symbol: string, quantity: number, averageBuyPrice: number) {
   const account = getDemoAccount();
   const cleanSymbol = symbol.trim().toUpperCase();
