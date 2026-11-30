@@ -36,7 +36,19 @@ export function KyvenShell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-3"><div className="lg:hidden grid h-8 w-8 place-items-center rounded-lg bg-white text-black font-black">K</div><div className="relative hidden sm:block"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/25" /><input className="h-9 w-64 rounded-lg border border-white/[0.07] bg-white/[0.03] pl-9 pr-3 text-sm outline-none placeholder:text-white/25 focus:border-white/15" placeholder="Search markets..." /></div></div>
           <div className="flex items-center gap-2"><button className="grid h-9 w-9 place-items-center rounded-lg border border-white/[0.07] text-white/45 hover:bg-white/[0.05]"><Bell className="h-4 w-4" /></button><button className="hidden h-9 items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 text-xs font-medium sm:flex"><span className="h-2 w-2 rounded-full bg-emerald-400" /> Demo</button><div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-xs font-bold">J</div></div>
         </header>
-        <main>{children}</main>
+        <main className="pb-20 lg:pb-0">{children}</main>
+        <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-1 overflow-x-auto border-t border-white/[0.08] bg-[#0b0c10]/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden">
+          {[...nav, { label: "Settings", to: "/settings", icon: Settings }].map((item) => {
+            const active = item.to === "/" ? location.pathname === "/" : location.pathname.startsWith(item.to);
+            const Icon = item.icon;
+            return (
+              <Link key={item.label} to={item.to} className={`flex min-w-[70px] flex-1 flex-col items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[10px] transition ${active ? "text-white" : "text-white/40"}`}>
+                <Icon className={`h-[18px] w-[18px] ${active ? "text-white" : "text-white/45"}`} />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
       </div>
     </div>
   );
