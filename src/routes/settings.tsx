@@ -1,28 +1,75 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Shield, User, Bell, CheckCircle2, Smartphone, KeyRound, FileCheck2 } from "lucide-react";
+import { Bell, CheckCircle2, FileCheck2, KeyRound, Shield, Smartphone, User } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 
-export const Route=createFileRoute("/settings")({component:Settings});
+export const Route = createFileRoute("/settings")({ component: Settings });
 
-function Settings(){
-  const [twoFA,setTwoFA]=useState(false);
-  const [saved,setSaved]=useState(false);
-  return <KyvenShell><div className="mx-auto max-w-[1000px] p-5 sm:p-8">
-    <h1 className="text-3xl font-semibold">Settings</h1><p className="mt-2 text-sm text-white/40">Manage your Kyven account and security.</p>
+type Profile = { name: string; email: string };
+type Notifications = { fills: boolean; prices: boolean; security: boolean };
+
+function readStored<T,>(key: string, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const value = window.localStorage.getItem(key);
+    return value ? { ...fallback, ...JSON.parse(value) } : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function Settings() {
+  const [profile, setProfile] = useState<Profile>(() => readStored("kyven-profile-v1", { name: "", email: "" }));
+  const [notifications, setNotifications] = useState<Notifications>(() => readStored("kyven-notifications-v1", { fills: true, prices: true, security: true }));
+  const [saved, setSaved] = useState(false);
+  const [notice, setNotice] = useState("");
+
+  function saveProfile() {
+    if (!profile.name.trim()) { setNotice("Please enter your name."); return; }
+    if (profile.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)) { setNotice("Enter a valid email address."); return; }
+    window.localStorage.setItem("kyven-profile-v1", JSON.stringify({ name: profile.name.trim(), email: profile.email.trim() }));
+    setNotice("");
+    setSaved(true);
+  }
+
+  function updateNotification(key: keyof Notifications, value: boolean) {
+    const next = { ...notifications, [key]: value };
+    setNotifications(next);
+    window.localStorage.setItem("kyven-notifications-v1", JSON.stringify(next));
+  }
+
+  return <KyvenShell><div className="mx-auto max-w-[1000px] p-4 sm:p-8">
+    <div><p className="text-xs font-medium uppercase tracking-[.18em] text-white/30">Preferences</p><h1 className="mt-2 text-3xl font-semibold">Settings</h1><p className="mt-2 text-sm text-white/40">Manage your local profile preferences and notification settings.</p></div>
+
     <section className="mt-8 rounded-2xl border border-white/[.07] bg-white/[.025] p-5 sm:p-6">
-      <div className="flex items-center gap-3"><User className="h-5 w-5 text-white/45"/><div><h2 className="font-medium">Profile</h2><p className="text-xs text-white/35">Your account information</p></div></div>
-      <div className="mt-5 grid gap-4 sm:grid-cols-2"><label className="text-xs text-white/45">Full name<input defaultValue="Jay" className="mt-2 w-full rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none"/></label><label className="text-xs text-white/45">Email<input defaultValue="jay@example.com" className="mt-2 w-full rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none"/></label></div>
-      <button onClick={()=>{setSaved(true);setTimeout(()=>setSaved(false),1500)}} className="mt-4 rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-black">{saved?"Saved":"Save changes"}</button>
+      <div className="flex items-center gap-3"><User className="h-5 w-5 text-white/45"/><div><h2 className="font-medium">Profile</h2><p className="text-xs text-white/35">Basic details saved on this device</p></div></div>
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <label className="text-xs text-white/45">Full name<input value={profile.name} onChange={event=>setProfile(current=>({...current,name:event.target.value}))} placeholder="Enter your name" autoComplete="name" className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-white outline-none placeholder:text-white/20 focus:border-white/25"/></label>
+        <label className="text-xs text-white/45">Email address<input type="email" value={profile.email} onChange={event=>setProfile(current=>({...current,email:event.target.value}))} placeholder="you@example.com" autoComplete="email" className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-white outline-none placeholder:text-white/20 focus:border-white/25"/></label>
+      </div>
+      {notice && <p className="mt-3 text-xs text-amber-300">{notice}</p>}
+      <div className="mt-4 flex flex-wrap items-center gap-3"><button onClick={saveProfile} className="rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-black hover:bg-white/90">{saved ? "Saved" : "Save changes"}</button>{saved && <span className="inline-flex items-center gap-1.5 text-xs text-emerald-400"><CheckCircle2 className="h-3.5 w-3.5"/>Saved on this device</span>}</div>
     </section>
+
     <section className="mt-4 rounded-2xl border border-white/[.07] bg-white/[.025] p-5 sm:p-6">
-      <div className="flex items-center gap-3"><FileCheck2 className="h-5 w-5 text-white/45"/><div><h2 className="font-medium">Identity verification</h2><p className="text-xs text-white/35">Complete verification before advanced account features.</p></div></div>
-      <div className="mt-5 flex items-center justify-between rounded-xl border border-white/10 bg-white/[.02] p-4"><div><p className="text-sm font-medium">KYC status</p><p className="mt-1 text-xs text-amber-400">Not verified</p></div><button className="rounded-lg bg-white px-4 py-2 text-xs font-semibold text-black">Start verification</button></div>
+      <div className="flex items-center gap-3"><FileCheck2 className="h-5 w-5 text-white/45"/><div><h2 className="font-medium">Identity verification</h2><p className="text-xs text-white/35">Verification will be required before any future live-account features.</p></div></div>
+      <div className="mt-5 flex flex-col gap-3 rounded-xl border border-white/10 bg-white/[.02] p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-medium">Verification provider</p><p className="mt-1 text-xs text-amber-300">Not connected</p><p className="mt-1 text-xs text-white/30">KYC onboarding is not available in this demo.</p></div><span className="w-fit rounded-lg border border-white/10 px-3 py-2 text-xs text-white/35">Coming later</span></div>
     </section>
+
     <section className="mt-4 rounded-2xl border border-white/[.07] bg-white/[.025] p-5 sm:p-6">
-      <div className="flex items-center gap-3"><Shield className="h-5 w-5 text-white/45"/><div><h2 className="font-medium">Security</h2><p className="text-xs text-white/35">Protect your account.</p></div></div>
-      <div className="mt-5 divide-y divide-white/10"><div className="flex items-center justify-between py-4"><div className="flex items-center gap-3"><Smartphone className="h-4 w-4 text-white/35"/><div><p className="text-sm">Two-factor authentication</p><p className="text-xs text-white/30">Add an extra sign-in step.</p></div></div><button onClick={()=>setTwoFA(!twoFA)} className={`rounded-full px-3 py-1.5 text-xs font-medium ${twoFA?"bg-emerald-400/15 text-emerald-400":"bg-white/10 text-white/50"}`}>{twoFA?"Enabled":"Enable"}</button></div><div className="flex items-center gap-3 py-4"><KeyRound className="h-4 w-4 text-white/35"/><div><p className="text-sm">Password</p><p className="text-xs text-white/30">Last changed recently.</p></div><button className="ml-auto rounded-lg border border-white/10 px-3 py-2 text-xs">Change</button></div></div>
+      <div className="flex items-center gap-3"><Shield className="h-5 w-5 text-white/45"/><div><h2 className="font-medium">Security</h2><p className="text-xs text-white/35">Account security integrations are not connected yet.</p></div></div>
+      <div className="mt-5 divide-y divide-white/10">
+        <div className="flex items-center gap-3 py-4"><Smartphone className="h-4 w-4 shrink-0 text-white/35"/><div className="min-w-0"><p className="text-sm">Two-factor authentication</p><p className="mt-1 text-xs text-white/30">Requires a secure authentication backend.</p></div><span className="ml-auto shrink-0 rounded-full bg-amber-400/10 px-3 py-1.5 text-xs text-amber-300">Not configured</span></div>
+        <div className="flex items-center gap-3 py-4"><KeyRound className="h-4 w-4 shrink-0 text-white/35"/><div className="min-w-0"><p className="text-sm">Password management</p><p className="mt-1 text-xs text-white/30">Sign-in and password reset are not connected in this prototype.</p></div><span className="ml-auto shrink-0 rounded-lg border border-white/10 px-3 py-2 text-xs text-white/35">Unavailable</span></div>
+      </div>
     </section>
-    <section className="mt-4 rounded-2xl border border-white/[.07] bg-white/[.025] p-5 sm:p-6"><div className="flex items-center gap-3"><Bell className="h-5 w-5 text-white/45"/><div><h2 className="font-medium">Notifications</h2><p className="text-xs text-white/35">Trade alerts and market updates.</p></div></div><div className="mt-5 space-y-3"><label className="flex items-center justify-between rounded-xl border border-white/10 p-4 text-sm">Trade fills<input type="checkbox" defaultChecked/></label><label className="flex items-center justify-between rounded-xl border border-white/10 p-4 text-sm">Price alerts<input type="checkbox" defaultChecked/></label><label className="flex items-center justify-between rounded-xl border border-white/10 p-4 text-sm">Security alerts<input type="checkbox" defaultChecked/></label></div></section>
-  </div></KyvenShell>
+
+    <section className="mt-4 rounded-2xl border border-white/[.07] bg-white/[.025] p-5 sm:p-6">
+      <div className="flex items-center gap-3"><Bell className="h-5 w-5 text-white/45"/><div><h2 className="font-medium">Notification preferences</h2><p className="text-xs text-white/35">Choose which alerts you want enabled in the interface.</p></div></div>
+      <div className="mt-5 space-y-3">
+        {([{key:"fills",title:"Trade fills",description:"Alerts when a demo order is placed or closed."},{key:"prices",title:"Price alerts",description:"Market movement and price-watch notifications."},{key:"security",title:"Security alerts",description:"Important account and security notices."}] as const).map(item=><label key={item.key} className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-white/10 p-4 transition hover:bg-white/[.025]"><span><span className="block text-sm">{item.title}</span><span className="mt-1 block text-xs text-white/30">{item.description}</span></span><input type="checkbox" checked={notifications[item.key]} onChange={event=>updateNotification(item.key,event.target.checked)} className="h-4 w-4 shrink-0 accent-white"/></label>)}
+      </div>
+      <p className="mt-4 text-[10px] text-white/25">Preferences are stored in this browser. Push and email delivery are not connected.</p>
+    </section>
+  </div></KyvenShell>;
 }
