@@ -9,6 +9,8 @@ export type DemoPosition = {
   leverage: number;
   margin: number;
   openedAt: string;
+  stopLoss?: number | null;
+  takeProfit?: number | null;
 };
 
 export type DemoHolding = { symbol: string; quantity: number; averageBuyPrice: number; updatedAt: string; };
@@ -132,6 +134,18 @@ export function cancelDemoLimitOrder(id: string) {
   const now = new Date().toISOString();
   const event: DemoEvent = { id: `evt-${Date.now()}`, type: "trade", title: `Cancelled limit order ${order.symbol}`, detail: `${order.side} ${order.quantity} at ${formatUsd(order.limitPrice)} · Demo order`, amount: 0, status: "Completed", createdAt: now };
   publish({ ...account, pendingOrders: account.pendingOrders.filter((item) => item.id !== id), events: [event, ...account.events] });
+}
+
+export function updateDemoPositionRisk(id: string, stopLoss: number | null, takeProfit: number | null) {
+  const account = getDemoAccount();
+  const position = account.positions.find((item) => item.id === id);
+  if (!position) return "Position not found.";
+  if (stopLoss !== null && (!Number.isFinite(stopLoss) || stopLoss <= 0)) return "Enter a valid stop-loss price.";
+  if (takeProfit !== null && (!Number.isFinite(takeProfit) || takeProfit <= 0)) return "Enter a valid take-profit price.";
+  if (position.side === "Buy" && stopLoss !== null && takeProfit !== null && stopLoss >= takeProfit) return "For a long position, stop loss must be below take profit.";
+  if (position.side === "Sell" && stopLoss !== null && takeProfit !== null && stopLoss <= takeProfit) return "For a short position, stop loss must be above take profit.";
+  publish({ ...account, positions: account.positions.map((item) => item.id === id ? { ...item, stopLoss, takeProfit } : item) });
+  return null;
 }
 
 export function closeDemoPosition(id: string, markPrice?: number) {
