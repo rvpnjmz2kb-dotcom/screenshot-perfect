@@ -15,7 +15,7 @@ export type DemoPosition = {
 
 export type DemoHolding = { symbol: string; quantity: number; averageBuyPrice: number; updatedAt: string; };
 
-export type PendingDemoOrder = { id: string; symbol: string; side: "Buy" | "Sell"; quantity: number; limitPrice: number; leverage: number; margin: number; createdAt: string; };
+export type PendingDemoOrder = { id: string; symbol: string; side: "Buy" | "Sell"; quantity: number; limitPrice: number; leverage: number; margin: number; createdAt: string; stopLoss?: number | null; takeProfit?: number | null; };
 
 export type DemoEvent = {
   id: string;
@@ -91,17 +91,21 @@ export function useDemoAccount() {
   return useSyncExternalStore(subscribe, getDemoAccount, () => initial);
 }
 
-export function placeDemoOrder(side: "Buy" | "Sell", quantity: number, leverage: number, symbol = "BTC/USDT", price = 91842.2) {
+export function placeDemoOrder(side: "Buy" | "Sell", quantity: number, leverage: number, symbol = "BTC/USDT", price = 91842.2, stopLoss: number | null = null, takeProfit: number | null = null) {
   const account = getDemoAccount();
   if (!Number.isFinite(price) || price <= 0) return "Market price is unavailable. Try again shortly.";
   if (!Number.isFinite(quantity) || quantity <= 0) return "Enter a valid order size.";
+  if (stopLoss !== null && (!Number.isFinite(stopLoss) || stopLoss <= 0)) return "Enter a valid stop-loss price.";
+  if (takeProfit !== null && (!Number.isFinite(takeProfit) || takeProfit <= 0)) return "Enter a valid take-profit price.";
+  if (side === "Buy" && ((stopLoss !== null && stopLoss >= price) || (takeProfit !== null && takeProfit <= price))) return "For a long trade, stop loss must be below entry and take profit above entry.";
+  if (side === "Sell" && ((stopLoss !== null && stopLoss <= price) || (takeProfit !== null && takeProfit >= price))) return "For a short trade, stop loss must be above entry and take profit below entry.";
   if (quantity > 100000000) return "Demo order size is too large.";
   const notional = quantity * price;
   const margin = notional / leverage;
   if (margin > account.balance) return "Insufficient demo balance for this order.";
   const now = new Date().toISOString();
   const id = `pos-${Date.now()}`;
-  const position: DemoPosition = { id, symbol, side, quantity, entryPrice: price, leverage, margin, openedAt: now };
+  const position: DemoPosition = { id, symbol, side, quantity, entryPrice: price, leverage, margin, openedAt: now, stopLoss, takeProfit };
   const event: DemoEvent = {
     id: `evt-${Date.now()}`, type: "position",
     title: `${side === "Buy" ? "Opened long" : "Opened short"} ${quantity} ${symbol.split("/")[0]} ${symbol}`,
@@ -113,15 +117,19 @@ export function placeDemoOrder(side: "Buy" | "Sell", quantity: number, leverage:
 }
 
 
-export function placeDemoLimitOrder(side: "Buy" | "Sell", quantity: number, leverage: number, symbol: string, limitPrice: number) {
+export function placeDemoLimitOrder(side: "Buy" | "Sell", quantity: number, leverage: number, symbol: string, limitPrice: number, stopLoss: number | null = null, takeProfit: number | null = null) {
   const account = getDemoAccount();
   if (!Number.isFinite(limitPrice) || limitPrice <= 0) return "Enter a valid limit price.";
   if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 100000000) return "Enter a valid order size.";
+  if (stopLoss !== null && (!Number.isFinite(stopLoss) || stopLoss <= 0)) return "Enter a valid stop-loss price.";
+  if (takeProfit !== null && (!Number.isFinite(takeProfit) || takeProfit <= 0)) return "Enter a valid take-profit price.";
+  if (side === "Buy" && ((stopLoss !== null && stopLoss >= limitPrice) || (takeProfit !== null && takeProfit <= limitPrice))) return "For a long limit order, stop loss must be below limit price and take profit above it.";
+  if (side === "Sell" && ((stopLoss !== null && stopLoss <= limitPrice) || (takeProfit !== null && takeProfit >= limitPrice))) return "For a short limit order, stop loss must be above limit price and take profit below it.";
   if (!Number.isFinite(leverage) || leverage < 1 || leverage > 100) return "Choose valid leverage.";
   const margin = quantity * limitPrice / leverage;
   if (margin > account.balance) return "Insufficient demo balance for this limit order.";
   const now = new Date().toISOString();
-  const order: PendingDemoOrder = { id: `limit-${Date.now()}`, symbol, side, quantity, limitPrice, leverage, margin, createdAt: now };
+  const order: PendingDemoOrder = { id: `limit-${Date.now()}`, symbol, side, quantity, limitPrice, leverage, margin, createdAt: now, stopLoss, takeProfit };
   const event: DemoEvent = { id: `evt-${Date.now()}`, type: "position", title: `Placed ${side.toLowerCase()} limit order ${symbol}`, detail: `${quantity} ${symbol.split("/")[0]} at ${formatUsd(limitPrice)} · ${leverage}x · Demo pending`, amount: 0, status: "Pending", createdAt: now };
   publish({ ...account, pendingOrders: [order, ...account.pendingOrders], events: [event, ...account.events] });
   return null;
