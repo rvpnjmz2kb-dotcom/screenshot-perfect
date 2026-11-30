@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronDown, Eye, EyeOff } from "lucide-react";
 import { getCountries, getCountryCallingCode, type CountryCode } from "libphonenumber-js";
 import { supabase } from "@/integrations/supabase/client";
+import { currencyForCountry, supportedCurrencies } from "@/lib/currencies";
 
 type AuthPageProps = { mode: "login" | "signup" };
 
@@ -44,7 +45,7 @@ export function AuthPage({ mode }: AuthPageProps) {
   const countryNames = typeof Intl !== "undefined" && "DisplayNames" in Intl ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
   const selectedDialCode = getCountryCallingCode(country);
   const [phone, setPhone] = useState("");
-  const [currency, setCurrency] = useState("USD");
+  const [currency, setCurrency] = useState(() => currencyForCountry("NG"));
   const [referral, setReferral] = useState("");
   const [password, setPassword] = useState("");
   const [repeatPassword, setRepeatPassword] = useState("");
@@ -135,7 +136,7 @@ export function AuthPage({ mode }: AuthPageProps) {
                 </div>
                 <input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email address" className={field}/>
                 <div className="relative">
-                  <select required value={country} onChange={e=>setCountry(e.target.value as CountryCode)} className={selectField}>
+                  <select required value={country} onChange={e=>{ const nextCountry=e.target.value as CountryCode; setCountry(nextCountry); setCurrency(currencyForCountry(nextCountry)); }} className={selectField}>
                     {getCountries().map(code=><option key={code} value={code}>{countryNames?.of(code) ?? code} (+{getCountryCallingCode(code)})</option>)}
                   </select>
                   <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-white/80"/>
@@ -153,10 +154,9 @@ export function AuthPage({ mode }: AuthPageProps) {
                   <button type="button" onClick={()=>setShowRepeatPassword(!showRepeatPassword)} aria-label={showRepeatPassword?"Hide password":"Show password"} className={eyeButton}>{showRepeatPassword?<EyeOff className="h-5 w-5"/>:<Eye className="h-5 w-5"/>}</button>
                 </div>
                 <div className="relative">
-                  <select value={currency} onChange={e=>setCurrency(e.target.value)} className={selectField}>
-                    <option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option><option>NGN</option><option>JPY</option>
+                  <select aria-label="Account currency" value={currency} onChange={e=>setCurrency(e.target.value)} className={selectField+" pl-4"}>
+                    {supportedCurrencies.map(item=><option key={item.code} value={item.code}>{item.name} ({item.code})</option>)}
                   </select>
-                  <span className="pointer-events-none absolute left-[52px] top-1/2 -translate-y-1/2 text-[16px] text-white/45">(Account currency)</span>
                   <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-white/80"/>
                 </div>
                 <details className="group">
