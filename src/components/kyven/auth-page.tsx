@@ -40,7 +40,7 @@ export function AuthPage({ mode }: AuthPageProps) {
   const [lastName, setLastName] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [country: countryNames?.of(country) ?? country, setCountry] = useState<CountryCode>("NG");
+  const [country, setCountry] = useState<CountryCode>("NG");
   const countryNames = typeof Intl !== "undefined" && "DisplayNames" in Intl ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
   const selectedDialCode = getCountryCallingCode(country);
   const [phone, setPhone] = useState("");
@@ -54,7 +54,7 @@ export function AuthPage({ mode }: AuthPageProps) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  const selectedCountry = useMemo(() => countries.find(([name]) => name === country), [country]);
+  const selectedCountry = useMemo(() => countries.find(([, code]) => code === country), [country]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -74,7 +74,7 @@ export function AuthPage({ mode }: AuthPageProps) {
               full_name: fullName,
               first_name: firstName.trim(),
               last_name: lastName.trim(),
-              country,
+              country: countryNames?.of(country) ?? country,
               phone: phone.trim(),
               phone_country_code: selectedCountry?.[2] ?? "",
               account_currency: currency,
