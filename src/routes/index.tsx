@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowDownToLine, ArrowUpFromLine, ArrowUpRight, ChevronRight, Eye, EyeOff, Flame, Plus, Repeat2, TrendingDown, TrendingUp, Wallet, Zap, LineChart, MoreHorizontal } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, ArrowUpRight, ChevronRight, Eye, EyeOff, Flame, Plus, Repeat2, TrendingDown, TrendingUp, Wallet, Zap, LineChart } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { formatEventTime, formatUsd, useDemoAccount } from "@/lib/demo-account";
 import { formatCompactUsd, formatMarketPrice, useMarketData } from "@/lib/market-data";
@@ -37,7 +37,7 @@ function Dashboard() {
   const recentEvents = account.events.slice(0, 5);
 
   return <KyvenShell><div className="mx-auto max-w-[1500px] p-4 sm:p-6 lg:p-8">
-    <div className="mb-5 flex items-center justify-between"><div><p className="text-xs font-medium uppercase tracking-[0.16em] text-white/35">Your account</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">Dashboard</h1></div><Link to="/activity" className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.04] text-white/55 hover:bg-white/[0.08]"><MoreHorizontal className="h-5 w-5"/></Link></div>
+    
 
     <section className="rounded-3xl border border-white/[0.06] bg-[#0b0c10] p-5 sm:p-7">
       <div className="flex items-start justify-between gap-3"><div><div className="flex items-center gap-2 text-sm font-medium text-white/45">Total Balance <button onClick={() => setBalanceVisible(!balanceVisible)} aria-label={balanceVisible ? "Hide balance" : "Show balance"} className="text-white/40 hover:text-white">{balanceVisible ? <Eye className="h-4 w-4"/> : <EyeOff className="h-4 w-4"/>}</button></div><p className="mt-2 text-4xl font-semibold tracking-tight tabular-nums">{balanceVisible ? formatUsd(equity) : "••••••"}</p><p className="mt-1 text-xs text-white/30">Demo account · {isLive ? "Market prices updated" : "Indicative prices"}</p></div><Link to="/portfolio" className="mt-1 text-white/45 hover:text-white"><Wallet className="h-5 w-5"/></Link></div>
