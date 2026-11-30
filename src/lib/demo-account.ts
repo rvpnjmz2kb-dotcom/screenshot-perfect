@@ -11,6 +11,8 @@ export type DemoPosition = {
   openedAt: string;
 };
 
+export type DemoHolding = { symbol: string; quantity: number; averageBuyPrice: number; updatedAt: string; };
+
 export type DemoEvent = {
   id: string;
   type: "trade" | "position" | "deposit" | "withdraw";
@@ -25,10 +27,11 @@ export type DemoAccount = {
   balance: number;
   positions: DemoPosition[];
   events: DemoEvent[];
+  holdings: DemoHolding[];
 };
 
 const KEY = "kyven-demo-account-v1";
-const initial: DemoAccount = { balance: 25000, positions: [], events: [] };
+const initial: DemoAccount = { balance: 25000, positions: [], events: [], holdings: [] };
 const listeners = new Set<() => void>();
 let cached: DemoAccount | null = null;
 
@@ -42,6 +45,7 @@ function read(): DemoAccount {
       balance: typeof parsed.balance === "number" ? parsed.balance : initial.balance,
       positions: Array.isArray(parsed.positions) ? parsed.positions : [],
       events: Array.isArray(parsed.events) ? parsed.events : [],
+      holdings: Array.isArray(parsed.holdings) ? parsed.holdings : [],
     };
   } catch {
     return initial;
@@ -149,4 +153,30 @@ export function requestDemoWithdrawal(amount: number, destination: string) {
   const event: DemoEvent = { id: `evt-${Date.now()}`, type: "withdraw", title: "Demo withdrawal request", detail: destination || "Demo request · no funds transferred", amount: -amount, status: "Pending", createdAt: now };
   publish({ ...account, events: [event, ...account.events] });
   return null;
+}
+
+
+export function addDemoHolding(symbol: string, quantity: number, averageBuyPrice: number) {
+  const account = getDemoAccount();
+  const cleanSymbol = symbol.trim().toUpperCase();
+  if (!cleanSymbol) return "Choose a crypto asset.";
+  if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 1e15) return "Enter a valid quantity.";
+  if (!Number.isFinite(averageBuyPrice) || averageBuyPrice <= 0 || averageBuyPrice > 1e15) return "Enter a valid average buy price.";
+  const existing = account.holdings.find((item) => item.symbol === cleanSymbol);
+  const now = new Date().toISOString();
+  const holdings = existing
+    ? account.holdings.map((item) => item.symbol !== cleanSymbol ? item : {
+        ...item,
+        averageBuyPrice: ((item.quantity * item.averageBuyPrice) + (quantity * averageBuyPrice)) / (item.quantity + quantity),
+        quantity: item.quantity + quantity,
+        updatedAt: now,
+      })
+    : [...account.holdings, { symbol: cleanSymbol, quantity, averageBuyPrice, updatedAt: now }];
+  publish({ ...account, holdings });
+  return null;
+}
+
+export function removeDemoHolding(symbol: string) {
+  const account = getDemoAccount();
+  publish({ ...account, holdings: account.holdings.filter((item) => item.symbol !== symbol) });
 }
