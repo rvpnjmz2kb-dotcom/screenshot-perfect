@@ -69,7 +69,7 @@ function LandingPage() {
             [Wallet,"Wallet & assets","Manage your crypto balances and move between supported assets."],
             [Copy,"Risk controls","Plan trades with stop-loss and take-profit levels before entering."],
             [LineChart,"Live markets","Track prices and market changes from one unified view."],
-            [Zap,"Demo trading","Practice your setups in a trading environment without real execution."],
+            [Zap,"AI trading","Use AI-powered trading tools to analyze markets and help shape your next trade. Coming soon."],
             [BarChart3,"Market discovery","Search, compare and explore crypto markets quickly."],
             [ShieldCheck,"Focused workspace","Keep markets, trades, wallet and activity connected in one account."],
           ].map(([Icon,title,body]) => <div key={String(title)} className="bg-white p-7 sm:p-8"><Icon className="h-5 w-5 text-[#111318]"/><h3 className="mt-7 text-[17px] font-semibold">{String(title)}</h3><p className="mt-2 text-sm leading-6 text-[#7c8088]">{String(body)}</p></div>)}
@@ -90,7 +90,7 @@ function LandingPage() {
 
       <section id="trade" className="mx-auto max-w-[1100px] px-5 py-20 sm:px-8 lg:py-28">
         <div className="flex flex-wrap items-end justify-between gap-5"><div><p className="text-xs font-semibold uppercase tracking-[.18em] text-[#92969e]">Markets</p><h2 className="mt-3 text-4xl font-semibold tracking-[-.045em]">Markets at a glance.</h2></div><Link to="/markets" className="text-sm font-semibold text-[#2563eb]">View all markets →</Link></div>
-        <div className="mt-10 overflow-hidden rounded-3xl border border-black/[.07] bg-white">
+        <div className="mt-10 overflow-hidden rounded-3xl border border-black/[.07] bg-white shadow-sm">
           {markets.map((a)=><div key={a.id} className="grid grid-cols-[1fr_auto] items-center gap-4 border-b border-black/[.06] px-5 py-4 last:border-0 sm:grid-cols-[1.4fr_1fr_1fr_auto] sm:px-7"><div><p className="text-sm font-semibold">{a.name}</p><p className="mt-0.5 text-[10px] uppercase text-[#999da5]">{a.symbol}/USDT</p></div><p className="hidden text-sm sm:block">{formatMarketPrice(a.current_price)}</p><p className={a.price_change_percentage_24h >= 0 ? "text-sm text-emerald-600" : "text-sm text-red-500"}>{a.price_change_percentage_24h >= 0 ? "+" : ""}{a.price_change_percentage_24h.toFixed(2)}%</p><Link to="/trade" className="rounded-full bg-[#f1f2f4] px-4 py-2 text-[11px] font-semibold">Trade</Link></div>)}
         </div>
       </section>
