@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { formatAccountCurrency } from "@/lib/account-currency";
+import { formatAccountCurrency, getAccountCurrency, getUsdToAccountRate } from "@/lib/account-currency";
 
 export type DemoPosition = {
   id: string;
@@ -90,7 +90,18 @@ function subscribe(listener: () => void) {
   };
 }
 
+function subscribeCurrency(listener: () => void) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("kyven-currency-change", listener);
+  return () => window.removeEventListener("kyven-currency-change", listener);
+}
+
+function getCurrencySnapshot() {
+  return getAccountCurrency() + ":" + getUsdToAccountRate();
+}
+
 export function useDemoAccount() {
+  useSyncExternalStore(subscribeCurrency, getCurrencySnapshot, () => "USD:1");
   return useSyncExternalStore(subscribe, getDemoAccount, () => initial);
 }
 
