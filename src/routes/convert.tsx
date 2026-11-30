@@ -21,7 +21,7 @@ function Convert() {
   const fromBalance = from==="USDT" ? account.balance : account.holdings.find(h=>h.symbol===from)?.quantity ?? 0;
   const estimated = Number(amount)>0 && fromAsset && toAsset ? Number(amount)*fromAsset.price/toAsset.price : 0;
   function setAmountPercent(percent: number) {
-    setAmount(fromBalance > 0 ? (fromBalance * percent).toFixed(8).replace(/\\.?0+$/, "") : "");
+    setAmount(fromBalance > 0 ? String(Number((fromBalance * percent).toFixed(8))) : "");
     setError(""); setMessage("");
   }
   function AssetIcon({ asset }: { asset?: typeof options[number] }) {
