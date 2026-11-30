@@ -51,11 +51,6 @@ export interface FileRoutesByFullPath {
   '/strategies': typeof StrategiesRoute
   '/activity': typeof ActivityRoute
   '/settings': typeof SettingsRoute
-  '/markets': typeof MarketsRoute
-  '/discover': typeof DiscoverRoute
-  '/strategies': typeof StrategiesRoute
-  '/activity': typeof ActivityRoute
-  '/settings': typeof SettingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
