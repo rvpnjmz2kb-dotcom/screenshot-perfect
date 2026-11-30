@@ -2,10 +2,11 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Bell, CheckCircle2, FileCheck2, KeyRound, Shield, Smartphone, User } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
+import { supportedCurrencies } from "@/lib/currencies";
 
 export const Route = createFileRoute("/settings")({ component: Settings });
 
-type Profile = { name: string; email: string };
+type Profile = { name: string; email: string; currency: string };
 type Notifications = { fills: boolean; prices: boolean; security: boolean };
 
 function readStored<T,>(key: string, fallback: T): T {
@@ -19,7 +20,7 @@ function readStored<T,>(key: string, fallback: T): T {
 }
 
 function Settings() {
-  const [profile, setProfile] = useState<Profile>(() => readStored("kyven-profile-v1", { name: "", email: "" }));
+  const [profile, setProfile] = useState<Profile>(() => readStored("kyven-profile-v1", { name: "", email: "", currency: "USD" }));
   const [notifications, setNotifications] = useState<Notifications>(() => readStored("kyven-notifications-v1", { fills: true, prices: true, security: true }));
   const [saved, setSaved] = useState(false);
   const [notice, setNotice] = useState("");
@@ -27,7 +28,7 @@ function Settings() {
   function saveProfile() {
     if (!profile.name.trim()) { setNotice("Please enter your name."); return; }
     if (profile.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)) { setNotice("Enter a valid email address."); return; }
-    window.localStorage.setItem("kyven-profile-v1", JSON.stringify({ name: profile.name.trim(), email: profile.email.trim() }));
+    window.localStorage.setItem("kyven-profile-v1", JSON.stringify({ name: profile.name.trim(), email: profile.email.trim(), currency: profile.currency }));
     setNotice("");
     setSaved(true);
   }
@@ -47,6 +48,7 @@ function Settings() {
         <label className="text-xs text-white/45">Full name<input value={profile.name} onChange={event=>setProfile(current=>({...current,name:event.target.value}))} placeholder="Enter your name" autoComplete="name" className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-white outline-none placeholder:text-white/20 focus:border-white/25"/></label>
         <label className="text-xs text-white/45">Email address<input type="email" value={profile.email} onChange={event=>setProfile(current=>({...current,email:event.target.value}))} placeholder="you@example.com" autoComplete="email" className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-white outline-none placeholder:text-white/20 focus:border-white/25"/></label>
       </div>
+      <div className="mt-4 max-w-sm"><label className="text-xs text-white/45">Account currency<select value={profile.currency} onChange={event=>setProfile(current=>({...current,currency:event.target.value}))} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#111318] px-3 text-sm text-white outline-none focus:border-white/25">{supportedCurrencies.map(item=><option key={item.code} value={item.code}>{item.name} ({item.code})</option>)}</select></label></div>
       {notice && <p className="mt-3 text-xs text-amber-300">{notice}</p>}
       <div className="mt-4 flex flex-wrap items-center gap-3"><button onClick={saveProfile} className="rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-black hover:bg-white/90">{saved ? "Saved" : "Save changes"}</button>{saved && <span className="inline-flex items-center gap-1.5 text-xs text-emerald-400"><CheckCircle2 className="h-3.5 w-3.5"/>Saved on this device</span>}</div>
     </section>
