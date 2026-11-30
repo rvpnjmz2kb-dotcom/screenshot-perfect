@@ -13,6 +13,9 @@ const markets = [
 ];
 
 function Dashboard() {
+  const account = useDemoAccount();
+  const lockedMargin = account.positions.reduce((sum, position) => sum + position.margin, 0);
+
   return <KyvenShell><div className="mx-auto max-w-[1500px] p-4 sm:p-6 lg:p-8">
     <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
       <div><p className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-white/35">Markets overview</p><h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Good evening, Jay.</h1><p className="mt-1 text-sm text-white/40">Here’s what’s happening across the markets.</p></div>
