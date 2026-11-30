@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { refreshCurrencyRates } from "@/lib/account-currency";
-import { Activity, ArrowLeftRight, BarChart3, Compass, LayoutDashboard, Settings, Sparkles, Wallet, LineChart, Search, Bell, Menu, X, Sun, Moon } from "lucide-react";
+import { Activity, ArrowLeftRight, BarChart3, Compass, LayoutDashboard, Settings, Sparkles, Wallet, LineChart, Search, Bell, Menu, X } from "lucide-react";
 import { addNotification, getUnreadNotificationCount } from "@/lib/notifications";
 import { getDemoAccount } from "@/lib/demo-account";
 import type { ReactNode } from "react";
@@ -30,7 +30,6 @@ export function KyvenShell({ children }: { children: ReactNode }) {
   const [authIssue, setAuthIssue] = useState("");
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
 
   useEffect(() => {
     let active = true;
@@ -93,7 +92,7 @@ export function KyvenShell({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  function toggleTheme() { setTheme((current) => current === "dark" ? "light" : "dark"); }\n\n  useEffect(() => {\n    const root = document.documentElement;\n    const saved = window.localStorage.getItem("kyven-theme-v1");\n    const nextTheme = saved === "light" ? "light" : "dark";\n    setTheme(nextTheme);\n    root.classList.toggle("dark", nextTheme === "dark");\n    root.style.colorScheme = nextTheme;\n  }, []);\n\n  useEffect(() => {\n    const root = document.documentElement;\n    root.classList.toggle("dark", theme === "dark");\n    root.style.colorScheme = theme;\n    window.localStorage.setItem("kyven-theme-v1", theme);\n  }, [theme]);\n\n  async function signOut() {
+  async function signOut() {
     await supabase.auth.signOut();
     await navigate({ to: "/" });
   }
@@ -124,7 +123,7 @@ export function KyvenShell({ children }: { children: ReactNode }) {
             {menuOpen&&<div className="absolute left-0 top-12 z-50 w-52 rounded-xl border border-white/[0.1] bg-[#111318] p-2 shadow-2xl">{moreNav.map(item=>{const Icon=item.icon;const active=location.pathname.startsWith(item.to);return <Link key={item.label} to={item.to} onClick={()=>setMenuOpen(false)} className={`flex h-10 items-center gap-3 rounded-lg px-3 text-sm ${active?"bg-white/[0.09] text-white":"text-white/55 hover:bg-white/[0.05] hover:text-white"}`}><Icon className="h-4 w-4"/>{item.label}</Link>;})}</div>}
             <div className="relative hidden sm:block"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/25" /><input className="h-9 w-64 rounded-lg border border-white/[0.07] bg-white/[0.03] pl-9 pr-3 text-sm outline-none placeholder:text-white/25 focus:border-white/15" placeholder="Search markets..." /></div>
           </div>
-          <div className="flex items-center gap-2"><button onClick={toggleTheme} aria-label="Toggle theme" className="grid h-9 w-9 place-items-center rounded-lg border border-white/[0.07] text-white/45 hover:bg-white/[0.05]">{theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button><Link to="/alerts" aria-label="Notifications" title="Notifications" className="relative grid h-9 w-9 place-items-center rounded-lg border border-white/[0.07] text-white/45 hover:bg-white/[0.05]"><Bell className="h-4 w-4" />{unreadNotifications > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-emerald-400 px-1 text-[9px] font-bold text-black">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}</Link><span className="hidden max-w-[150px] truncate text-xs text-white/45 sm:block">{userEmail}</span><button onClick={signOut} className="h-9 rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 text-xs font-medium text-white/65 transition hover:bg-white/[0.08] hover:text-white">Sign out</button><div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-xs font-bold">{userEmail.slice(0,1).toUpperCase() || "K"}</div></div>
+          <div className="flex items-center gap-2"><Link to="/alerts" aria-label="Notifications" title="Notifications" className="relative grid h-9 w-9 place-items-center rounded-lg border border-white/[0.07] text-white/45 hover:bg-white/[0.05]"><Bell className="h-4 w-4" />{unreadNotifications > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-emerald-400 px-1 text-[9px] font-bold text-black">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}</Link><span className="hidden max-w-[150px] truncate text-xs text-white/45 sm:block">{userEmail}</span><button onClick={signOut} className="h-9 rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 text-xs font-medium text-white/65 transition hover:bg-white/[0.08] hover:text-white">Sign out</button><div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-xs font-bold">{userEmail.slice(0,1).toUpperCase() || "K"}</div></div>
         </header>
         <main className="pb-20 lg:pb-0">{children}</main>
         <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-1 overflow-x-auto border-t border-white/[0.08] bg-[#0b0c10]/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden">
