@@ -30,6 +30,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Create GitHub Pages entry point
+        run: cp .output/public/_shell.html .output/public/index.html
+
       - name: Publish static site
         uses: peaceiris/actions-gh-pages@v4
         with:
