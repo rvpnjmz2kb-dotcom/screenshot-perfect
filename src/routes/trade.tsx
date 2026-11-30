@@ -42,6 +42,7 @@ function Trade() {
   const [limitPrice, setLimitPrice] = useState("");
   const [stopLoss, setStopLoss] = useState("");
   const [takeProfit, setTakeProfit] = useState("");
+  const [attachRisk, setAttachRisk] = useState(false);
   const [size, setSize] = useState("0.01");
   const [leverage, setLeverage] = useState(5);
   const [message, setMessage] = useState("");
@@ -55,13 +56,13 @@ function Trade() {
 
   function submitOrder() {
     const executionPrice = orderType === "Limit" ? Number(limitPrice) : markPrice;
-    const sl = stopLoss.trim() ? Number(stopLoss) : null;
-    const tp = takeProfit.trim() ? Number(takeProfit) : null;
+    const sl = attachRisk && stopLoss.trim() ? Number(stopLoss) : null;
+    const tp = attachRisk && takeProfit.trim() ? Number(takeProfit) : null;
     const error = orderType === "Limit"
       ? placeDemoLimitOrder(side, quantity, leverage, symbol, executionPrice, sl, tp)
       : placeDemoOrder(side, quantity, leverage, symbol, executionPrice, sl, tp);
     setMessage(error ?? (orderType === "Limit" ? `${side} limit order saved as pending in demo mode with attached risk levels.` : `${side} order placed successfully in demo mode with attached risk levels.`));
-    if (!error) { setSize("0.01"); setStopLoss(""); setTakeProfit(""); if (orderType === "Limit") setLimitPrice(""); }
+    if (!error) { setSize("0.01"); setStopLoss(""); setTakeProfit(""); setAttachRisk(false); if (orderType === "Limit") setLimitPrice(""); }
   }
 
   return <KyvenShell><div className="mx-auto max-w-[1600px] p-3 sm:p-5">
@@ -91,10 +92,7 @@ function Trade() {
           <div className="mb-3 flex rounded-lg bg-white/[0.04] p-1"><button onClick={()=>setSide("Buy")} className={`flex-1 rounded-md py-2 text-xs font-semibold ${side==="Buy"?"bg-emerald-400/15 text-emerald-400":"text-white/35"}`}>Buy / Long</button><button onClick={()=>setSide("Sell")} className={`flex-1 rounded-md py-2 text-xs font-semibold ${side==="Sell"?"bg-red-400/15 text-red-400":"text-white/35"}`}>Sell / Short</button></div>
           <div className="mb-3 flex items-center justify-between gap-2"><span className="text-xs text-white/35">Order type</span><div className="flex rounded-lg bg-white/[0.04] p-1"><button onClick={()=>setOrderType("Market")} className={`rounded-md px-3 py-1.5 text-xs ${orderType==="Market"?"bg-white text-black":"text-white/40"}`}>Market</button><button onClick={()=>setOrderType("Limit")} className={`rounded-md px-3 py-1.5 text-xs ${orderType==="Limit"?"bg-white text-black":"text-white/40"}`}>Limit</button></div></div>
           {orderType==="Limit"&&<label className="mb-3 block"><span className="mb-1.5 block text-xs text-white/35">Limit price (USDT)</span><input type="number" min="0" step="any" value={limitPrice} onChange={e=>setLimitPrice(e.target.value)} className="h-10 w-full rounded-lg border border-white/[0.08] bg-black/20 px-3 text-sm outline-none focus:border-white/25" placeholder={markPrice.toString()}/></label>}<label className="block"><span className="mb-1.5 block text-xs text-white/35">Size ({baseSymbol})</span><input type="number" min="0" step="0.000001" value={size} onChange={e=>setSize(e.target.value)} className="h-10 w-full rounded-lg border border-white/[0.08] bg-black/20 px-3 text-sm outline-none focus:border-white/25" placeholder="0.00"/></label>
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <label><span className="mb-1.5 block text-xs text-white/35">Stop loss (USDT)</span><input type="number" min="0" step="any" value={stopLoss} onChange={e=>setStopLoss(e.target.value)} className="h-10 w-full rounded-lg border border-white/[0.08] bg-black/20 px-3 text-sm outline-none focus:border-white/25" placeholder="Optional"/></label>
-            <label><span className="mb-1.5 block text-xs text-white/35">Take profit (USDT)</span><input type="number" min="0" step="any" value={takeProfit} onChange={e=>setTakeProfit(e.target.value)} className="h-10 w-full rounded-lg border border-white/[0.08] bg-black/20 px-3 text-sm outline-none focus:border-white/25" placeholder="Optional"/></label>
-          </div>
+          <div className="mt-3 rounded-lg border border-white/[0.07] bg-black/15 p-3"><label className="flex cursor-pointer items-center justify-between gap-3"><span><span className="block text-xs font-medium text-white/80">Take Profit / Stop Loss</span><span className="mt-0.5 block text-[10px] text-white/30">Attach risk levels to this order</span></span><input type="checkbox" checked={attachRisk} onChange={e=>setAttachRisk(e.target.checked)} className="h-4 w-4 accent-emerald-400"/></label>{attachRisk&&<div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/[0.07] pt-3"><label><span className="mb-1.5 block text-xs text-white/45">Take profit (USDT)</span><input type="number" min="0" step="any" value={takeProfit} onChange={e=>setTakeProfit(e.target.value)} className="h-10 w-full rounded-lg border border-white/[0.08] bg-black/20 px-3 text-sm outline-none focus:border-emerald-400/40" placeholder="Target price"/></label><label><span className="mb-1.5 block text-xs text-white/45">Stop loss (USDT)</span><input type="number" min="0" step="any" value={stopLoss} onChange={e=>setStopLoss(e.target.value)} className="h-10 w-full rounded-lg border border-white/[0.08] bg-black/20 px-3 text-sm outline-none focus:border-red-400/40" placeholder="Trigger price"/></label></div>}</div>
           <label className="mt-3 block"><span className="mb-1.5 block text-xs text-white/35">Leverage</span><div className="grid grid-cols-5 gap-1">{[1,2,5,10,20].map(x=><button key={x} onClick={()=>setLeverage(x)} className={`rounded-md border py-2 text-[10px] ${leverage===x?"border-white/20 bg-white/[0.08] text-white":"border-white/[0.06] text-white/35"}`}>{x}x</button>)}</div></label>
           <div className="mt-4 space-y-2 rounded-lg bg-black/20 p-3 text-xs"><div className="flex justify-between text-white/40"><span>Order value</span><span>{formatUsd(Math.max(0,quantity)*(orderType==="Limit"?(Number(limitPrice)||0):markPrice))}</span></div><div className="flex justify-between text-white/40"><span>Required margin</span><span>{formatUsd(Math.max(0,quantity)*(orderType==="Limit"?(Number(limitPrice)||0):markPrice)/leverage)}</span></div><div className="flex justify-between text-white/40"><span>Available balance</span><span>{formatUsd(account.balance)}</span></div></div>
           {message&&<div className="mt-3 flex items-start justify-between gap-2 rounded-lg border border-white/10 p-3 text-xs text-white/65"><span>{message}</span><button onClick={()=>setMessage("")}><X className="h-3 w-3"/></button></div>}
