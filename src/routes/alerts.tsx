@@ -59,7 +59,7 @@ function Notifications() {
       <section className="overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.02]">
         {visible.length === 0 ? <div className="grid min-h-[280px] place-items-center p-8 text-center">
           <div><div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-white/[0.05] text-white/35"><Bell className="h-5 w-5"/></div><p className="text-sm font-medium text-white/70">{items.length === 0 ? "You're all caught up" : "No notifications here"}</p><p className="mt-1 max-w-xs text-xs leading-5 text-white/35">{items.length === 0 ? "Important deposit updates, account notices and trading activity will appear here." : "Try another notification filter."}</p></div>
-        </div> : <div className="divide-y divide-white/[0.06]">{visible.map(item => <article key={item.id} className={`flex items-start gap-3 px-4 py-4 sm:px-5 ${item.read ? "opacity-65" : ""}`}>
+        </div> : <div className="divide-y divide-white/[0.06]">{visible.map(item => <article key={item.id} role="button" tabIndex={0} onClick={() => { if (!item.read) { markNotificationRead(item.id); setItems(getNotifications()); } }} onKeyDown={(event) => { if ((event.key === "Enter" || event.key === " ") && !item.read) { event.preventDefault(); markNotificationRead(item.id); setItems(getNotifications()); } }} className={`flex cursor-pointer items-start gap-3 px-4 py-4 transition hover:bg-white/[0.035] sm:px-5 ${item.read ? "opacity-65" : ""}`}>
           <div className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/[0.05] text-white/55">{iconFor(item.category)}</div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-medium text-white/90">{item.title}</p>{!item.read && <span className="h-1.5 w-1.5 rounded-full bg-emerald-400"/>}</div>
@@ -67,8 +67,8 @@ function Notifications() {
             <p className="mt-2 text-[10px] text-white/30">{new Date(item.createdAt).toLocaleString()}</p>
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            {!item.read && <button onClick={() => { markNotificationRead(item.id); setItems(getNotifications()); }} aria-label="Mark as read" title="Mark as read" className="rounded-lg p-2 text-white/35 hover:bg-white/[0.06] hover:text-white"><CircleCheck className="h-4 w-4"/></button>}
-            <button onClick={() => { deleteNotification(item.id); setItems(getNotifications()); }} aria-label="Delete notification" title="Delete notification" className="rounded-lg p-2 text-white/30 hover:bg-red-400/10 hover:text-red-300"><Trash2 className="h-4 w-4"/></button>
+            {!item.read && <button onClick={(event) => { event.stopPropagation(); markNotificationRead(item.id); setItems(getNotifications()); }} aria-label="Mark as read" title="Mark as read" className="rounded-lg p-2 text-white/35 hover:bg-white/[0.06] hover:text-white"><CircleCheck className="h-4 w-4"/></button>}
+            <button onClick={(event) => { event.stopPropagation(); deleteNotification(item.id); setItems(getNotifications()); }} aria-label="Delete notification" title="Delete notification" className="rounded-lg p-2 text-white/30 hover:bg-red-400/10 hover:text-red-300"><Trash2 className="h-4 w-4"/></button>
           </div>
         </article>)}</div>}
       </section>
