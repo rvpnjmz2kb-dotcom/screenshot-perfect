@@ -1,71 +1,86 @@
-import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { ArrowDownLeft, ArrowUpRight, PieChart, TrendingUp, Wallet, X, Plus, Clock3 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowDownLeft, ArrowUpRight, Coins, Plus, Trash2, Wallet, X, TrendingUp, TrendingDown, PieChart } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
-import { addDemoFunds, formatUsd, requestDemoWithdrawal, useDemoAccount } from "@/lib/demo-account";
+import { addDemoHolding, formatUsd, removeDemoHolding, useDemoAccount } from "@/lib/demo-account";
 import { formatMarketPrice, useMarketData } from "@/lib/market-data";
 
 export const Route = createFileRoute("/portfolio")({ component: Portfolio });
 
 function Portfolio() {
   const account = useDemoAccount();
-  const { assets, isLive } = useMarketData();
-  const [depositOpen, setDepositOpen] = useState(false);
-  const [withdrawOpen, setWithdrawOpen] = useState(false);
-  const [amount, setAmount] = useState("5000");
-  const [destination, setDestination] = useState("");
-  const [notice, setNotice] = useState("");
+  const { assets, isLive, updatedAt } = useMarketData();
+  const [addOpen, setAddOpen] = useState(false);
+  const [symbol, setSymbol] = useState("BTC");
+  const [quantity, setQuantity] = useState("");
+  const [buyPrice, setBuyPrice] = useState("");
   const [error, setError] = useState("");
-  const locked = account.positions.reduce((sum, position) => sum + position.margin, 0);
-  const equity = account.balance + locked;
-  const cryptoHoldings = account.positions.reduce((groups, position) => {
-    const base = position.symbol.split("/")[0].toUpperCase();
-    const asset = assets.find((item) => item.symbol.toUpperCase() === base);
-    const price = asset?.current_price ?? position.entryPrice;
-    const existing = groups.get(base) ?? { quantity: 0, value: 0, pnl: 0, price };
-    existing.quantity += position.quantity;
-    existing.value += position.quantity * price;
-    existing.pnl += (price - position.entryPrice) * position.quantity * (position.side === "Buy" ? 1 : -1);
-    existing.price = price;
-    groups.set(base, existing);
-    return groups;
-  }, new Map<string, { quantity: number; value: number; pnl: number; price: number }>());
-  const holdings = [...cryptoHoldings.entries()];
+  const [notice, setNotice] = useState("");
+  const marketMap = useMemo(() => new Map(assets.map((asset) => [asset.symbol.toUpperCase(), asset])), [assets]);
+  const rows = account.holdings.map((holding) => {
+    const asset = marketMap.get(holding.symbol);
+    const price = asset?.current_price ?? holding.averageBuyPrice;
+    const value = holding.quantity * price;
+    const cost = holding.quantity * holding.averageBuyPrice;
+    const pnl = value - cost;
+    return { ...holding, name: asset?.name ?? holding.symbol, image: asset?.image, price, value, cost, pnl, pnlPercent: cost > 0 ? pnl / cost * 100 : 0, change: asset?.price_change_percentage_24h ?? 0 };
+  }).sort((a, b) => b.value - a.value);
+  const holdingsValue = rows.reduce((sum, row) => sum + row.value, 0);
+  const costBasis = rows.reduce((sum, row) => sum + row.cost, 0);
+  const totalPnl = holdingsValue - costBasis;
+  const equity = account.balance + holdingsValue;
+  const allocation = rows.map((row) => ({ ...row, percent: holdingsValue > 0 ? row.value / holdingsValue * 100 : 0 }));
 
-  function deposit() {
-    const result = addDemoFunds(Number(amount));
-    setError(result ?? "");
-    if (!result) { setNotice("Demo funds added to your account."); setDepositOpen(false); }
-  }
-  function withdraw() {
-    const result = requestDemoWithdrawal(Number(amount), destination);
-    setError(result ?? "");
-    if (!result) { setNotice("Demo withdrawal request recorded. No funds were transferred."); setWithdrawOpen(false); }
+  function saveHolding() {
+    const selected = assets.find((asset) => asset.symbol.toUpperCase() === symbol);
+    const result = addDemoHolding(symbol, Number(quantity), Number(buyPrice));
+    if (result) { setError(result); return; }
+    setError("");
+    setNotice(`${selected?.name ?? symbol} added to your demo portfolio.`);
+    setQuantity("");
+    setBuyPrice("");
+    setAddOpen(false);
   }
 
-  return <KyvenShell><div className="mx-auto max-w-[1500px] p-4 sm:p-6 lg:p-8">
-    <div className="mb-8"><p className="mb-2 text-xs uppercase tracking-[0.18em] text-white/35">Your account</p><h1 className="text-3xl font-semibold tracking-tight">Portfolio</h1><p className="mt-1 text-sm text-white/40">Your live demo account balance, margin and positions.</p></div>
-    {notice&&<div className="mb-4 flex items-center justify-between rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-3 text-sm text-emerald-300"><span>{notice}</span><button onClick={()=>setNotice("")}><X className="h-4 w-4"/></button></div>}
-    {error&&<div className="mb-4 flex items-center justify-between rounded-xl border border-red-400/20 bg-red-400/5 p-3 text-sm text-red-300"><span>{error}</span><button onClick={()=>setError("")}><X className="h-4 w-4"/></button></div>}
-    <div className="grid gap-4 md:grid-cols-3">
-      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-5"><div className="flex justify-between"><span className="text-xs text-white/40">Total demo equity</span><Wallet className="h-4 w-4 text-white/25"/></div><div className="mt-4 text-2xl font-semibold">{formatUsd(equity)}</div><div className="mt-2 text-xs text-white/35">Available + margin in positions</div></div>
-      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-5"><div className="flex justify-between"><span className="text-xs text-white/40">Available balance</span><TrendingUp className="h-4 w-4 text-white/25"/></div><div className="mt-4 text-2xl font-semibold">{formatUsd(account.balance)}</div><div className="mt-2 text-xs text-emerald-400">Available to open new demo trades</div></div>
-      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-5"><div className="flex justify-between"><span className="text-xs text-white/40">Margin in positions</span><PieChart className="h-4 w-4 text-white/25"/></div><div className="mt-4 text-2xl font-semibold">{formatUsd(locked)}</div><div className="mt-2 text-xs text-white/35">{account.positions.length} open position(s)</div></div>
+  return <KyvenShell><main className="mx-auto max-w-[1500px] p-4 sm:p-6 lg:p-8">
+    <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div><p className="mb-2 text-[11px] uppercase tracking-[0.2em] text-white/35">Your assets</p><h1 className="text-3xl font-semibold tracking-tight">Portfolio</h1><p className="mt-1 text-sm text-white/40">Track your crypto holdings, market value and performance.</p></div>
+      <button onClick={() => { setError(""); setAddOpen(true); }} className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-white/90"><Plus className="h-4 w-4"/>Add crypto</button>
     </div>
-    <div className="mt-6 grid gap-6 xl:grid-cols-[1.6fr_1fr]">
-      <section className="rounded-2xl border border-white/[0.07] bg-white/[0.025]"><div className="border-b border-white/[0.07] p-5"><h2 className="font-medium">Account overview</h2><p className="mt-1 text-xs text-white/35">Your demo capital at a glance</p></div><div className="p-5"><div className="flex items-center justify-between text-sm"><span className="text-white/45">Available USDT</span><span>{formatUsd(account.balance)}</span></div><div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-emerald-400" style={{width:`${equity>0?Math.max(0,Math.min(100,account.balance/equity*100)):0}%`}}/></div><div className="mt-3 flex justify-between text-xs text-white/35"><span>Available capital</span><span>{equity>0?(account.balance/equity*100).toFixed(1):"0.0"}%</span></div><div className="mt-6 grid grid-cols-2 gap-3"><button onClick={()=>{setAmount("5000");setError("");setDepositOpen(true)}} className="flex items-center justify-center gap-2 rounded-xl border border-white/10 py-3 text-sm hover:bg-white/5"><ArrowDownLeft className="h-4 w-4"/>Add demo funds</button><button onClick={()=>{setAmount("100");setError("");setWithdrawOpen(true)}} className="flex items-center justify-center gap-2 rounded-xl bg-white py-3 text-sm font-semibold text-black"><ArrowUpRight className="h-4 w-4"/>Request withdrawal</button></div></div></section>
-      <section className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-5"><h2 className="font-medium">Account allocation</h2><p className="mt-1 text-xs text-white/35">Available capital vs. locked margin</p><div className="mx-auto mt-6 grid h-40 w-40 place-items-center rounded-full border-[22px] border-emerald-400/35" style={{borderRightColor:locked>0?"#f59e0b":"rgba(52,211,153,.35)"}}><div className="text-center"><p className="text-lg font-semibold">{equity>0?(account.balance/equity*100).toFixed(0):"0"}%</p><p className="text-[10px] text-white/30">available</p></div></div><div className="mt-5 space-y-3 text-xs"><div className="flex justify-between"><span className="text-white/45">Available</span><span>{formatUsd(account.balance)}</span></div><div className="flex justify-between"><span className="text-white/45">Locked margin</span><span>{formatUsd(locked)}</span></div></div></section>
-    </div>
-    <section className="mt-6 rounded-2xl border border-white/[0.07] bg-white/[0.025]"><div className="border-b border-white/[0.07] p-5"><h2 className="font-medium">Crypto assets & balances</h2><p className="mt-1 text-xs text-white/35">USDT demo cash and crypto exposure from open demo positions · {isLive ? "Live market prices" : "Indicative prices"}</p></div>
-      <div className="grid grid-cols-[1.2fr_1fr_1fr] gap-2 border-b border-white/[0.06] px-4 py-3 text-[10px] uppercase tracking-wider text-white/30"><span>Asset</span><span className="text-right">Quantity / price</span><span className="text-right">Value (USD)</span></div>
-      <div className="grid grid-cols-[1.2fr_1fr_1fr] items-center gap-2 border-b border-white/[0.06] p-4"><div><p className="text-sm font-medium">USDT</p><p className="mt-1 text-xs text-white/30">Demo cash · Stablecoin</p></div><div className="text-right"><p className="text-sm">{account.balance.toLocaleString("en-US", { maximumFractionDigits: 2 })}</p><p className="mt-1 text-xs text-white/30">$1.00</p></div><p className="text-right text-sm font-medium">{formatUsd(account.balance)}</p></div>
-      {holdings.map(([symbol, holding])=><div key={symbol} className="grid grid-cols-[1.2fr_1fr_1fr] items-center gap-2 border-b border-white/[0.06] p-4"><div><p className="text-sm font-medium">{symbol}</p><p className="mt-1 text-xs text-white/30">Demo position exposure</p></div><div className="text-right"><p className="text-sm">{holding.quantity.toLocaleString("en-US", { maximumFractionDigits: 8 })}</p><p className="mt-1 text-xs text-white/30">{formatMarketPrice(holding.price)}</p></div><div className="text-right"><p className="text-sm font-medium">{formatUsd(holding.value)}</p><p className={`mt-1 text-xs ${holding.pnl>=0?"text-emerald-400":"text-red-400"}`}>{holding.pnl>=0?"+":""}{formatUsd(holding.pnl)}</p></div></div>)}
-      {holdings.length===0&&<div className="border-b border-white/[0.06] p-6 text-center text-xs text-white/30">No crypto exposure yet. Open a demo position from Trade to see an asset appear here.</div>}
-      {account.positions.map(position=><div key={position.id} className="flex items-center justify-between gap-3 border-b border-white/[0.06] p-4"><div><p className="text-sm font-medium">{position.symbol} · {position.side==="Buy"?"Long":"Short"}</p><p className="mt-1 text-xs text-white/30">{position.quantity} {position.symbol.split("/")[0]} · {position.leverage}x leverage</p></div><div className="text-right"><p className="text-sm font-medium">{formatUsd(position.margin)}</p><p className="mt-1 text-xs text-white/30">Margin used</p></div></div>)}
-      {account.positions.length===0&&<div className="p-8 text-center"><Clock3 className="mx-auto mb-2 h-5 w-5 text-white/20"/><p className="text-sm text-white/40">No open positions yet</p><p className="mt-1 text-xs text-white/25">Your positions will show here after you place a demo trade.</p></div>}
+    {notice && <div className="mb-5 flex items-center justify-between rounded-xl border border-emerald-400/20 bg-emerald-400/5 px-4 py-3 text-sm text-emerald-300"><span>{notice}</span><button onClick={() => setNotice("")}><X className="h-4 w-4"/></button></div>}
+    <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 sm:col-span-2"><div className="flex items-center justify-between"><span className="text-xs text-white/45">Total portfolio value</span><Wallet className="h-4 w-4 text-white/30"/></div><p className="mt-3 text-3xl font-semibold tracking-tight">{formatUsd(equity)}</p><p className="mt-2 text-xs text-white/35">Crypto holdings + available demo USDT</p></div>
+      <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5"><div className="flex items-center justify-between"><span className="text-xs text-white/45">Crypto assets value</span><Coins className="h-4 w-4 text-white/30"/></div><p className="mt-3 text-2xl font-semibold">{formatUsd(holdingsValue)}</p><p className="mt-2 text-xs text-white/35">{rows.length} asset{rows.length===1?"":"s"} held</p></div>
+      <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5"><div className="flex items-center justify-between"><span className="text-xs text-white/45">Unrealized P&L</span>{totalPnl>=0?<TrendingUp className="h-4 w-4 text-emerald-400"/>:<TrendingDown className="h-4 w-4 text-red-400"/>}</div><p className={`mt-3 text-2xl font-semibold ${totalPnl>=0?"text-emerald-400":"text-red-400"}`}>{totalPnl>=0?"+":""}{formatUsd(totalPnl)}</p><p className="mt-2 text-xs text-white/35">{costBasis>0?`${totalPnl>=0?"+":""}${(totalPnl/costBasis*100).toFixed(2)}% overall return`:"Add assets to track returns"}</p></div>
     </section>
-    <p className="mt-4 text-center text-[10px] text-white/25">Demo environment only. Deposits add simulated credits; withdrawal requests do not transfer or remove real funds.</p>
-    {depositOpen&&<div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4" onClick={()=>setDepositOpen(false)}><div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#111] p-6" onClick={e=>e.stopPropagation()}><div className="flex items-center justify-between"><div><h2 className="text-lg font-semibold">Add demo funds</h2><p className="mt-1 text-xs text-white/40">Credit simulated USDT to test the platform.</p></div><button onClick={()=>setDepositOpen(false)}><X className="h-4 w-4 text-white/40"/></button></div><label className="mt-6 block text-xs text-white/45">Amount (USD)<input type="number" min="1" value={amount} onChange={e=>setAmount(e.target.value)} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-sm outline-none"/></label><button onClick={deposit} className="mt-4 w-full rounded-xl bg-white py-3 text-sm font-semibold text-black"><Plus className="mr-2 inline h-4 w-4"/>Add simulated balance</button><p className="mt-3 text-center text-[10px] text-white/25">This does not process a payment or blockchain deposit.</p></div></div>}
-    {withdrawOpen&&<div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4" onClick={()=>setWithdrawOpen(false)}><div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#111] p-6" onClick={e=>e.stopPropagation()}><div className="flex items-center justify-between"><div><h2 className="text-lg font-semibold">Request demo withdrawal</h2><p className="mt-1 text-xs text-white/40">Record a simulated withdrawal request.</p></div><button onClick={()=>setWithdrawOpen(false)}><X className="h-4 w-4 text-white/40"/></button></div><label className="mt-6 block text-xs text-white/45">Amount (USD)<input type="number" min="1" value={amount} onChange={e=>setAmount(e.target.value)} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-sm outline-none"/></label><label className="mt-4 block text-xs text-white/45">Destination note (optional)<input value={destination} onChange={e=>setDestination(e.target.value)} placeholder="e.g. external wallet test" className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-sm outline-none"/></label><button onClick={withdraw} className="mt-4 w-full rounded-xl bg-white py-3 text-sm font-semibold text-black">Submit demo request</button><p className="mt-3 text-center text-[10px] text-white/25">Request is recorded as pending. No funds are transferred.</p></div></div>}
-  </div></KyvenShell>;
+    <section className="mt-6 overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.025]">
+      <div className="flex flex-col gap-2 border-b border-white/[0.07] p-5 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-medium">Your crypto</h2><p className="mt-1 text-xs text-white/35">Holdings and performance by asset</p></div><div className="flex items-center gap-2 text-[11px] text-white/35"><span className={`h-1.5 w-1.5 rounded-full ${isLive?"bg-emerald-400":"bg-amber-400"}`}/>{isLive?"Live market feed":"Indicative market prices"}{updatedAt&&<span>· Updated {new Date(updatedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</span>}</div></div>
+      {rows.length===0 ? <div className="px-6 py-16 text-center"><div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-white/10 bg-white/[0.03]"><Coins className="h-6 w-6 text-white/35"/></div><h3 className="mt-4 text-base font-medium">Your portfolio is waiting</h3><p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-white/40">Add the cryptocurrencies you want to track. Enter your quantity and average buy price to see live valuation and profit or loss.</p><button onClick={()=>setAddOpen(true)} className="mt-5 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-black"><Plus className="mr-1.5 inline h-4 w-4"/>Add your first asset</button></div> :
+      <><div className="hidden grid-cols-[minmax(180px,1.4fr)_1fr_1fr_1fr_1fr_36px] gap-4 border-b border-white/[0.06] px-5 py-3 text-[10px] uppercase tracking-[0.14em] text-white/30 md:grid"><span>Asset</span><span className="text-right">Quantity</span><span className="text-right">Avg. buy price</span><span className="text-right">Current price</span><span className="text-right">Value / P&L</span><span/></div>
+      {rows.map((row)=><div key={row.symbol} className="grid gap-3 border-b border-white/[0.06] p-4 last:border-0 sm:p-5 md:grid-cols-[minmax(180px,1.4fr)_1fr_1fr_1fr_1fr_36px] md:items-center md:gap-4">
+        <div className="flex min-w-0 items-center gap-3">{row.image?<img src={row.image} alt="" className="h-9 w-9 rounded-full"/>:<div className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-xs font-semibold">{row.symbol.slice(0,3)}</div>}<div className="min-w-0"><p className="truncate text-sm font-medium">{row.name}</p><p className="text-xs uppercase text-white/35">{row.symbol}</p></div></div>
+        <div className="flex justify-between text-sm md:block md:text-right"><span className="text-xs text-white/35 md:hidden">Quantity</span><span>{row.quantity.toLocaleString("en-US",{maximumFractionDigits:8})}</span></div>
+        <div className="flex justify-between text-sm md:block md:text-right"><span className="text-xs text-white/35 md:hidden">Avg. buy</span><span>{formatMarketPrice(row.averageBuyPrice)}</span></div>
+        <div className="flex justify-between text-sm md:block md:text-right"><span className="text-xs text-white/35 md:hidden">Current price</span><span>{formatMarketPrice(row.price)}</span></div>
+        <div className="flex items-center justify-between md:block md:text-right"><div className="md:hidden"><span className="text-xs text-white/35">Value / P&L</span></div><div><p className="text-sm font-medium">{formatUsd(row.value)}</p><p className={`mt-1 text-xs ${row.pnl>=0?"text-emerald-400":"text-red-400"}`}>{row.pnl>=0?"+":""}{formatUsd(row.pnl)} ({row.pnlPercent>=0?"+":""}{row.pnlPercent.toFixed(2)}%)</p></div></div>
+        <button title={`Remove ${row.symbol}`} onClick={()=>{removeDemoHolding(row.symbol);setNotice(`${row.symbol} removed from your demo portfolio.`);}} className="absolute right-4 hidden rounded-lg p-2 text-white/25 hover:bg-red-400/10 hover:text-red-300 md:static md:block"><Trash2 className="h-4 w-4"/></button>
+        <button title={`Remove ${row.symbol}`} onClick={()=>{removeDemoHolding(row.symbol);setNotice(`${row.symbol} removed from your demo portfolio.`);}} className="justify-self-end rounded-lg p-2 text-white/25 hover:bg-red-400/10 hover:text-red-300 md:hidden"><Trash2 className="h-4 w-4"/></button>
+      </div>)}</>}
+    </section>
+    <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+      <section className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5"><div className="flex items-center justify-between"><div><h2 className="font-medium">Asset allocation</h2><p className="mt-1 text-xs text-white/35">Share of your crypto holdings</p></div><PieChart className="h-4 w-4 text-white/30"/></div>
+        {allocation.length===0?<p className="py-10 text-center text-sm text-white/35">Your allocation will appear when you add crypto.</p>:<div className="mt-6 space-y-4">{allocation.map((row)=><div key={row.symbol}><div className="mb-2 flex items-center justify-between text-xs"><span className="font-medium">{row.symbol}</span><span className="text-white/45">{row.percent.toFixed(1)}% · {formatUsd(row.value)}</span></div><div className="h-2 overflow-hidden rounded-full bg-white/[0.07]"><div className="h-full rounded-full bg-emerald-400" style={{width:`${row.percent}%`}}/></div></div>)}</div>}
+      </section>
+      <section className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5"><h2 className="font-medium">Portfolio breakdown</h2><p className="mt-1 text-xs text-white/35">Your demo account at a glance</p><div className="mt-6 space-y-4 text-sm"><div className="flex justify-between"><span className="text-white/45">Crypto cost basis</span><span>{formatUsd(costBasis)}</span></div><div className="flex justify-between"><span className="text-white/45">Crypto market value</span><span>{formatUsd(holdingsValue)}</span></div><div className="flex justify-between"><span className="text-white/45">Available USDT</span><span>{formatUsd(account.balance)}</span></div><div className="border-t border-white/[0.07] pt-4"><div className="flex justify-between"><span className="text-white/45">Total demo equity</span><span className="font-semibold">{formatUsd(equity)}</span></div></div></div><Link to="/trade" className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-white/10 py-3 text-sm hover:bg-white/5">Go to trading <ArrowUpRight className="h-4 w-4"/></Link></section>
+    </div>
+    <p className="mt-5 text-center text-[10px] leading-5 text-white/25">Demo portfolio only. Holdings are manually entered and saved on this device; they are not connected to a wallet or exchange. Market prices are indicative and may be delayed.</p>
+    {addOpen&&<div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4" onClick={()=>setAddOpen(false)}><div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#111] p-6 shadow-2xl" onClick={(event)=>event.stopPropagation()}><div className="flex items-start justify-between"><div><h2 className="text-lg font-semibold">Add crypto holding</h2><p className="mt-1 text-xs text-white/40">Enter the amount you hold and your average entry cost.</p></div><button onClick={()=>setAddOpen(false)} className="rounded-lg p-1 text-white/40 hover:bg-white/5"><X className="h-4 w-4"/></button></div>
+      {error&&<p className="mt-4 rounded-lg border border-red-400/20 bg-red-400/5 p-3 text-xs text-red-300">{error}</p>}
+      <label className="mt-5 block text-xs text-white/50">Cryptocurrency<select value={symbol} onChange={(event)=>setSymbol(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#1b1b1b] px-3 text-sm text-white outline-none focus:border-white/30">{assets.map((asset)=><option key={asset.id} value={asset.symbol.toUpperCase()}>{asset.name} ({asset.symbol.toUpperCase()})</option>)}</select></label>
+      <label className="mt-4 block text-xs text-white/50">Quantity held<input type="number" min="0" step="any" value={quantity} onChange={(event)=>setQuantity(event.target.value)} placeholder="e.g. 0.25" className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm text-white outline-none focus:border-white/30"/></label>
+      <label className="mt-4 block text-xs text-white/50">Average buy price (USD)<input type="number" min="0" step="any" value={buyPrice} onChange={(event)=>setBuyPrice(event.target.value)} placeholder="e.g. 65000" className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm text-white outline-none focus:border-white/30"/></label>
+      <p className="mt-3 text-[11px] leading-5 text-white/30">Adding the same asset again combines the quantity and recalculates its weighted average buy price.</p>
+      <button onClick={saveHolding} className="mt-5 w-full rounded-xl bg-white py-3 text-sm font-semibold text-black hover:bg-white/90">Save holding</button>
+    </div></div>}
+  </main></KyvenShell>;
 }
