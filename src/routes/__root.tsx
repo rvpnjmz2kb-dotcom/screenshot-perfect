@@ -81,14 +81,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Kyven Markets" },
+      { name: "description", content: "Explore crypto markets, manage digital assets and build your trading discipline with Kyven Markets." },
+      { name: "author", content: "Kyven Markets" },
+      { property: "og:title", content: "Kyven Markets" },
+      { property: "og:description", content: "Explore crypto markets and manage your digital asset journey with Kyven Markets." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:site", content: "@KyvenMarkets" },
     ],
     links: [
       {
