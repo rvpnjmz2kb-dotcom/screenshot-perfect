@@ -1,1 +1,0 @@
-import{o as e}from"./link-BtPNDu7y.js";import{t}from"./auth-page-C69UJ1GC.js";var n=e(),r=()=>(0,n.jsx)(t,{mode:`login`});export{r as component};
