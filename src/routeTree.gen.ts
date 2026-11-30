@@ -85,6 +85,11 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   PortfolioRoute: typeof PortfolioRoute
   TradeRoute: typeof TradeRoute
+  MarketsRoute: typeof MarketsRoute
+  DiscoverRoute: typeof DiscoverRoute
+  StrategiesRoute: typeof StrategiesRoute
+  ActivityRoute: typeof ActivityRoute
+  SettingsRoute: typeof SettingsRoute
 }
 
 declare module '@tanstack/react-router' {
