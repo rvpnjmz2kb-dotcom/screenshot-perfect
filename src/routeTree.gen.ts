@@ -12,6 +12,11 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as TradeRouteImport } from './routes/trade'
+import { Route as MarketsRouteImport } from './routes/markets'
+import { Route as DiscoverRouteImport } from './routes/discover'
+import { Route as StrategiesRouteImport } from './routes/strategies'
+import { Route as ActivityRouteImport } from './routes/activity'
+import { Route as SettingsRouteImport } from './routes/settings'
 
 const PortfolioRoute = PortfolioRouteImport.update({
   id: '/portfolio',
@@ -25,6 +30,12 @@ const TradeRoute = TradeRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 
+const MarketsRoute = MarketsRouteImport.update({ id: '/markets', path: '/markets', getParentRoute: () => rootRouteImport } as any)
+const DiscoverRoute = DiscoverRouteImport.update({ id: '/discover', path: '/discover', getParentRoute: () => rootRouteImport } as any)
+const StrategiesRoute = StrategiesRouteImport.update({ id: '/strategies', path: '/strategies', getParentRoute: () => rootRouteImport } as any)
+const ActivityRoute = ActivityRouteImport.update({ id: '/activity', path: '/activity', getParentRoute: () => rootRouteImport } as any)
+const SettingsRoute = SettingsRouteImport.update({ id: '/settings', path: '/settings', getParentRoute: () => rootRouteImport } as any)
+
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -35,24 +46,44 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/portfolio': typeof PortfolioRoute
   '/trade': typeof TradeRoute
+  '/markets': typeof MarketsRoute
+  '/discover': typeof DiscoverRoute
+  '/strategies': typeof StrategiesRoute
+  '/activity': typeof ActivityRoute
+  '/settings': typeof SettingsRoute
+  '/markets': typeof MarketsRoute
+  '/discover': typeof DiscoverRoute
+  '/strategies': typeof StrategiesRoute
+  '/activity': typeof ActivityRoute
+  '/settings': typeof SettingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/portfolio': typeof PortfolioRoute
   '/trade': typeof TradeRoute
+  '/markets': typeof MarketsRoute
+  '/discover': typeof DiscoverRoute
+  '/strategies': typeof StrategiesRoute
+  '/activity': typeof ActivityRoute
+  '/settings': typeof SettingsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/portfolio': typeof PortfolioRoute
   '/trade': typeof TradeRoute
+  '/markets': typeof MarketsRoute
+  '/discover': typeof DiscoverRoute
+  '/strategies': typeof StrategiesRoute
+  '/activity': typeof ActivityRoute
+  '/settings': typeof SettingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/portfolio' | '/trade'
+  fullPaths: '/' | '/portfolio' | '/trade' | '/markets' | '/discover' | '/strategies' | '/activity' | '/settings'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/portfolio' | '/trade'
-  id: '__root__' | '/' | '/portfolio' | '/trade'
+  to: '/' | '/portfolio' | '/trade' | '/markets' | '/discover' | '/strategies' | '/activity' | '/settings'
+  id: '__root__' | '/' | '/portfolio' | '/trade' | '/markets' | '/discover' | '/strategies' | '/activity' | '/settings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,6 +108,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   PortfolioRoute: PortfolioRoute,
   TradeRoute: TradeRoute,
+  MarketsRoute: MarketsRoute,
+  DiscoverRoute: DiscoverRoute,
+  StrategiesRoute: StrategiesRoute,
+  ActivityRoute: ActivityRoute,
+  SettingsRoute: SettingsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
