@@ -151,10 +151,39 @@ export function requestDemoWithdrawal(amount: number, destination: string) {
   if (amount > account.balance) return "Insufficient available demo balance.";
   const now = new Date().toISOString();
   const event: DemoEvent = { id: `evt-${Date.now()}`, type: "withdraw", title: "Demo withdrawal request", detail: destination || "Demo request · no funds transferred", amount: -amount, status: "Pending", createdAt: now };
-  publish({ ...account, events: [event, ...account.events] });
+  publish({ ...account, balance: account.balance - amount, events: [event, ...account.events] });
   return null;
 }
 
+export function convertDemoAsset(fromSymbol: string, toSymbol: string, amount: number, fromPrice: number, toPrice: number) {
+  const account = getDemoAccount();
+  const from = fromSymbol.trim().toUpperCase();
+  const to = toSymbol.trim().toUpperCase();
+  if (!from || !to || from === to) return "Choose two different assets.";
+  if (!Number.isFinite(amount) || amount <= 0) return "Enter a valid amount to convert.";
+  if (!Number.isFinite(fromPrice) || fromPrice <= 0 || !Number.isFinite(toPrice) || toPrice <= 0) return "A conversion price is unavailable. Try again shortly.";
+  const sourceHolding = account.holdings.find((item) => item.symbol === from);
+  const available = from === "USDT" ? account.balance : sourceHolding?.quantity ?? 0;
+  if (amount > available) return `Insufficient ${from} balance.`;
+  const usdValue = amount * fromPrice;
+  const received = usdValue / toPrice;
+  let holdings = [...account.holdings];
+  let balance = account.balance;
+  if (from === "USDT") balance -= usdValue;
+  else holdings = holdings.map((item) => item.symbol === from ? { ...item, quantity: item.quantity - amount, updatedAt: new Date().toISOString() } : item).filter((item) => item.quantity > 1e-12);
+  if (to === "USDT") balance += received;
+  else {
+    const existing = holdings.find((item) => item.symbol === to);
+    const now = new Date().toISOString();
+    holdings = existing
+      ? holdings.map((item) => item.symbol !== to ? item : { ...item, averageBuyPrice: ((item.quantity * item.averageBuyPrice) + usdValue) / (item.quantity + received), quantity: item.quantity + received, updatedAt: now })
+      : [...holdings, { symbol: to, quantity: received, averageBuyPrice: toPrice, updatedAt: now }];
+  }
+  const now = new Date().toISOString();
+  const event: DemoEvent = { id: `evt-${Date.now()}`, type: "trade", title: `Converted ${from} to ${to}`, detail: `${amount.toLocaleString("en-US", { maximumFractionDigits: 8 })} ${from} → ${received.toLocaleString("en-US", { maximumFractionDigits: 8 })} ${to} · Demo conversion`, amount: 0, status: "Completed", createdAt: now };
+  publish({ ...account, balance, holdings, events: [event, ...account.events] });
+  return null;
+}
 
 
 const WALLET_SEEDED_KEY = "kyven-demo-wallet-seeded-v1";
