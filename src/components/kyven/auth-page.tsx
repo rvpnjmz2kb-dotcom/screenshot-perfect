@@ -171,7 +171,6 @@ export function AuthPage({ mode }: AuthPageProps) {
                   <input required minLength={8} type={showPassword?"text":"password"} autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password" className={field+" pr-12"}/>
                   <button type="button" onClick={()=>setShowPassword(!showPassword)} aria-label={showPassword?"Hide password":"Show password"} className={eyeButton}>{showPassword?<EyeOff className="h-5 w-5"/>:<Eye className="h-5 w-5" />}</button>
                 </div>}
-              </>)}
               </>
             )}
 
