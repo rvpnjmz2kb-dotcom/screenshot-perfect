@@ -156,7 +156,7 @@ export function updateDemoPositionRisk(id: string, stopLoss: number | null, take
   return null;
 }
 
-export function closeDemoPosition(id: string, markPrice?: number) {
+export function closeDemoPosition(id: string, markPrice?: number, reason: "manual" | "stop-loss" | "take-profit" = "manual") {
   const account = getDemoAccount();
   const position = account.positions.find((item) => item.id === id);
   if (!position) return;
@@ -164,10 +164,11 @@ export function closeDemoPosition(id: string, markPrice?: number) {
   const direction = position.side === "Buy" ? 1 : -1;
   const pnl = (exitPrice - position.entryPrice) * position.quantity * direction;
   const now = new Date().toISOString();
+  const reasonLabel = reason === "stop-loss" ? "Stop loss triggered" : reason === "take-profit" ? "Take profit reached" : "Closed";
   const event: DemoEvent = {
     id: `evt-${Date.now()}`, type: "trade",
-    title: `Closed ${position.side === "Buy" ? "long" : "short"} ${position.symbol}`,
-    detail: `${position.quantity} ${position.symbol.split("/")[0]} · Realized P&L`,
+    title: `${reasonLabel}: ${position.side === "Buy" ? "long" : "short"} ${position.symbol}`,
+    detail: `${position.quantity} ${position.symbol.split("/")[0]} · Exit ${formatUsd(exitPrice)} · Realized P&L`,
     amount: pnl, status: "Completed", createdAt: now,
   };
   publish({
@@ -176,6 +177,23 @@ export function closeDemoPosition(id: string, markPrice?: number) {
     positions: account.positions.filter((item) => item.id !== id),
     events: [event, ...account.events],
   });
+}
+
+/** Evaluate every open demo position against the latest available market quotes. */
+export function evaluateDemoRiskLevels(prices: Record<string, number>) {
+  const account = getDemoAccount();
+  const triggered = account.positions.flatMap((position) => {
+    const base = position.symbol.split("/")[0].toUpperCase();
+    const price = prices[base];
+    if (!Number.isFinite(price) || price <= 0) return [];
+    const stopHit = position.stopLoss != null && (position.side === "Buy" ? price <= position.stopLoss : price >= position.stopLoss);
+    const targetHit = position.takeProfit != null && (position.side === "Buy" ? price >= position.takeProfit : price <= position.takeProfit);
+    if (stopHit) return [{ id: position.id, price, reason: "stop-loss" as const }];
+    if (targetHit) return [{ id: position.id, price, reason: "take-profit" as const }];
+    return [];
+  });
+  triggered.forEach((item) => closeDemoPosition(item.id, item.price, item.reason));
+  return triggered.length;
 }
 
 export function formatUsd(value: number) {
