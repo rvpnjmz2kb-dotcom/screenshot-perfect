@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { formatAccountCurrency } from "@/lib/account-currency";
 
 export type MarketAsset = {
   id: string;
@@ -30,6 +31,13 @@ export function useMarketData() {
   const [assets, setAssets] = useState<MarketAsset[]>(FALLBACK);
   const [isLive, setIsLive] = useState(false);
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
+  const [, setCurrencyRevision] = useState(0);
+
+  useEffect(() => {
+    const refreshCurrencyDisplay = () => setCurrencyRevision((value) => value + 1);
+    window.addEventListener("kyven-currency-change", refreshCurrencyDisplay);
+    return () => window.removeEventListener("kyven-currency-change", refreshCurrencyDisplay);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -90,15 +98,9 @@ export function useMarketChart(assetId: string, days: number) {
 }
 
 export function formatMarketPrice(value: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency", currency: "USD",
-    minimumFractionDigits: value < 1 ? 4 : 2,
-    maximumFractionDigits: value < 1 ? 8 : 2,
-  }).format(value);
+  return formatAccountCurrency(value, { minimumFractionDigits: value < 1 ? 4 : 2, maximumFractionDigits: value < 1 ? 8 : 2 });
 }
 
 export function formatCompactUsd(value: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2,
-  }).format(value);
+  return formatAccountCurrency(value, { compact: true, maximumFractionDigits: 2 });
 }
