@@ -76,7 +76,7 @@ function Markets() {
               const positive = asset.price_change_percentage_24h >= 0;
               const symbol = asset.symbol.toUpperCase();
               return (
-                <Link key={asset.id} to="/trade" className="grid grid-cols-2 gap-3 px-4 py-4 transition hover:bg-white/[0.025] md:grid-cols-[2fr_1fr_1fr_1fr_1fr_80px] md:items-center md:gap-4 md:px-5">
+                <Link key={asset.id} to="/trade" search={{ symbol: `${symbol}/USDT` }} className="grid grid-cols-2 gap-3 px-4 py-4 transition hover:bg-white/[0.025] md:grid-cols-[2fr_1fr_1fr_1fr_1fr_80px] md:items-center md:gap-4 md:px-5">
                   <div className="flex items-center gap-3">
                     <button aria-label={watchlist.includes(symbol) ? "Remove from watchlist" : "Add to watchlist"} onClick={(event) => { event.preventDefault(); event.stopPropagation(); toggleWatch(symbol); }} className={watchlist.includes(symbol) ? "text-yellow-400" : "text-white/20 hover:text-yellow-400"}><Star className="h-4 w-4" fill={watchlist.includes(symbol) ? "currentColor" : "none"} /></button>
                     <div className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white/[0.07] text-[11px] font-bold">{asset.image ? <img src={asset.image} alt="" className="h-full w-full object-cover" /> : symbol.slice(0, 1)}</div>
