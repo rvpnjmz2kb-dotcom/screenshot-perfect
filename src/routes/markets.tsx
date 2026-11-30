@@ -9,6 +9,15 @@ export const Route = createFileRoute("/markets")({ component: Markets });
 const tabs = ["All", "Crypto", "Perpetuals", "Memecoins", "Watchlist"];
 const memeSymbols = new Set(["doge", "pepe"]);
 
+function Sparkline({ values, positive }: { values?: number[]; positive: boolean }) {
+  if (!values || values.length < 2) return <span className="text-xs text-white/20">—</span>;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = max - min || 1;
+  const points = values.map((value, index) => `${(index / (values.length - 1)) * 100},${28 - ((value - min) / range) * 24}`).join(" ");
+  return <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="h-8 w-24 overflow-visible" aria-label={positive ? "Positive seven-day trend" : "Negative seven-day trend"}><polyline points={points} fill="none" stroke={positive ? "#34d399" : "#f87171"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" /></svg>;
+}
+
 function Markets() {
   const { assets, isLive, updatedAt } = useMarketData();
   const [activeTab, setActiveTab] = useState("All");
@@ -72,8 +81,8 @@ function Markets() {
 
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-white/35">{activeTab === "Watchlist" ? `${visibleAssets.length} saved asset(s)` : `${visibleAssets.length} assets shown`}</p><label className="flex items-center gap-2 text-xs text-white/35">Sort by <select value={sortBy} onChange={(event) => setSortBy(event.target.value)} className="rounded-lg border border-white/10 bg-[#111] px-3 py-2 text-xs text-white/75 outline-none"><option value="market_cap">Market cap</option><option value="change">24h change</option><option value="volume">24h volume</option></select></label></div>
         <div className="mt-5 overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.025]">
-          <div className="hidden grid-cols-[2fr_1fr_1fr_1fr_1fr_80px] gap-4 border-b border-white/[0.07] px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/25 md:grid">
-            <span>Asset</span><span>Price</span><span>24h</span><span>Volume</span><span>Market cap</span><span />
+          <div className="hidden grid-cols-[2fr_1fr_1fr_1fr_1fr_100px_80px] gap-4 border-b border-white/[0.07] px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/25 md:grid">
+            <span>Asset</span><span>Price</span><span>24h</span><span>Volume</span><span>Market cap</span><span>7D trend</span><span />
           </div>
           <div className="divide-y divide-white/[0.06]">
             {visibleAssets.map((asset) => {
@@ -90,6 +99,7 @@ function Markets() {
                   <div className={`text-right text-sm font-medium md:text-left ${positive ? "text-emerald-400" : "text-red-400"}`}>{positive ? <ArrowUp className="mr-1 inline h-3 w-3" /> : <ArrowDown className="mr-1 inline h-3 w-3" />}{positive ? "+" : ""}{asset.price_change_percentage_24h.toFixed(2)}%</div>
                   <div className="hidden text-sm text-white/55 md:block">{formatCompactUsd(asset.total_volume)}</div>
                   <div className="hidden text-sm text-white/55 md:block">{formatCompactUsd(asset.market_cap)}</div>
+                  <div className="hidden md:block"><Sparkline values={asset.sparkline_in_7d?.price} positive={(asset.sparkline_in_7d?.price.at(-1) ?? asset.current_price) >= (asset.sparkline_in_7d?.price[0] ?? asset.current_price)} /></div>
                   <div className="hidden md:block"><span className="rounded-lg border border-white/[0.08] px-3 py-1.5 text-xs text-white/55">Details</span></div>
                 </Link>
               );
