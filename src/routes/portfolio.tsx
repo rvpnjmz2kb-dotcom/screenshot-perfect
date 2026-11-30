@@ -67,7 +67,7 @@ function WalletPage() {
   }
 
   function assetRow(row: typeof rows[number]) {
-    return <div key={row.symbol} className="flex min-h-[94px] items-center justify-between gap-4 border-b border-white/[0.055] px-5 py-4 last:border-0 sm:px-7">
+    return <Link to="/asset/$symbol" params={{ symbol: row.symbol.toLowerCase() }} key={row.symbol} className="flex min-h-[94px] items-center justify-between gap-4 border-b border-white/[0.055] px-5 py-4 last:border-0 transition hover:bg-white/[0.025] sm:px-7">
       <div className="flex min-w-0 items-center gap-4">
         {row.image ? <img src={row.image} alt="" className="h-11 w-11 shrink-0 rounded-full bg-white" /> : <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-500/15 text-base font-semibold text-blue-300">{row.symbol === "USDT" ? "$" : row.symbol.slice(0, 1)}</div>}
         <div className="min-w-0"><p className="truncate text-[16px] font-semibold text-white sm:text-lg">{row.name}</p><p className="mt-0.5 text-sm font-medium uppercase text-white/45">{row.symbol}</p></div>
