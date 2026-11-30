@@ -10,8 +10,8 @@ MG:"MGA",MW:"MWK",MY:"MYR",MV:"MVR",ML:"XOF",MT:"EUR",MH:"USD",MR:"MRU",MU:"MUR"
 NA:"NAD",NR:"AUD",NP:"NPR",NL:"EUR",NZ:"NZD",NI:"NIO",NE:"XOF",NG:"NGN",KP:"KPW",MK:"MKD",NO:"NOK",OM:"OMR",PK:"PKR",PW:"USD",PS:"ILS",PA:"PAB",PG:"PGK",PY:"PYG",PE:"PEN",PH:"PHP",PL:"PLN",PT:"EUR",
 QA:"QAR",RO:"RON",RU:"RUB",RW:"RWF",KN:"XCD",LC:"XCD",VC:"XCD",WS:"WST",SM:"EUR",ST:"STN",SA:"SAR",SN:"XOF",RS:"RSD",SC:"SCR",SL:"SLE",SG:"SGD",SK:"EUR",SI:"EUR",SB:"SBD",SO:"SOS",ZA:"ZAR",KR:"KRW",SS:"SSP",ES:"EUR",LK:"LKR",SD:"SDG",SR:"SRD",SE:"SEK",CH:"CHF",SY:"SYP",
 TW:"TWD",TJ:"TJS",TZ:"TZS",TH:"THB",TL:"USD",TG:"XOF",TO:"TOP",TT:"TTD",TN:"TND",TR:"TRY",TM:"TMT",TV:"AUD",UG:"UGX",UA:"UAH",AE:"AED",GB:"GBP",US:"USD",UY:"UYU",UZ:"UZS",
-VU:"VUV",VA:"EUR",VE:"VES",VN:"VND",YE:"YER",ZM:"ZMW",ZW:"ZiG",
-AX:"EUR",AS:"USD",AI:"XCD",AW:"AWG",BM:"BMD",BQ:"USD",IO:"USD",VG:"USD",KY:"KYD",CX:"AUD",CC:"AUD",CK:"NZD",CW:"ANG",FK:"FKP",FO:"DKK",GF:"EUR",PF:"XPF",TF:"EUR",GI:"GIP",GL:"DKK",GP:"EUR",GU:"USD",GG:"GBP",HK:"HKD",IM:"GBP",JE:"GBP",XK:"EUR",MO:"MOP",MS:"XCD",NC:"XPF",NU:"NZD",NF:"AUD",MP:"USD",PR:"USD",RE:"EUR",BL:"EUR",SH:"SHP",MF:"EUR",PM:"EUR",SX:"ANG",GS:"GBP",SJ:"NOK",TK:"NZD",TC:"USD",VI:"USD",WF:"XPF",EH:"MAD"
+VU:"VUV",VA:"EUR",VE:"VES",VN:"VND",YE:"YER",ZM:"ZMW",ZW:"ZWG",
+AX:"EUR",AS:"USD",AI:"XCD",AW:"AWG",BM:"BMD",BQ:"USD",IO:"USD",VG:"USD",KY:"KYD",CX:"AUD",CC:"AUD",CK:"NZD",CW:"XCG",FK:"FKP",FO:"DKK",GF:"EUR",PF:"XPF",TF:"EUR",GI:"GIP",GL:"DKK",GP:"EUR",GU:"USD",GG:"GBP",HK:"HKD",IM:"GBP",JE:"GBP",XK:"EUR",MO:"MOP",MS:"XCD",NC:"XPF",NU:"NZD",NF:"AUD",MP:"USD",PR:"USD",RE:"EUR",BL:"EUR",SH:"SHP",AC:"SHP",TA:"SHP",MF:"EUR",PM:"EUR",SX:"XCG",GS:"GBP",SJ:"NOK",TK:"NZD",TC:"USD",VI:"USD",WF:"XPF",EH:"MAD"
 };
 const currencyNames = new Intl.DisplayNames(["en"], { type: "currency" });
 export const supportedCurrencies = [...new Set(Object.values(countryCurrencies))].sort().map((code) => ({ code, name: currencyNames.of(code) ?? code }));
