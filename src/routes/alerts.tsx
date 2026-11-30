@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Bell, CheckCheck, Circle, CircleCheck, CreditCard, ShieldAlert, Trash2, UserRound, Wallet } from "lucide-react";
+import { Bell, CheckCheck, CircleCheck, CreditCard, ShieldAlert, Trash2, UserRound, Wallet } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { deleteNotification, getNotifications, markAllNotificationsRead, markNotificationRead, type KyvenNotification } from "@/lib/notifications";
 
