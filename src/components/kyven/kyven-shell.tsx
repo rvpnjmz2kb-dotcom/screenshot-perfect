@@ -29,7 +29,8 @@ export function KyvenShell({ children }: { children: ReactNode }) {
   const [userEmail, setUserEmail] = useState("");
   const [authIssue, setAuthIssue] = useState("");
   const [unreadNotifications, setUnreadNotifications] = useState(0);
-  const [menuOpen, setMenuOpen] = useState(false);\n  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
 
   useEffect(() => {
     let active = true;
