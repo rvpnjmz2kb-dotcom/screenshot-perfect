@@ -69,7 +69,7 @@ function LandingPage() {
             [Wallet,"Wallet & assets","Manage your crypto balances and move between supported assets."],
             [Copy,"Risk controls","Plan trades with stop-loss and take-profit levels before entering."],
             [LineChart,"Live markets","Track prices and market changes from one unified view."],
-            [Zap,"AI trading","Use AI-powered trading tools to analyze markets and help shape your next trade. Coming soon."],
+            [Zap,"AI trading","Use AI-powered trading tools to analyze markets and help shape your next trade."],
             [BarChart3,"Market discovery","Search, compare and explore crypto markets quickly."],
             [ShieldCheck,"Focused workspace","Keep markets, trades, wallet and activity connected in one account."],
           ].map(([Icon,title,body]) => <div key={String(title)} className="bg-white p-7 sm:p-8"><Icon className="h-5 w-5 text-[#111318]"/><h3 className="mt-7 text-[17px] font-semibold">{String(title)}</h3><p className="mt-2 text-sm leading-6 text-[#7c8088]">{String(body)}</p></div>)}
