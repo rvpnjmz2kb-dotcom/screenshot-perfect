@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, BarChart3, Flame, Search, Star, TrendingUp } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
@@ -6,21 +6,24 @@ import { formatCompactUsd, formatMarketPrice, useMarketData } from "@/lib/market
 
 export const Route = createFileRoute("/markets")({ component: Markets });
 
-const tabs = ["All", "Crypto", "Perpetuals", "Forex", "Commodities", "Memecoins"];
+const tabs = ["All", "Crypto", "Perpetuals", "Memecoins", "Watchlist"];
 const memeSymbols = new Set(["doge", "pepe"]);
 
 function Markets() {
   const { assets, isLive, updatedAt } = useMarketData();
   const [activeTab, setActiveTab] = useState("All");
   const [search, setSearch] = useState("");
-  const [watchlist, setWatchlist] = useState<string[]>([]);
+  const [watchlist, setWatchlist] = useState<string[]>(() => { if (typeof window === "undefined") return []; try { return JSON.parse(window.localStorage.getItem("kyven-watchlist-v1") || "[]") as string[]; } catch { return []; } });
+  const [sortBy, setSortBy] = useState("market_cap");
+
+  useEffect(() => { window.localStorage.setItem("kyven-watchlist-v1", JSON.stringify(watchlist)); }, [watchlist]);
 
   const visibleAssets = useMemo(() => assets.filter((asset) => {
     const matchesSearch = !search || asset.name.toLowerCase().includes(search.toLowerCase()) || asset.symbol.toLowerCase().includes(search.toLowerCase());
     const category = memeSymbols.has(asset.symbol.toLowerCase()) ? "Memecoins" : "Crypto";
-    const matchesTab = activeTab === "All" || activeTab === "Crypto" || activeTab === "Perpetuals" || (activeTab === "Memecoins" && category === "Memecoins");
+    const matchesTab = activeTab === "All" || activeTab === "Crypto" || activeTab === "Perpetuals" || (activeTab === "Memecoins" && category === "Memecoins") || (activeTab === "Watchlist" && watchlist.includes(asset.symbol.toUpperCase()));
     return matchesSearch && matchesTab;
-  }), [assets, activeTab, search]);
+  }).sort((a, b) => sortBy === "change" ? b.price_change_percentage_24h - a.price_change_percentage_24h : sortBy === "volume" ? b.total_volume - a.total_volume : b.market_cap - a.market_cap), [assets, activeTab, search, sortBy, watchlist]);
 
   const trackedCap = assets.reduce((sum, asset) => sum + (asset.market_cap || 0), 0);
   const trackedVolume = assets.reduce((sum, asset) => sum + (asset.total_volume || 0), 0);
@@ -67,6 +70,7 @@ function Markets() {
           {tabs.map((tab) => <button key={tab} onClick={() => setActiveTab(tab)} className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm ${activeTab === tab ? "bg-white font-medium text-black" : "text-white/40 hover:bg-white/[0.05] hover:text-white"}`}>{tab}</button>)}
         </div>
 
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-white/35">{activeTab === "Watchlist" ? `${visibleAssets.length} saved asset(s)` : `${visibleAssets.length} assets shown`}</p><label className="flex items-center gap-2 text-xs text-white/35">Sort by <select value={sortBy} onChange={(event) => setSortBy(event.target.value)} className="rounded-lg border border-white/10 bg-[#111] px-3 py-2 text-xs text-white/75 outline-none"><option value="market_cap">Market cap</option><option value="change">24h change</option><option value="volume">24h volume</option></select></label></div>
         <div className="mt-5 overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.025]">
           <div className="hidden grid-cols-[2fr_1fr_1fr_1fr_1fr_80px] gap-4 border-b border-white/[0.07] px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/25 md:grid">
             <span>Asset</span><span>Price</span><span>24h</span><span>Volume</span><span>Market cap</span><span />
@@ -100,11 +104,11 @@ function Markets() {
             <div className="mt-4 space-y-1">{gainers.map((asset) => <div key={asset.id} className="flex items-center justify-between rounded-xl p-3 hover:bg-white/[0.03]"><span className="text-sm">{asset.symbol.toUpperCase()}/USDT</span><span className="text-sm font-medium text-emerald-400">+{asset.price_change_percentage_24h.toFixed(2)}%</span></div>)}</div>
           </div>
           <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-5">
-            <div className="flex items-center justify-between"><div><h2 className="font-medium">Watchlist</h2><p className="mt-1 text-xs text-white/35">Assets you starred in this session</p></div><Flame className="h-4 w-4 text-orange-400" /></div>
+            <div className="flex items-center justify-between"><div><h2 className="font-medium">Watchlist</h2><p className="mt-1 text-xs text-white/35">Saved across visits on this device</p></div><Flame className="h-4 w-4 text-orange-400" /></div>
             <div className="mt-4 flex flex-wrap gap-2">{watchlist.length ? watchlist.map((symbol) => <button key={symbol} onClick={() => setSearch(symbol)} className="rounded-lg border border-white/[0.08] px-3 py-2 text-xs text-white/65 hover:border-white/20">{symbol}</button>) : <p className="text-xs text-white/30">Tap the star beside an asset to add it here.</p>}</div>
           </div>
         </div>
-        <p className="mt-5 text-center text-[10px] text-white/25">Market prices are informational and may be delayed. Demo order execution is not connected to an exchange.</p>
+        <p className="mt-5 text-center text-[10px] text-white/25">Crypto prices are informational and may be delayed. Forex and commodities markets are not connected yet. Demo order execution is not connected to an exchange.</p>
       </div>
     </KyvenShell>
   );
