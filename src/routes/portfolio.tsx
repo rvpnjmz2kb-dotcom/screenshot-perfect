@@ -5,9 +5,9 @@ import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { addDemoHolding, formatUsd, removeDemoHolding, useDemoAccount } from "@/lib/demo-account";
 import { formatMarketPrice, useMarketData } from "@/lib/market-data";
 
-export const Route = createFileRoute("/portfolio")({ component: Wallet });
+export const Route = createFileRoute("/portfolio")({ component: WalletPage });
 
-function Wallet() {
+function WalletPage() {
   const account = useDemoAccount();
   const { assets, isLive, updatedAt } = useMarketData();
   const [addOpen, setAddOpen] = useState(false);
