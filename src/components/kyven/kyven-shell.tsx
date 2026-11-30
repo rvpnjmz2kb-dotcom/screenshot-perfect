@@ -35,8 +35,10 @@ export function KyvenShell({ children }: { children: ReactNode }) {
         try {
           const savedProfile = JSON.parse(window.localStorage.getItem("kyven-profile-v1") ?? "{}") as Record<string, unknown>;
           const signupCurrency = data.session.user.user_metadata?.account_currency;
-          if (!savedProfile.currency && typeof signupCurrency === "string") {
+          const initialized = window.localStorage.getItem("kyven-signup-currency-initialized-v1");
+          if (!initialized && typeof signupCurrency === "string") {
             window.localStorage.setItem("kyven-profile-v1", JSON.stringify({ ...savedProfile, currency: signupCurrency }));
+            window.localStorage.setItem("kyven-signup-currency-initialized-v1", "1");
             window.dispatchEvent(new Event("kyven-currency-change"));
           }
         } catch { /* keep the default USD preference */ }
