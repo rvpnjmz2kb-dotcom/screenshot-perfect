@@ -1,7 +1,9 @@
+export type NotificationCategory = "deposit" | "account" | "trading" | "security" | "system";
+
 export type KyvenNotification = {
   id: string;
   sourceId?: string;
-  category: "price-alert" | "trading" | "account" | "system";
+  category: NotificationCategory;
   title: string;
   detail: string;
   createdAt: string;
