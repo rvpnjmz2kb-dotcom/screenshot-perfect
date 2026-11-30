@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { formatAccountCurrency } from "@/lib/account-currency";
 
 export type DemoPosition = {
   id: string;
@@ -76,12 +77,14 @@ function subscribe(listener: () => void) {
   listeners.add(listener);
   if (typeof window !== "undefined") {
     window.addEventListener("kyven-demo-account-change", listener);
+    window.addEventListener("kyven-currency-change", listener);
     window.addEventListener("storage", listener);
   }
   return () => {
     listeners.delete(listener);
     if (typeof window !== "undefined") {
       window.removeEventListener("kyven-demo-account-change", listener);
+      window.removeEventListener("kyven-currency-change", listener);
       window.removeEventListener("storage", listener);
     }
   };
@@ -197,7 +200,7 @@ export function evaluateDemoRiskLevels(prices: Record<string, number>) {
 }
 
 export function formatUsd(value: number) {
-  return value.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return formatAccountCurrency(value);
 }
 
 export function formatEventTime(value: string) {
