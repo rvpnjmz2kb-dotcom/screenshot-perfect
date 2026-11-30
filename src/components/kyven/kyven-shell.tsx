@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { refreshCurrencyRates } from "@/lib/account-currency";
 import { Activity, BarChart3, Compass, LayoutDashboard, Settings, Sparkles, Wallet, LineChart, Search, Bell, Menu, X } from "lucide-react";
-import { evaluatePriceAlerts, getPriceAlerts } from "@/lib/price-alerts";
 import { addNotification, getUnreadNotificationCount } from "@/lib/notifications";
 import { getDemoAccount } from "@/lib/demo-account";
 import { useMarketData } from "@/lib/market-data";
@@ -74,39 +73,25 @@ export function KyvenShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const refreshCount = () => setUnreadNotifications(getUnreadNotificationCount());
-    const syncTriggeredPriceAlerts = () => {
-      getPriceAlerts().filter(alert => alert.status === "triggered").forEach(alert => addNotification({
-        sourceId: `price-alert:${alert.id}`, category: "price-alert",
-        title: `${alert.symbol} price alert triggered`,
-        detail: `${alert.assetName} reached ${alert.triggeredPrice ?? alert.targetPrice} (target ${alert.targetPrice}).`,
+    const syncAccountEvents = () => {
+      getDemoAccount().events.forEach(event => addNotification({
+        sourceId: `account-event:${event.id}`,
+        category: event.type === "deposit" ? "deposit" : event.type === "withdraw" ? "account" : "trading",
+        title: event.title,
+        detail: event.detail,
       }));
+      refreshCount();
     };
-    const syncAccountEvent = () => {
-      const latest = getDemoAccount().events[0];
-      if (!latest) return;
-      addNotification({
-        sourceId: `account-event:${latest.id}`, category: "trading",
-        title: latest.title, detail: latest.detail,
-      });
-    };
-    syncTriggeredPriceAlerts();
-    refreshCount();
-    window.addEventListener("kyven-alerts-change", syncTriggeredPriceAlerts);
+    syncAccountEvents();
     window.addEventListener("kyven-notifications-change", refreshCount);
-    window.addEventListener("kyven-demo-account-change", syncAccountEvent);
-    window.addEventListener("storage", refreshCount);
+    window.addEventListener("kyven-demo-account-change", syncAccountEvents);
+    window.addEventListener("storage", syncAccountEvents);
     return () => {
-      window.removeEventListener("kyven-alerts-change", syncTriggeredPriceAlerts);
       window.removeEventListener("kyven-notifications-change", refreshCount);
-      window.removeEventListener("kyven-demo-account-change", syncAccountEvent);
-      window.removeEventListener("storage", refreshCount);
+      window.removeEventListener("kyven-demo-account-change", syncAccountEvents);
+      window.removeEventListener("storage", syncAccountEvents);
     };
   }, []);
-
-  useEffect(() => {
-    if (!isLive || assets.length === 0) return;
-    evaluatePriceAlerts(Object.fromEntries(assets.map((asset) => [asset.symbol.toUpperCase(), asset.current_price])));
-  }, [assets, isLive]);
 
   async function signOut() {
     await supabase.auth.signOut();
