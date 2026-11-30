@@ -1,6 +1,7 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { refreshCurrencyRates } from "@/lib/account-currency";
 import { Activity, BarChart3, Compass, LayoutDashboard, Settings, Sparkles, Wallet, LineChart, Search, Bell } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -31,6 +32,15 @@ export function KyvenShell({ children }: { children: ReactNode }) {
         if (error) throw error;
         if (!data.session) { void navigate({ to: "/login" }); return; }
         setUserEmail(data.session.user.email ?? "");
+        try {
+          const savedProfile = JSON.parse(window.localStorage.getItem("kyven-profile-v1") ?? "{}") as Record<string, unknown>;
+          const signupCurrency = data.session.user.user_metadata?.account_currency;
+          if (!savedProfile.currency && typeof signupCurrency === "string") {
+            window.localStorage.setItem("kyven-profile-v1", JSON.stringify({ ...savedProfile, currency: signupCurrency }));
+            window.dispatchEvent(new Event("kyven-currency-change"));
+          }
+        } catch { /* keep the default USD preference */ }
+        void refreshCurrencyRates();
         setAuthReady(true);
       }).catch((error: unknown) => {
         if (!active) return;
