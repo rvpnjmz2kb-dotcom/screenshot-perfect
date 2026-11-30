@@ -145,8 +145,51 @@ export function placeDemoLimitOrder(side: "Buy" | "Sell", quantity: number, leve
   const now = new Date().toISOString();
   const order: PendingDemoOrder = { id: `limit-${Date.now()}`, symbol, side, quantity, limitPrice, leverage, margin, createdAt: now, stopLoss, takeProfit };
   const event: DemoEvent = { id: `evt-${Date.now()}`, type: "position", title: `Placed ${side.toLowerCase()} limit order ${symbol}`, detail: `${quantity} ${symbol.split("/")[0]} at ${formatUsd(limitPrice)} · ${leverage}x · Demo pending`, amount: 0, status: "Pending", createdAt: now };
-  publish({ ...account, pendingOrders: [order, ...account.pendingOrders], events: [event, ...account.events] });
+  publish({ ...account, balance: account.balance - margin, pendingOrders: [order, ...account.pendingOrders], events: [event, ...account.events] });
   return null;
+}
+
+/** Fill paper limit orders when the latest market quote reaches the requested price. */
+export function evaluateDemoLimitOrders(prices: Record<string, number>) {
+  const account = getDemoAccount();
+  const filled = account.pendingOrders.flatMap((order) => {
+    const base = order.symbol.split("/")[0].toUpperCase();
+    const price = prices[base];
+    if (!Number.isFinite(price) || price <= 0) return [];
+    const reached = order.side === "Buy" ? price <= order.limitPrice : price >= order.limitPrice;
+    return reached ? [{ order, price }] : [];
+  });
+  if (filled.length === 0) return 0;
+  const filledIds = new Set(filled.map(({ order }) => order.id));
+  const now = new Date().toISOString();
+  const positions: DemoPosition[] = filled.map(({ order, price }) => ({
+    id: `pos-${order.id}`,
+    symbol: order.symbol,
+    side: order.side,
+    quantity: order.quantity,
+    entryPrice: price,
+    leverage: order.leverage,
+    margin: order.margin,
+    openedAt: now,
+    stopLoss: order.stopLoss,
+    takeProfit: order.takeProfit,
+  }));
+  const events: DemoEvent[] = filled.map(({ order, price }) => ({
+    id: `evt-fill-${order.id}`,
+    type: "position",
+    title: `Filled ${order.side.toLowerCase()} limit order ${order.symbol}`,
+    detail: `${order.quantity} ${order.symbol.split("/")[0]} at ${formatUsd(price)} · ${order.leverage}x · Demo fill`,
+    amount: 0,
+    status: "Completed",
+    createdAt: now,
+  }));
+  publish({
+    ...account,
+    pendingOrders: account.pendingOrders.filter((order) => !filledIds.has(order.id)),
+    positions: [...positions, ...account.positions],
+    events: [...events, ...account.events],
+  });
+  return filled.length;
 }
 
 export function cancelDemoLimitOrder(id: string) {
@@ -155,7 +198,7 @@ export function cancelDemoLimitOrder(id: string) {
   if (!order) return;
   const now = new Date().toISOString();
   const event: DemoEvent = { id: `evt-${Date.now()}`, type: "trade", title: `Cancelled limit order ${order.symbol}`, detail: `${order.side} ${order.quantity} at ${formatUsd(order.limitPrice)} · Demo order`, amount: 0, status: "Completed", createdAt: now };
-  publish({ ...account, pendingOrders: account.pendingOrders.filter((item) => item.id !== id), events: [event, ...account.events] });
+  publish({ ...account, balance: account.balance + order.margin, pendingOrders: account.pendingOrders.filter((item) => item.id !== id), events: [event, ...account.events] });
 }
 
 export function updateDemoPositionRisk(id: string, stopLoss: number | null, takeProfit: number | null) {
