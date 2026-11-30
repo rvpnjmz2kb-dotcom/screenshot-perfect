@@ -32,7 +32,7 @@ function LandingPage() {
       <section className="mx-auto max-w-[1240px] px-5 pb-12 pt-14 text-center sm:px-8 sm:pt-20 lg:pt-28">
         <p className="text-[12px] font-semibold uppercase tracking-[.2em] text-[#8a8e97]">Trading Platform</p>
         <h1 className="mx-auto mt-5 max-w-[760px] text-[52px] font-semibold leading-[.98] tracking-[-.065em] sm:text-[72px] lg:text-[88px]">Upgrade the way<br className="hidden sm:block"/> you trade.</h1>
-        <p className="mx-auto mt-7 max-w-[600px] text-[16px] leading-7 text-[#737780] sm:text-[18px]">Kyven Markets brings live crypto markets, focused trading tools and risk controls together in one simple workspace.</p>
+        <p className="mx-auto mt-7 max-w-[600px] text-[16px] leading-7 text-[#737780] sm:text-[18px]">Kyven Markets brings live crypto markets, AI-powered trading tools and a focused brokerage experience together in one simple platform.</p>
         <Link to="/signup" className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#111318] px-7 py-3.5 text-[14px] font-semibold text-white">Get started <ArrowRight className="h-4 w-4"/></Link>
 
         <div className="relative mx-auto mt-16 max-w-[1080px]">
@@ -67,12 +67,26 @@ function LandingPage() {
         <div className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-black/[.07] bg-black/[.07] sm:grid-cols-2 lg:grid-cols-3">
           {[
             [Wallet,"Wallet & assets","Manage your crypto balances and move between supported assets."],
-            [Copy,"Risk controls","Plan trades with stop-loss and take-profit levels before entering."],
+            [Zap,"Real-time trading","Experience the thrill of real-time trading with seamless execution and tight spreads."],
             [LineChart,"Live markets","Track prices and market changes from one unified view."],
             [Zap,"AI trading","Use AI-powered trading tools to analyze markets and help shape your next trade."],
             [BarChart3,"Market discovery","Search, compare and explore crypto markets quickly."],
-            [ShieldCheck,"Focused workspace","Keep markets, trades, wallet and activity connected in one account."],
+            [ShieldCheck,"Smart brokerage","Keep markets, trades, wallet and activity connected in one account."],
           ].map(([Icon,title,body]) => <div key={String(title)} className="bg-white p-7 sm:p-8"><Icon className="h-5 w-5 text-[#111318]"/><h3 className="mt-7 text-[17px] font-semibold">{String(title)}</h3><p className="mt-2 text-sm leading-6 text-[#7c8088]">{String(body)}</p></div>)}
+        </div>
+      </section>
+
+<section className="mx-auto max-w-[1100px] px-5 py-20 sm:px-8 lg:py-28">
+        <div className="grid items-center gap-12 lg:grid-cols-[.8fr_1.2fr]">
+          <div><p className="text-xs font-semibold uppercase tracking-[.18em] text-[#92969e]">Portfolio</p><h2 className="mt-4 text-4xl font-semibold tracking-[-.05em] sm:text-5xl">See your whole portfolio at a glance.</h2><p className="mt-5 max-w-[460px] text-sm leading-6 text-[#737780]">Track your balance, crypto holdings and performance in a clean portfolio view designed to keep your trading account easy to understand.</p><Link to="/portfolio" className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#111318] px-6 py-3.5 text-sm font-semibold text-white">View portfolio <ArrowRight className="h-4 w-4"/></Link></div>
+          <div className="relative">
+            <div className="absolute -inset-5 rounded-[36px] bg-blue-100/60 blur-2xl"/>
+            <div className="relative overflow-hidden rounded-[26px] border border-black/[.08] bg-white shadow-[0_30px_80px_rgba(20,30,50,.14)]">
+              <div className="flex items-center justify-between border-b border-black/[.06] px-6 py-5"><div><p className="text-[10px] font-semibold uppercase tracking-[.16em] text-[#969aa3]">Portfolio</p><p className="mt-1 text-2xl font-semibold tracking-tight">$24,862.40</p></div><span className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-600">+8.42%</span></div>
+              <div className="px-6 pt-5"><div className="flex items-end justify-between"><p className="text-xs text-[#969da7]">Portfolio value</p><p className="text-[10px] text-[#a0a4ac]">30D</p></div><div className="mt-3 h-36 rounded-2xl bg-[#f7f8fb] p-3"><svg viewBox="0 0 600 150" className="h-full w-full" preserveAspectRatio="none"><defs><linearGradient id="portfolioArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#2563eb" stopOpacity=".18"/><stop offset="100%" stopColor="#2563eb" stopOpacity="0"/></linearGradient></defs><path d="M0 125 C55 118 70 105 110 111 C150 118 168 82 205 91 C250 101 270 58 310 70 C350 82 365 42 405 52 C445 63 468 26 505 39 C540 51 558 19 600 12 L600 150 L0 150 Z" fill="url(#portfolioArea)"/><path d="M0 125 C55 118 70 105 110 111 C150 118 168 82 205 91 C250 101 270 58 310 70 C350 82 365 42 405 52 C445 63 468 26 505 39 C540 51 558 19 600 12" fill="none" stroke="#2563eb" strokeWidth="3"/></svg></div></div>
+              <div className="grid grid-cols-3 gap-3 px-6 py-5"><div className="rounded-2xl bg-[#f7f8fa] p-3"><p className="text-[10px] text-[#999da5]">BTC</p><p className="mt-1 text-sm font-semibold">$12,420</p></div><div className="rounded-2xl bg-[#f7f8fa] p-3"><p className="text-[10px] text-[#999da5]">ETH</p><p className="mt-1 text-sm font-semibold">$7,830</p></div><div className="rounded-2xl bg-[#f7f8fa] p-3"><p className="text-[10px] text-[#999da5]">USDT</p><p className="mt-1 text-sm font-semibold">$4,612</p></div></div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -88,10 +102,24 @@ function LandingPage() {
         </div>
       </section>
 
-      <section id="trade" className="mx-auto max-w-[1100px] px-5 py-20 sm:px-8 lg:py-28">
-        <div className="flex flex-wrap items-end justify-between gap-5"><div><p className="text-xs font-semibold uppercase tracking-[.18em] text-[#92969e]">Markets</p><h2 className="mt-3 text-4xl font-semibold tracking-[-.045em]">Markets at a glance.</h2></div><Link to="/markets" className="text-sm font-semibold text-[#2563eb]">View all markets →</Link></div>
-        <div className="mt-10 overflow-hidden rounded-3xl border border-black/[.07] bg-white shadow-sm">
-          {markets.map((a)=><div key={a.id} className="grid grid-cols-[1fr_auto] items-center gap-4 border-b border-black/[.06] px-5 py-4 last:border-0 sm:grid-cols-[1.4fr_1fr_1fr_auto] sm:px-7"><div><p className="text-sm font-semibold">{a.name}</p><p className="mt-0.5 text-[10px] uppercase text-[#999da5]">{a.symbol}/USDT</p></div><p className="hidden text-sm sm:block">{formatMarketPrice(a.current_price)}</p><p className={a.price_change_percentage_24h >= 0 ? "text-sm text-emerald-600" : "text-sm text-red-500"}>{a.price_change_percentage_24h >= 0 ? "+" : ""}{a.price_change_percentage_24h.toFixed(2)}%</p><Link to="/trade" className="rounded-full bg-[#f1f2f4] px-4 py-2 text-[11px] font-semibold">Trade</Link></div>)}
+      <section id="trade" className="bg-[#eef1f7]">
+        <div className="mx-auto max-w-[1100px] px-5 py-20 sm:px-8 lg:py-28">
+          <div className="flex flex-wrap items-end justify-between gap-5">
+            <div><p className="text-xs font-semibold uppercase tracking-[.18em] text-[#6f7683]">Live markets</p><h2 className="mt-3 text-4xl font-semibold tracking-[-.05em] sm:text-5xl">Markets at a glance.</h2><p className="mt-4 max-w-[520px] text-sm leading-6 text-[#737a87]">Keep an eye on the assets moving now, then jump straight into a trade.</p></div>
+            <Link to="/markets" className="rounded-full bg-white px-5 py-3 text-sm font-semibold shadow-sm ring-1 ring-black/[.06]">View all markets <ArrowRight className="ml-1 inline h-4 w-4"/></Link>
+          </div>
+          <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {markets.map((a,i)=><div key={a.id} className="group rounded-[24px] border border-black/[.06] bg-white p-5 shadow-[0_10px_30px_rgba(20,30,50,.05)] transition-transform hover:-translate-y-0.5">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#eef2ff] text-xs font-bold text-[#3159c9]">{a.symbol.slice(0,3).toUpperCase()}</div><div><p className="text-sm font-semibold">{a.name}</p><p className="mt-0.5 text-[10px] uppercase tracking-wide text-[#999da5]">{a.symbol}/USDT</p></div></div>
+                <p className={a.price_change_percentage_24h >= 0 ? "rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-600" : "rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-500"}>{a.price_change_percentage_24h >= 0 ? "+" : ""}{a.price_change_percentage_24h.toFixed(2)}%</p>
+              </div>
+              <div className="mt-5 flex items-end justify-between"><div><p className="text-xl font-semibold tracking-tight">{formatMarketPrice(a.current_price)}</p><p className="mt-1 text-[10px] text-[#9da1aa]">24h market price</p></div>
+                <svg viewBox="0 0 110 38" className="h-10 w-28"><path d={i%2===0 ? "M2 31 L18 27 L30 29 L45 20 L58 24 L72 13 L87 17 L108 5" : "M2 8 L18 12 L31 9 L45 19 L58 14 L72 25 L88 21 L108 32"} fill="none" stroke={a.price_change_percentage_24h >= 0 ? "#39a36f" : "#e45b64"} strokeWidth="2.5" strokeLinecap="round"/></svg>
+              </div>
+              <Link to="/trade" className="mt-5 flex w-full items-center justify-center rounded-xl bg-[#f1f2f4] py-3 text-xs font-semibold transition-colors group-hover:bg-[#111318] group-hover:text-white">Trade {a.symbol.toUpperCase()} <ArrowRight className="ml-1.5 h-3.5 w-3.5"/></Link>
+            </div>)}
+          </div>
         </div>
       </section>
 
