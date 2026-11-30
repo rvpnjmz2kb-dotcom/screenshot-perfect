@@ -1,0 +1,133 @@
+import { useSyncExternalStore } from "react";
+
+export type DemoPosition = {
+  id: string;
+  symbol: string;
+  side: "Buy" | "Sell";
+  quantity: number;
+  entryPrice: number;
+  leverage: number;
+  margin: number;
+  openedAt: string;
+};
+
+export type DemoEvent = {
+  id: string;
+  type: "trade" | "position" | "deposit" | "withdraw";
+  title: string;
+  detail: string;
+  amount: number;
+  status: "Completed" | "Pending";
+  createdAt: string;
+};
+
+export type DemoAccount = {
+  balance: number;
+  positions: DemoPosition[];
+  events: DemoEvent[];
+};
+
+const KEY = "kyven-demo-account-v1";
+const initial: DemoAccount = { balance: 25000, positions: [], events: [] };
+const listeners = new Set<() => void>();
+let cached: DemoAccount | null = null;
+
+function read(): DemoAccount {
+  if (typeof window === "undefined") return initial;
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    if (!raw) return initial;
+    const parsed = JSON.parse(raw) as Partial<DemoAccount>;
+    return {
+      balance: typeof parsed.balance === "number" ? parsed.balance : initial.balance,
+      positions: Array.isArray(parsed.positions) ? parsed.positions : [],
+      events: Array.isArray(parsed.events) ? parsed.events : [],
+    };
+  } catch {
+    return initial;
+  }
+}
+
+export function getDemoAccount(): DemoAccount {
+  if (!cached) cached = read();
+  return cached;
+}
+
+function publish(next: DemoAccount) {
+  cached = next;
+  if (typeof window !== "undefined") {
+    window.localStorage.setItem(KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event("kyven-demo-account-change"));
+  }
+  listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  if (typeof window !== "undefined") {
+    window.addEventListener("kyven-demo-account-change", listener);
+    window.addEventListener("storage", listener);
+  }
+  return () => {
+    listeners.delete(listener);
+    if (typeof window !== "undefined") {
+      window.removeEventListener("kyven-demo-account-change", listener);
+      window.removeEventListener("storage", listener);
+    }
+  };
+}
+
+export function useDemoAccount() {
+  return useSyncExternalStore(subscribe, getDemoAccount, () => initial);
+}
+
+export function placeDemoOrder(side: "Buy" | "Sell", quantity: number, leverage: number, symbol = "BTC/USDT") {
+  const account = getDemoAccount();
+  const price = 91842.2;
+  if (!Number.isFinite(quantity) || quantity <= 0) return "Enter a valid order size.";
+  if (quantity > 100) return "Demo order size is capped at 100 BTC.";
+  const notional = quantity * price;
+  const margin = notional / leverage;
+  if (margin > account.balance) return "Insufficient demo balance for this order.";
+  const now = new Date().toISOString();
+  const id = `pos-${Date.now()}`;
+  const position: DemoPosition = { id, symbol, side, quantity, entryPrice: price, leverage, margin, openedAt: now };
+  const event: DemoEvent = {
+    id: `evt-${Date.now()}`, type: "position",
+    title: `${side === "Buy" ? "Opened long" : "Opened short"} ${quantity} BTC ${symbol}`,
+    detail: `${symbol} · Market · ${leverage}x leverage`,
+    amount: -margin, status: "Completed", createdAt: now,
+  };
+  publish({ ...account, balance: account.balance - margin, positions: [position, ...account.positions], events: [event, ...account.events] });
+  return null;
+}
+
+export function closeDemoPosition(id: string) {
+  const account = getDemoAccount();
+  const position = account.positions.find((item) => item.id === id);
+  if (!position) return;
+  const markPrice = 91842.2;
+  const direction = position.side === "Buy" ? 1 : -1;
+  const pnl = (markPrice - position.entryPrice) * position.quantity * direction;
+  const now = new Date().toISOString();
+  const event: DemoEvent = {
+    id: `evt-${Date.now()}`, type: "trade",
+    title: `Closed ${position.side === "Buy" ? "long" : "short"} ${position.symbol}`,
+    detail: `${position.quantity} BTC · Realized P&L`,
+    amount: pnl, status: "Completed", createdAt: now,
+  };
+  publish({
+    ...account,
+    balance: account.balance + position.margin + pnl,
+    positions: account.positions.filter((item) => item.id !== id),
+    events: [event, ...account.events],
+  });
+}
+
+export function formatUsd(value: number) {
+  return value.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+export function formatEventTime(value: string) {
+  return new Date(value).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
