@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { BarChart3, Clock3, Settings2, X } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
-import { cancelDemoLimitOrder, closeDemoPosition, evaluateDemoRiskLevels, formatUsd, placeDemoLimitOrder, placeDemoOrder, useDemoAccount } from "@/lib/demo-account";
+import { cancelDemoLimitOrder, closeDemoPosition, evaluateDemoLimitOrders, evaluateDemoRiskLevels, formatUsd, placeDemoLimitOrder, placeDemoOrder, useDemoAccount } from "@/lib/demo-account";
 import { formatMarketPrice, useMarketChart, useMarketData } from "@/lib/market-data";
 
 export const Route = createFileRoute("/trade")({
@@ -39,12 +39,16 @@ function Trade() {
   const chartUp = lastPrice >= firstPrice;
 
   useEffect(() => {
-    if (!isLive || account.positions.length === 0) return;
+    if (!isLive || (account.positions.length === 0 && account.pendingOrders.length === 0)) return;
     const prices = Object.fromEntries(assets.map((asset) => [asset.symbol.toUpperCase(), asset.current_price]));
-    evaluateDemoRiskLevels(prices);
-    const timer = window.setInterval(() => evaluateDemoRiskLevels(prices), 10_000);
+    const evaluate = () => {
+      evaluateDemoLimitOrders(prices);
+      evaluateDemoRiskLevels(prices);
+    };
+    evaluate();
+    const timer = window.setInterval(evaluate, 10_000);
     return () => window.clearInterval(timer);
-  }, [assets, isLive, account.positions]);
+  }, [assets, isLive, account.positions, account.pendingOrders]);
 
   function submitOrder() {
     const executionPrice = orderType === "Limit" ? Number(limitPrice) : markPrice;
