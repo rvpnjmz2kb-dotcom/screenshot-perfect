@@ -10,86 +10,232 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as PortfolioRouteImport } from './routes/portfolio'
-import { Route as TradeRouteImport } from './routes/trade'
-import { Route as MarketsRouteImport } from './routes/markets'
-import { Route as DiscoverRouteImport } from './routes/discover'
-import { Route as StrategiesRouteImport } from './routes/strategies'
 import { Route as ActivityRouteImport } from './routes/activity'
+import { Route as AlertsRouteImport } from './routes/alerts'
+import { Route as AppRouteImport } from './routes/app'
+import { Route as ConvertRouteImport } from './routes/convert'
+import { Route as DepositRouteImport } from './routes/deposit'
+import { Route as DiscoverRouteImport } from './routes/discover'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as MarketsRouteImport } from './routes/markets'
+import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as SettingsRouteImport } from './routes/settings'
-
-const PortfolioRoute = PortfolioRouteImport.update({
-  id: '/portfolio',
-  path: '/portfolio',
-  getParentRoute: () => rootRouteImport,
-} as any)
-
-const TradeRoute = TradeRouteImport.update({
-  id: '/trade',
-  path: '/trade',
-  getParentRoute: () => rootRouteImport,
-} as any)
-
-const MarketsRoute = MarketsRouteImport.update({ id: '/markets', path: '/markets', getParentRoute: () => rootRouteImport } as any)
-const DiscoverRoute = DiscoverRouteImport.update({ id: '/discover', path: '/discover', getParentRoute: () => rootRouteImport } as any)
-const StrategiesRoute = StrategiesRouteImport.update({ id: '/strategies', path: '/strategies', getParentRoute: () => rootRouteImport } as any)
-const ActivityRoute = ActivityRouteImport.update({ id: '/activity', path: '/activity', getParentRoute: () => rootRouteImport } as any)
-const SettingsRoute = SettingsRouteImport.update({ id: '/settings', path: '/settings', getParentRoute: () => rootRouteImport } as any)
+import { Route as SignupRouteImport } from './routes/signup'
+import { Route as StrategiesRouteImport } from './routes/strategies'
+import { Route as TradeRouteImport } from './routes/trade'
+import { Route as WithdrawRouteImport } from './routes/withdraw'
+import { Route as AssetSymbolRouteImport } from './routes/asset.$symbol'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ActivityRoute = ActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AlertsRoute = AlertsRouteImport.update({
+  id: '/alerts',
+  path: '/alerts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppRoute = AppRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConvertRoute = ConvertRouteImport.update({
+  id: '/convert',
+  path: '/convert',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DepositRoute = DepositRouteImport.update({
+  id: '/deposit',
+  path: '/deposit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscoverRoute = DiscoverRouteImport.update({
+  id: '/discover',
+  path: '/discover',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketsRoute = MarketsRouteImport.update({
+  id: '/markets',
+  path: '/markets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortfolioRoute = PortfolioRouteImport.update({
+  id: '/portfolio',
+  path: '/portfolio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StrategiesRoute = StrategiesRouteImport.update({
+  id: '/strategies',
+  path: '/strategies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TradeRoute = TradeRouteImport.update({
+  id: '/trade',
+  path: '/trade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WithdrawRoute = WithdrawRouteImport.update({
+  id: '/withdraw',
+  path: '/withdraw',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AssetSymbolRoute = AssetSymbolRouteImport.update({
+  id: '/asset/$symbol',
+  path: '/asset/$symbol',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/portfolio': typeof PortfolioRoute
-  '/trade': typeof TradeRoute
-  '/markets': typeof MarketsRoute
-  '/discover': typeof DiscoverRoute
-  '/strategies': typeof StrategiesRoute
   '/activity': typeof ActivityRoute
+  '/alerts': typeof AlertsRoute
+  '/app': typeof AppRoute
+  '/convert': typeof ConvertRoute
+  '/deposit': typeof DepositRoute
+  '/discover': typeof DiscoverRoute
+  '/login': typeof LoginRoute
+  '/markets': typeof MarketsRoute
+  '/portfolio': typeof PortfolioRoute
   '/settings': typeof SettingsRoute
+  '/signup': typeof SignupRoute
+  '/strategies': typeof StrategiesRoute
+  '/trade': typeof TradeRoute
+  '/withdraw': typeof WithdrawRoute
+  '/asset/$symbol': typeof AssetSymbolRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/portfolio': typeof PortfolioRoute
-  '/trade': typeof TradeRoute
-  '/markets': typeof MarketsRoute
-  '/discover': typeof DiscoverRoute
-  '/strategies': typeof StrategiesRoute
   '/activity': typeof ActivityRoute
+  '/alerts': typeof AlertsRoute
+  '/app': typeof AppRoute
+  '/convert': typeof ConvertRoute
+  '/deposit': typeof DepositRoute
+  '/discover': typeof DiscoverRoute
+  '/login': typeof LoginRoute
+  '/markets': typeof MarketsRoute
+  '/portfolio': typeof PortfolioRoute
   '/settings': typeof SettingsRoute
+  '/signup': typeof SignupRoute
+  '/strategies': typeof StrategiesRoute
+  '/trade': typeof TradeRoute
+  '/withdraw': typeof WithdrawRoute
+  '/asset/$symbol': typeof AssetSymbolRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/portfolio': typeof PortfolioRoute
-  '/trade': typeof TradeRoute
-  '/markets': typeof MarketsRoute
-  '/discover': typeof DiscoverRoute
-  '/strategies': typeof StrategiesRoute
   '/activity': typeof ActivityRoute
+  '/alerts': typeof AlertsRoute
+  '/app': typeof AppRoute
+  '/convert': typeof ConvertRoute
+  '/deposit': typeof DepositRoute
+  '/discover': typeof DiscoverRoute
+  '/login': typeof LoginRoute
+  '/markets': typeof MarketsRoute
+  '/portfolio': typeof PortfolioRoute
   '/settings': typeof SettingsRoute
+  '/signup': typeof SignupRoute
+  '/strategies': typeof StrategiesRoute
+  '/trade': typeof TradeRoute
+  '/withdraw': typeof WithdrawRoute
+  '/asset/$symbol': typeof AssetSymbolRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/portfolio' | '/trade' | '/markets' | '/discover' | '/strategies' | '/activity' | '/settings'
+  fullPaths:
+    | '/'
+    | '/activity'
+    | '/alerts'
+    | '/app'
+    | '/convert'
+    | '/deposit'
+    | '/discover'
+    | '/login'
+    | '/markets'
+    | '/portfolio'
+    | '/settings'
+    | '/signup'
+    | '/strategies'
+    | '/trade'
+    | '/withdraw'
+    | '/asset/$symbol'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/portfolio' | '/trade' | '/markets' | '/discover' | '/strategies' | '/activity' | '/settings'
-  id: '__root__' | '/' | '/portfolio' | '/trade' | '/markets' | '/discover' | '/strategies' | '/activity' | '/settings'
+  to:
+    | '/'
+    | '/activity'
+    | '/alerts'
+    | '/app'
+    | '/convert'
+    | '/deposit'
+    | '/discover'
+    | '/login'
+    | '/markets'
+    | '/portfolio'
+    | '/settings'
+    | '/signup'
+    | '/strategies'
+    | '/trade'
+    | '/withdraw'
+    | '/asset/$symbol'
+  id:
+    | '__root__'
+    | '/'
+    | '/activity'
+    | '/alerts'
+    | '/app'
+    | '/convert'
+    | '/deposit'
+    | '/discover'
+    | '/login'
+    | '/markets'
+    | '/portfolio'
+    | '/settings'
+    | '/signup'
+    | '/strategies'
+    | '/trade'
+    | '/withdraw'
+    | '/asset/$symbol'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  PortfolioRoute: typeof PortfolioRoute
-  TradeRoute: typeof TradeRoute
-  MarketsRoute: typeof MarketsRoute
-  DiscoverRoute: typeof DiscoverRoute
-  StrategiesRoute: typeof StrategiesRoute
   ActivityRoute: typeof ActivityRoute
+  AlertsRoute: typeof AlertsRoute
+  AppRoute: typeof AppRoute
+  ConvertRoute: typeof ConvertRoute
+  DepositRoute: typeof DepositRoute
+  DiscoverRoute: typeof DiscoverRoute
+  LoginRoute: typeof LoginRoute
+  MarketsRoute: typeof MarketsRoute
+  PortfolioRoute: typeof PortfolioRoute
   SettingsRoute: typeof SettingsRoute
+  SignupRoute: typeof SignupRoute
+  StrategiesRoute: typeof StrategiesRoute
+  TradeRoute: typeof TradeRoute
+  WithdrawRoute: typeof WithdrawRoute
+  AssetSymbolRoute: typeof AssetSymbolRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -101,18 +247,131 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/activity': {
+      id: '/activity'
+      path: '/activity'
+      fullPath: '/activity'
+      preLoaderRoute: typeof ActivityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/alerts': {
+      id: '/alerts'
+      path: '/alerts'
+      fullPath: '/alerts'
+      preLoaderRoute: typeof AlertsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/convert': {
+      id: '/convert'
+      path: '/convert'
+      fullPath: '/convert'
+      preLoaderRoute: typeof ConvertRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/deposit': {
+      id: '/deposit'
+      path: '/deposit'
+      fullPath: '/deposit'
+      preLoaderRoute: typeof DepositRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discover': {
+      id: '/discover'
+      path: '/discover'
+      fullPath: '/discover'
+      preLoaderRoute: typeof DiscoverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/markets': {
+      id: '/markets'
+      path: '/markets'
+      fullPath: '/markets'
+      preLoaderRoute: typeof MarketsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portfolio': {
+      id: '/portfolio'
+      path: '/portfolio'
+      fullPath: '/portfolio'
+      preLoaderRoute: typeof PortfolioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/strategies': {
+      id: '/strategies'
+      path: '/strategies'
+      fullPath: '/strategies'
+      preLoaderRoute: typeof StrategiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trade': {
+      id: '/trade'
+      path: '/trade'
+      fullPath: '/trade'
+      preLoaderRoute: typeof TradeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/withdraw': {
+      id: '/withdraw'
+      path: '/withdraw'
+      fullPath: '/withdraw'
+      preLoaderRoute: typeof WithdrawRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/asset/$symbol': {
+      id: '/asset/$symbol'
+      path: '/asset/$symbol'
+      fullPath: '/asset/$symbol'
+      preLoaderRoute: typeof AssetSymbolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  PortfolioRoute: PortfolioRoute,
-  TradeRoute: TradeRoute,
-  MarketsRoute: MarketsRoute,
-  DiscoverRoute: DiscoverRoute,
-  StrategiesRoute: StrategiesRoute,
   ActivityRoute: ActivityRoute,
+  AlertsRoute: AlertsRoute,
+  AppRoute: AppRoute,
+  ConvertRoute: ConvertRoute,
+  DepositRoute: DepositRoute,
+  DiscoverRoute: DiscoverRoute,
+  LoginRoute: LoginRoute,
+  MarketsRoute: MarketsRoute,
+  PortfolioRoute: PortfolioRoute,
   SettingsRoute: SettingsRoute,
+  SignupRoute: SignupRoute,
+  StrategiesRoute: StrategiesRoute,
+  TradeRoute: TradeRoute,
+  WithdrawRoute: WithdrawRoute,
+  AssetSymbolRoute: AssetSymbolRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
