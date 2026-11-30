@@ -1,8 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowDownLeft, ArrowUpRight, Coins, Plus, Trash2, Wallet, X, TrendingUp, TrendingDown, PieChart } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
-import { addDemoHolding, formatUsd, removeDemoHolding, useDemoAccount } from "@/lib/demo-account";
+import { addDemoHolding, formatUsd, removeDemoHolding, seedDemoWallet, useDemoAccount } from "@/lib/demo-account";
 import { formatMarketPrice, useMarketData } from "@/lib/market-data";
 
 export const Route = createFileRoute("/portfolio")({ component: WalletPage });
@@ -16,10 +16,16 @@ function WalletPage() {
   const [buyPrice, setBuyPrice] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  useEffect(() => {
+    if (assets.length === 0) return;
+    const prices = Object.fromEntries(assets.map((asset) => [asset.symbol.toUpperCase(), asset.current_price]));
+    seedDemoWallet(prices);
+  }, [assets, account.holdings.length]);
   const marketMap = useMemo(() => new Map(assets.map((asset) => [asset.symbol.toUpperCase(), asset])), [assets]);
-  const rows = account.holdings.map((holding) => {
+  const walletHoldings = [...account.holdings, ...(account.balance > 0 ? [{ symbol: "USDT", quantity: account.balance, averageBuyPrice: 1, updatedAt: "" }] : [])];
+  const rows = walletHoldings.map((holding) => {
     const asset = marketMap.get(holding.symbol);
-    const price = asset?.current_price ?? holding.averageBuyPrice;
+    const price = holding.symbol === "USDT" ? 1 : asset?.current_price ?? holding.averageBuyPrice;
     const value = holding.quantity * price;
     const cost = holding.quantity * holding.averageBuyPrice;
     const pnl = value - cost;
@@ -28,7 +34,7 @@ function WalletPage() {
   const holdingsValue = rows.reduce((sum, row) => sum + row.value, 0);
   const costBasis = rows.reduce((sum, row) => sum + row.cost, 0);
   const totalPnl = holdingsValue - costBasis;
-  const equity = account.balance + holdingsValue;
+  const equity = holdingsValue;
   const allocation = rows.map((row) => ({ ...row, percent: holdingsValue > 0 ? row.value / holdingsValue * 100 : 0 }));
 
   function saveHolding() {
@@ -63,8 +69,8 @@ function WalletPage() {
         <div className="flex justify-between text-sm md:block md:text-right"><span className="text-xs text-white/35 md:hidden">Avg. buy</span><span>{formatMarketPrice(row.averageBuyPrice)}</span></div>
         <div className="flex justify-between text-sm md:block md:text-right"><span className="text-xs text-white/35 md:hidden">Current price</span><span>{formatMarketPrice(row.price)}</span></div>
         <div className="flex items-center justify-between md:block md:text-right"><div className="md:hidden"><span className="text-xs text-white/35">Value / P&L</span></div><div><p className="text-sm font-medium">{formatUsd(row.value)}</p><p className={`mt-1 text-xs ${row.pnl>=0?"text-emerald-400":"text-red-400"}`}>{row.pnl>=0?"+":""}{formatUsd(row.pnl)} ({row.pnlPercent>=0?"+":""}{row.pnlPercent.toFixed(2)}%)</p></div></div>
-        <button title={`Remove ${row.symbol}`} onClick={()=>{removeDemoHolding(row.symbol);setNotice(`${row.symbol} removed from your demo portfolio.`);}} className="absolute right-4 hidden rounded-lg p-2 text-white/25 hover:bg-red-400/10 hover:text-red-300 md:static md:block"><Trash2 className="h-4 w-4"/></button>
-        <button title={`Remove ${row.symbol}`} onClick={()=>{removeDemoHolding(row.symbol);setNotice(`${row.symbol} removed from your demo portfolio.`);}} className="justify-self-end rounded-lg p-2 text-white/25 hover:bg-red-400/10 hover:text-red-300 md:hidden"><Trash2 className="h-4 w-4"/></button>
+        {row.symbol !== "USDT" && <><button title={`Remove ${row.symbol}`} onClick={()=>{removeDemoHolding(row.symbol);setNotice(`${row.symbol} removed from your demo portfolio.`);}} className="absolute right-4 hidden rounded-lg p-2 text-white/25 hover:bg-red-400/10 hover:text-red-300 md:static md:block"><Trash2 className="h-4 w-4"/></button>
+        <button title={`Remove ${row.symbol}`} onClick={()=>{removeDemoHolding(row.symbol);setNotice(`${row.symbol} removed from your demo portfolio.`);}} className="justify-self-end rounded-lg p-2 text-white/25 hover:bg-red-400/10 hover:text-red-300 md:hidden"><Trash2 className="h-4 w-4"/></button></>}
       </div>)}</>}
     </section>
     <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
@@ -73,7 +79,7 @@ function WalletPage() {
       </section>
       <section className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5"><h2 className="font-medium">Wallet breakdown</h2><p className="mt-1 text-xs text-white/35">Your demo account at a glance</p><div className="mt-6 space-y-4 text-sm"><div className="flex justify-between"><span className="text-white/45">Crypto cost basis</span><span>{formatUsd(costBasis)}</span></div><div className="flex justify-between"><span className="text-white/45">Crypto market value</span><span>{formatUsd(holdingsValue)}</span></div><div className="flex justify-between"><span className="text-white/45">Available USDT</span><span>{formatUsd(account.balance)}</span></div><div className="border-t border-white/[0.07] pt-4"><div className="flex justify-between"><span className="text-white/45">Total demo equity</span><span className="font-semibold">{formatUsd(equity)}</span></div></div></div><Link to="/trade" className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-white/10 py-3 text-sm hover:bg-white/5">Go to trading <ArrowUpRight className="h-4 w-4"/></Link></section>
     </div>
-    <p className="mt-5 text-center text-[10px] leading-5 text-white/25">Demo wallet only. Asset balances are manually entered and saved on this device; this wallet is not connected to a blockchain wallet or exchange. Market prices are indicative and may be delayed.</p>
+    <p className="mt-5 text-center text-[10px] leading-5 text-white/25">Demo wallet only. Crypto balances are simulated and saved on this device; this wallet is not connected to a blockchain wallet or exchange. Market prices are indicative and may be delayed.</p>
     {addOpen&&<div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4" onClick={()=>setAddOpen(false)}><div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#111] p-6 shadow-2xl" onClick={(event)=>event.stopPropagation()}><div className="flex items-start justify-between"><div><h2 className="text-lg font-semibold">Add wallet asset</h2><p className="mt-1 text-xs text-white/40">Enter the amount you hold and your average entry cost.</p></div><button onClick={()=>setAddOpen(false)} className="rounded-lg p-1 text-white/40 hover:bg-white/5"><X className="h-4 w-4"/></button></div>
       {error&&<p className="mt-4 rounded-lg border border-red-400/20 bg-red-400/5 p-3 text-xs text-red-300">{error}</p>}
       <label className="mt-5 block text-xs text-white/50">Cryptocurrency<select value={symbol} onChange={(event)=>setSymbol(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#1b1b1b] px-3 text-sm text-white outline-none focus:border-white/30"><option value="USDT">Tether (USDT)</option>{assets.map((asset)=><option key={asset.id} value={asset.symbol.toUpperCase()}>{asset.name} ({asset.symbol.toUpperCase()})</option>)}</select></label>
