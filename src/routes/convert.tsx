@@ -1,0 +1,33 @@
+import { useMemo, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, ArrowDownUp, CheckCircle2, Repeat2 } from "lucide-react";
+import { KyvenShell } from "@/components/kyven/kyven-shell";
+import { convertDemoAsset, formatUsd, useDemoAccount } from "@/lib/demo-account";
+import { formatMarketPrice, useMarketData } from "@/lib/market-data";
+
+export const Route = createFileRoute("/convert")({ component: Convert });
+
+function Convert() {
+  const account = useDemoAccount();
+  const { assets } = useMarketData();
+  const [from, setFrom] = useState("USDT");
+  const [to, setTo] = useState("BTC");
+  const [amount, setAmount] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const options = useMemo(() => [{symbol:"USDT",name:"Tether",price:1},...assets.map(a=>({symbol:a.symbol.toUpperCase(),name:a.name,price:a.current_price}))], [assets]);
+  const fromAsset = options.find(a=>a.symbol===from);
+  const toAsset = options.find(a=>a.symbol===to);
+  const fromBalance = from==="USDT" ? account.balance : account.holdings.find(h=>h.symbol===from)?.quantity ?? 0;
+  const estimated = Number(amount)>0 && fromAsset && toAsset ? Number(amount)*fromAsset.price/toAsset.price : 0;
+  function swap() { setFrom(to); setTo(from); setAmount(""); setMessage(""); setError(""); }
+  function submit() {
+    if (!fromAsset || !toAsset) { setError("Select supported assets."); return; }
+    const result = convertDemoAsset(from,to,Number(amount),fromAsset.price,toAsset.price);
+    if (result) { setError(result); setMessage(""); return; }
+    setError("");
+    setMessage(`Converted ${amount} ${from} to approximately ${estimated.toLocaleString("en-US",{maximumFractionDigits:8})} ${to}.`);
+    setAmount("");
+  }
+  return <KyvenShell><main className="mx-auto max-w-xl p-4 py-8 sm:p-7"><Link to="/" className="mb-6 inline-flex items-center gap-2 text-sm text-white/45 hover:text-white"><ArrowLeft className="h-4 w-4"/>Dashboard</Link><section className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5 sm:p-7"><div className="mb-6 flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-xl bg-violet-400/10 text-violet-300"><Repeat2 className="h-5 w-5"/></div><div><h1 className="text-xl font-semibold">Convert</h1><p className="mt-1 text-xs text-white/40">Swap between assets in your demo wallet</p></div></div><div className="rounded-xl border border-white/[0.08] bg-black/20 p-4"><div className="flex items-center justify-between"><label className="text-xs text-white/40">From</label><span className="text-[11px] text-white/35">Available: {fromBalance.toLocaleString("en-US",{maximumFractionDigits:8})} {from}</span></div><div className="mt-3 flex gap-3"><input type="number" min="0" step="any" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="0.00" className="min-w-0 flex-1 bg-transparent text-2xl outline-none"/><select value={from} onChange={e=>setFrom(e.target.value)} className="max-w-[48%] rounded-lg border border-white/10 bg-[#15161b] px-3 py-2 text-sm">{options.map(a=><option key={a.symbol} value={a.symbol}>{a.symbol}</option>)}</select></div></div><div className="relative z-10 -my-3 flex justify-center"><button onClick={swap} className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-[#15161b] text-white/70 hover:bg-white/10" aria-label="Swap assets"><ArrowDownUp className="h-4 w-4"/></button></div><div className="rounded-xl border border-white/[0.08] bg-black/20 p-4"><label className="text-xs text-white/40">To</label><div className="mt-3 flex items-center justify-between gap-3"><p className="min-w-0 flex-1 truncate text-2xl tabular-nums">{estimated ? estimated.toLocaleString("en-US",{maximumFractionDigits:8}) : "0.00"}</p><select value={to} onChange={e=>setTo(e.target.value)} className="max-w-[48%] rounded-lg border border-white/10 bg-[#15161b] px-3 py-2 text-sm">{options.filter(a=>a.symbol!==from).map(a=><option key={a.symbol} value={a.symbol}>{a.symbol}</option>)}</select></div></div><div className="mt-5 space-y-3 rounded-xl bg-white/[0.035] p-4 text-xs"><div className="flex justify-between text-white/45"><span>Rate</span><span>1 {from} ≈ {fromAsset&&toAsset?(fromAsset.price/toAsset.price).toLocaleString("en-US",{maximumFractionDigits:8}):"—"} {to}</span></div><div className="flex justify-between text-white/45"><span>Estimated value</span><span>{formatUsd(estimated*(toAsset?.price??0))}</span></div><div className="flex justify-between text-white/45"><span>Reference price</span><span>{fromAsset?formatMarketPrice(fromAsset.price):"—"}</span></div></div>{error&&<p className="mt-4 rounded-lg border border-red-400/20 bg-red-400/5 p-3 text-sm text-red-300">{error}</p>}{message&&<p className="mt-4 flex items-center gap-2 rounded-lg border border-emerald-400/20 bg-emerald-400/5 p-3 text-sm text-emerald-300"><CheckCircle2 className="h-4 w-4"/>{message}</p>}<button onClick={submit} className="mt-5 w-full rounded-xl bg-blue-600 py-3.5 text-sm font-semibold hover:bg-blue-500">Convert demo assets</button><p className="mt-4 text-center text-[11px] leading-5 text-white/30">Demo conversion at indicative public market prices. No exchange order is sent; prices may be delayed and no fees are simulated.</p></section></main></KyvenShell>;
+}
