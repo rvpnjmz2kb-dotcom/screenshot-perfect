@@ -9,6 +9,7 @@ export type MarketAsset = {
   total_volume: number;
   market_cap: number;
   image?: string;
+  sparkline_in_7d?: { price: number[] };
 };
 
 const IDS = "bitcoin,ethereum,solana,dogecoin,pepe,ripple,binancecoin,avalanche-2,chainlink,cardano";
@@ -38,7 +39,7 @@ export function useMarketData() {
       controller = new AbortController();
       try {
         const response = await fetch(
-          `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${IDS}&order=market_cap_desc&per_page=20&page=1&sparkline=false&price_change_percentage=24h`,
+          `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${IDS}&order=market_cap_desc&per_page=20&page=1&sparkline=true&price_change_percentage=24h`,
           { signal: controller.signal, headers: { accept: "application/json" } },
         );
         if (!response.ok) throw new Error(`Market feed returned ${response.status}`);
