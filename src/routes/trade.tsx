@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { BarChart3, Clock3, Settings2, X } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
-import { cancelDemoLimitOrder, closeDemoPosition, formatUsd, placeDemoLimitOrder, placeDemoOrder, useDemoAccount } from "@/lib/demo-account";
+import { cancelDemoLimitOrder, closeDemoPosition, formatUsd, placeDemoLimitOrder, placeDemoOrder, updateDemoPositionRisk, useDemoAccount } from "@/lib/demo-account";
 import { formatMarketPrice, useMarketChart, useMarketData } from "@/lib/market-data";
 
 export const Route = createFileRoute("/trade")({
@@ -12,6 +12,22 @@ export const Route = createFileRoute("/trade")({
 });
 
 const periods = [{ label: "1D", days: 1 }, { label: "7D", days: 7 }, { label: "30D", days: 30 }, { label: "90D", days: 90 }, { label: "1Y", days: 365 }];
+
+function PositionRiskControls({ position }: { position: { id: string; side: "Buy" | "Sell"; stopLoss?: number | null; takeProfit?: number | null } }) {
+  const [stopLoss, setStopLoss] = useState(position.stopLoss?.toString() ?? "");
+  const [takeProfit, setTakeProfit] = useState(position.takeProfit?.toString() ?? "");
+  const [notice, setNotice] = useState("");
+  function save() {
+    const error = updateDemoPositionRisk(position.id, stopLoss.trim() ? Number(stopLoss) : null, takeProfit.trim() ? Number(takeProfit) : null);
+    setNotice(error ?? "Risk levels saved in this demo position.");
+  }
+  return <div className="mt-3 grid gap-2 rounded-xl bg-black/20 p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+    <label><span className="mb-1 block text-[10px] text-white/35">Stop loss (USDT)</span><input type="number" min="0" step="any" value={stopLoss} onChange={e=>setStopLoss(e.target.value)} placeholder="Not set" className="h-9 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-2 text-xs outline-none focus:border-white/25"/></label>
+    <label><span className="mb-1 block text-[10px] text-white/35">Take profit (USDT)</span><input type="number" min="0" step="any" value={takeProfit} onChange={e=>setTakeProfit(e.target.value)} placeholder="Not set" className="h-9 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-2 text-xs outline-none focus:border-white/25"/></label>
+    <button onClick={save} className="h-9 rounded-lg border border-white/10 px-3 text-xs font-medium hover:bg-white/5">Save levels</button>
+    {notice&&<p className="text-[10px] text-white/40 sm:col-span-3">{notice}</p>}
+  </div>;
+}
 
 function Trade() {
   const { symbol: requestedSymbol } = Route.useSearch();
@@ -61,7 +77,7 @@ function Trade() {
         </section>
         <section className="rounded-2xl border border-white/[0.07] bg-white/[0.025]">
           <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3"><span className="text-sm font-medium">Open positions <span className="ml-1 text-white/35">({account.positions.length})</span></span><span className="text-[10px] text-white/30">Demo account</span></div>
-          {account.positions.length===0?<div className="grid min-h-[130px] place-items-center p-6 text-center"><Clock3 className="mb-2 h-5 w-5 text-white/20"/><p className="text-sm text-white/45">No open positions</p><p className="mt-1 text-xs text-white/25">Your demo positions will appear here after an order.</p></div>:<div className="divide-y divide-white/[0.06]">{account.positions.map(position=><div key={position.id} className="grid gap-3 p-4 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-center"><div><p className="text-sm font-medium">{position.symbol} <span className={position.side==="Buy"?"text-emerald-400":"text-red-400"}>{position.side==="Buy"?"LONG":"SHORT"}</span></p><p className="mt-1 text-xs text-white/35">{position.leverage}x leverage</p></div><div><p className="text-xs text-white/30">Size</p><p className="text-sm">{position.quantity} {position.symbol.split("/")[0]}</p></div><div><p className="text-xs text-white/30">Entry price</p><p className="text-sm">{formatUsd(position.entryPrice)}</p></div><button onClick={()=>{const base=position.symbol.split("/")[0].toLowerCase();const live=assets.find(a=>a.symbol.toLowerCase()===base)?.current_price;closeDemoPosition(position.id,live);}} className="rounded-lg border border-white/10 px-3 py-2 text-xs hover:bg-white/5">Close position</button></div>)}</div>}
+          {account.positions.length===0?<div className="grid min-h-[130px] place-items-center p-6 text-center"><Clock3 className="mb-2 h-5 w-5 text-white/20"/><p className="text-sm text-white/45">No open positions</p><p className="mt-1 text-xs text-white/25">Your demo positions will appear here after an order.</p></div>:<div className="divide-y divide-white/[0.06]">{account.positions.map(position=><div key={position.id} className="grid gap-3 p-4 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-center"><div><p className="text-sm font-medium">{position.symbol} <span className={position.side==="Buy"?"text-emerald-400":"text-red-400"}>{position.side==="Buy"?"LONG":"SHORT"}</span></p><p className="mt-1 text-xs text-white/35">{position.leverage}x leverage</p></div><div><p className="text-xs text-white/30">Size</p><p className="text-sm">{position.quantity} {position.symbol.split("/")[0]}</p></div><div><p className="text-xs text-white/30">Entry price</p><p className="text-sm">{formatUsd(position.entryPrice)}</p></div><button onClick={()=>{const base=position.symbol.split("/")[0].toLowerCase();const live=assets.find(a=>a.symbol.toLowerCase()===base)?.current_price;closeDemoPosition(position.id,live);}} className="rounded-lg border border-white/10 px-3 py-2 text-xs hover:bg-white/5">Close position</button><div className="sm:col-span-4"><div className="mb-1 flex flex-wrap gap-3 text-[10px] text-white/35"><span>Stop loss: {position.stopLoss ? formatUsd(position.stopLoss) : "Not set"}</span><span>Take profit: {position.takeProfit ? formatUsd(position.takeProfit) : "Not set"}</span></div><PositionRiskControls position={position}/></div></div>)}</div>}
         </section>
         <section className="rounded-2xl border border-white/[0.07] bg-white/[0.025]"><div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3"><span className="text-sm font-medium">Pending limit orders <span className="ml-1 text-white/35">({account.pendingOrders.length})</span></span><span className="text-[10px] text-white/30">Demo only</span></div>{account.pendingOrders.filter(order=>order.symbol===symbol).length===0?<div className="p-5 text-center text-xs text-white/35">No pending limit orders for {symbol}.</div>:<div className="divide-y divide-white/[0.06]">{account.pendingOrders.filter(order=>order.symbol===symbol).map(order=><div key={order.id} className="flex items-center justify-between gap-3 p-4"><div className="min-w-0"><p className="text-sm font-medium">{order.side} {order.quantity} {baseSymbol} <span className="text-white/35">· Limit</span></p><p className="mt-1 text-xs text-white/40">{formatUsd(order.limitPrice)} · {order.leverage}x · {formatUsd(order.margin)} margin</p></div><button onClick={()=>cancelDemoLimitOrder(order.id)} className="shrink-0 rounded-lg border border-white/10 px-3 py-2 text-xs text-white/65 hover:bg-white/5">Cancel</button></div>)}</div>}</section>
       </div>
