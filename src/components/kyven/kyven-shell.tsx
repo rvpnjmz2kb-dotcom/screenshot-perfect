@@ -4,13 +4,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { refreshCurrencyRates } from "@/lib/account-currency";
 import { Activity, BarChart3, Compass, LayoutDashboard, Settings, Sparkles, Wallet, LineChart, Search, Bell, Menu, X } from "lucide-react";
 import { evaluatePriceAlerts, getPriceAlerts } from "@/lib/price-alerts";
+import { addNotification, getNotifications, getUnreadNotificationCount } from "@/lib/notifications";
+import { getDemoAccount } from "@/lib/demo-account";
 import { useMarketData } from "@/lib/market-data";
 import type { ReactNode } from "react";
 
 const nav = [
   { label: "Overview", to: "/app", icon: LayoutDashboard },
   { label: "Markets", to: "/markets", icon: BarChart3 },
-  { label: "Alerts", to: "/alerts", icon: Bell },
   { label: "Trade", to: "/trade", icon: LineChart },
   { label: "Wallet", to: "/portfolio", icon: Wallet },
 ];
@@ -28,7 +29,7 @@ export function KyvenShell({ children }: { children: ReactNode }) {
   const [authReady, setAuthReady] = useState(false);
   const [userEmail, setUserEmail] = useState("");
   const [authIssue, setAuthIssue] = useState("");
-  const [triggeredAlerts, setTriggeredAlerts] = useState(0);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const { assets, isLive } = useMarketData();
 
@@ -72,11 +73,34 @@ export function KyvenShell({ children }: { children: ReactNode }) {
   }, [navigate]);
 
   useEffect(() => {
-    const refreshCount = () => setTriggeredAlerts(getPriceAlerts().filter((alert) => alert.status === "triggered").length);
+    const refreshCount = () => setUnreadNotifications(getUnreadNotificationCount());
+    const syncTriggeredPriceAlerts = () => {
+      getPriceAlerts().filter(alert => alert.status === "triggered").forEach(alert => addNotification({
+        sourceId: `price-alert:${alert.id}`, category: "price-alert",
+        title: `${alert.symbol} price alert triggered`,
+        detail: `${alert.assetName} reached ${alert.triggeredPrice ?? alert.targetPrice} (target ${alert.targetPrice}).`,
+      }));
+    };
+    const syncAccountEvent = () => {
+      const latest = getDemoAccount().events[0];
+      if (!latest) return;
+      addNotification({
+        sourceId: `account-event:${latest.id}`, category: "trading",
+        title: latest.title, detail: latest.detail,
+      });
+    };
+    syncTriggeredPriceAlerts();
     refreshCount();
-    window.addEventListener("kyven-alerts-change", refreshCount);
+    window.addEventListener("kyven-alerts-change", syncTriggeredPriceAlerts);
+    window.addEventListener("kyven-notifications-change", refreshCount);
+    window.addEventListener("kyven-demo-account-change", syncAccountEvent);
     window.addEventListener("storage", refreshCount);
-    return () => { window.removeEventListener("kyven-alerts-change", refreshCount); window.removeEventListener("storage", refreshCount); };
+    return () => {
+      window.removeEventListener("kyven-alerts-change", syncTriggeredPriceAlerts);
+      window.removeEventListener("kyven-notifications-change", refreshCount);
+      window.removeEventListener("kyven-demo-account-change", syncAccountEvent);
+      window.removeEventListener("storage", refreshCount);
+    };
   }, []);
 
   useEffect(() => {
@@ -95,7 +119,7 @@ export function KyvenShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-[#08090c] text-white">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[230px] border-r border-white/[0.07] bg-[#0b0c10] lg:block">
         <div className="flex h-16 items-center px-6">
-          <Link to="/app" className="flex items-center gap-2.5"><div className="grid h-8 w-8 place-items-center rounded-lg bg-white text-black font-black">K</div><span className="text-lg font-semibold tracking-tight">kyven</span></Link>
+          <Link to="/app" className="flex items-center"><span className="text-lg font-semibold tracking-tight">kyven</span></Link>
         </div>
         <div className="px-3 pt-5">
           <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/30">Workspace</p>
@@ -110,8 +134,12 @@ export function KyvenShell({ children }: { children: ReactNode }) {
       </aside>
       <div className="lg:pl-[230px]">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-white/[0.07] bg-[#08090c]/90 px-4 backdrop-blur-xl sm:px-6">
-          <div className="flex items-center gap-3"><div className="lg:hidden grid h-8 w-8 place-items-center rounded-lg bg-white text-black font-black">K</div><div className="relative hidden sm:block"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/25" /><input className="h-9 w-64 rounded-lg border border-white/[0.07] bg-white/[0.03] pl-9 pr-3 text-sm outline-none placeholder:text-white/25 focus:border-white/15" placeholder="Search markets..." /></div></div>
-          <div className="relative flex items-center gap-2"><button onClick={()=>setMenuOpen(open=>!open)} aria-label="Open menu" aria-expanded={menuOpen} className="grid h-9 w-9 place-items-center rounded-lg border border-white/[0.07] text-white/60 hover:bg-white/[0.05]">{menuOpen?<X className="h-4 w-4"/>:<Menu className="h-4 w-4"/>}</button>{menuOpen&&<div className="absolute right-0 top-12 z-50 w-52 rounded-xl border border-white/[0.1] bg-[#111318] p-2 shadow-2xl">{moreNav.map(item=>{const Icon=item.icon;const active=location.pathname.startsWith(item.to);return <Link key={item.label} to={item.to} onClick={()=>setMenuOpen(false)} className={`flex h-10 items-center gap-3 rounded-lg px-3 text-sm ${active?"bg-white/[0.09] text-white":"text-white/55 hover:bg-white/[0.05] hover:text-white"}`}><Icon className="h-4 w-4"/>{item.label}</Link>;})}</div>}<Link to="/alerts" aria-label="Price alerts" className="relative grid h-9 w-9 place-items-center rounded-lg border border-white/[0.07] text-white/45 hover:bg-white/[0.05]"><Bell className="h-4 w-4" />{triggeredAlerts > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-emerald-400 px-1 text-[9px] font-bold text-black">{triggeredAlerts > 9 ? "9+" : triggeredAlerts}</span>}</Link><span className="hidden max-w-[150px] truncate text-xs text-white/45 sm:block">{userEmail}</span><button onClick={signOut} className="h-9 rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 text-xs font-medium text-white/65 transition hover:bg-white/[0.08] hover:text-white">Sign out</button><div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-xs font-bold">{userEmail.slice(0,1).toUpperCase() || "K"}</div></div>
+          <div className="relative flex items-center gap-3">
+            <button onClick={()=>setMenuOpen(open=>!open)} aria-label="Open menu" aria-expanded={menuOpen} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-white/[0.07] text-white/60 hover:bg-white/[0.05]">{menuOpen?<X className="h-4 w-4"/>:<Menu className="h-4 w-4"/>}</button>
+            {menuOpen&&<div className="absolute left-0 top-12 z-50 w-52 rounded-xl border border-white/[0.1] bg-[#111318] p-2 shadow-2xl">{moreNav.map(item=>{const Icon=item.icon;const active=location.pathname.startsWith(item.to);return <Link key={item.label} to={item.to} onClick={()=>setMenuOpen(false)} className={`flex h-10 items-center gap-3 rounded-lg px-3 text-sm ${active?"bg-white/[0.09] text-white":"text-white/55 hover:bg-white/[0.05] hover:text-white"}`}><Icon className="h-4 w-4"/>{item.label}</Link>;})}</div>}
+            <div className="relative hidden sm:block"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/25" /><input className="h-9 w-64 rounded-lg border border-white/[0.07] bg-white/[0.03] pl-9 pr-3 text-sm outline-none placeholder:text-white/25 focus:border-white/15" placeholder="Search markets..." /></div>
+          </div>
+          <div className="flex items-center gap-2"><Link to="/alerts" aria-label="Notifications" title="Notifications" className="relative grid h-9 w-9 place-items-center rounded-lg border border-white/[0.07] text-white/45 hover:bg-white/[0.05]"><Bell className="h-4 w-4" />{unreadNotifications > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-emerald-400 px-1 text-[9px] font-bold text-black">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}</Link><span className="hidden max-w-[150px] truncate text-xs text-white/45 sm:block">{userEmail}</span><button onClick={signOut} className="h-9 rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 text-xs font-medium text-white/65 transition hover:bg-white/[0.08] hover:text-white">Sign out</button><div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-xs font-bold">{userEmail.slice(0,1).toUpperCase() || "K"}</div></div>
         </header>
         <main className="pb-20 lg:pb-0">{children}</main>
         <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-1 overflow-x-auto border-t border-white/[0.08] bg-[#0b0c10]/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden">
