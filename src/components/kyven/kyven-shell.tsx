@@ -93,7 +93,7 @@ export function KyvenShell({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  function toggleTheme() { setTheme((current) => current === "dark" ? "light" : "dark"); }\n\n  async function signOut() {
+  function toggleTheme() { setTheme((current) => current === "dark" ? "light" : "dark"); }\n\n  useEffect(() => {\n    const root = document.documentElement;\n    const saved = window.localStorage.getItem("kyven-theme-v1");\n    const nextTheme = saved === "light" ? "light" : "dark";\n    setTheme(nextTheme);\n    root.classList.toggle("dark", nextTheme === "dark");\n    root.style.colorScheme = nextTheme;\n  }, []);\n\n  useEffect(() => {\n    const root = document.documentElement;\n    root.classList.toggle("dark", theme === "dark");\n    root.style.colorScheme = theme;\n    window.localStorage.setItem("kyven-theme-v1", theme);\n  }, [theme]);\n\n  async function signOut() {
     await supabase.auth.signOut();
     await navigate({ to: "/" });
   }
