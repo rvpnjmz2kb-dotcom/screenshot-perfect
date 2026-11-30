@@ -94,6 +94,38 @@ function LandingPage() {
         </div>
       </section>
 
+      <section className="bg-[#111318] text-white">
+        <div className="mx-auto max-w-[1100px] px-5 py-20 sm:px-8 lg:py-28">
+          <div className="grid items-center gap-12 lg:grid-cols-[.9fr_1.1fr]">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[.18em] text-white/40">AI trading</p>
+              <h2 className="mt-4 text-4xl font-semibold tracking-[-.05em] sm:text-5xl">Trade with intelligence built into your workflow.</h2>
+              <p className="mt-5 max-w-[480px] text-sm leading-6 text-white/55">Let Kyven AI analyze market conditions, identify potential setups and help you plan entries, stop-losses and take-profit levels before you trade.</p>
+              <Link to="/trade" className="mt-7 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-[#111318]">Explore AI trading <ArrowRight className="h-4 w-4"/></Link>
+            </div>
+            <div className="relative">
+              <div className="absolute -inset-8 rounded-[40px] bg-blue-500/15 blur-3xl"/>
+              <div className="relative rounded-[28px] border border-white/10 bg-[#191c24] p-5 shadow-2xl sm:p-7">
+                <div className="flex items-center justify-between border-b border-white/10 pb-5"><div><p className="text-[10px] uppercase tracking-[.16em] text-white/35">Kyven AI</p><p className="mt-1 text-lg font-semibold">BTC / USDT analysis</p></div><span className="rounded-full bg-emerald-400/10 px-3 py-1.5 text-[10px] font-semibold text-emerald-400">Bullish setup</span></div>
+                <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-2xl bg-white/[.05] p-4"><p className="text-[10px] text-white/35">Market sentiment</p><p className="mt-2 text-2xl font-semibold">72<span className="text-sm text-white/35">/100</span></p><div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full w-[72%] rounded-full bg-emerald-400"/></div></div>
+                  <div className="rounded-2xl bg-white/[.05] p-4"><p className="text-[10px] text-white/35">AI confidence</p><p className="mt-2 text-2xl font-semibold">84%</p><p className="mt-2 text-[10px] text-emerald-400">Strong momentum</p></div>
+                </div>
+                <div className="mt-3 rounded-2xl bg-white/[.05] p-4">
+                  <div className="flex items-center justify-between"><p className="text-xs font-semibold">Suggested trade plan</p><span className="text-[10px] text-white/35">AI generated</span></div>
+                  <div className="mt-4 grid grid-cols-3 gap-2">
+                    <div className="rounded-xl bg-white/[.05] p-3"><p className="text-[9px] text-white/35">Entry</p><p className="mt-1 text-xs font-semibold">$92,480</p></div>
+                    <div className="rounded-xl bg-white/[.05] p-3"><p className="text-[9px] text-white/35">Stop loss</p><p className="mt-1 text-xs font-semibold">$90,900</p></div>
+                    <div className="rounded-xl bg-white/[.05] p-3"><p className="text-[9px] text-white/35">Take profit</p><p className="mt-1 text-xs font-semibold">$96,200</p></div>
+                  </div>
+                  <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3 text-[10px]"><span className="text-white/35">Risk / reward</span><span className="font-semibold text-emerald-400">1 : 2.35</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="border-y border-black/[.06] bg-white">
         <div className="mx-auto max-w-[1100px] px-5 py-20 sm:px-8 lg:py-24">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
