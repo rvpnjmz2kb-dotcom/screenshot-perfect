@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Bell, CheckCircle2, FileCheck2, KeyRound, Shield, Smartphone, User } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { supportedCurrencies } from "@/lib/currencies";
+import { notifyCurrencyChange } from "@/lib/account-currency";
 
 export const Route = createFileRoute("/settings")({ component: Settings });
 
@@ -29,6 +30,7 @@ function Settings() {
     if (!profile.name.trim()) { setNotice("Please enter your name."); return; }
     if (profile.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)) { setNotice("Enter a valid email address."); return; }
     window.localStorage.setItem("kyven-profile-v1", JSON.stringify({ name: profile.name.trim(), email: profile.email.trim(), currency: profile.currency }));
+    notifyCurrencyChange();
     setNotice("");
     setSaved(true);
   }
