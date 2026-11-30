@@ -1,9 +1,11 @@
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { Activity, BarChart3, Compass, LayoutDashboard, Settings, Sparkles, Wallet, LineChart, Search, Bell } from "lucide-react";
 import type { ReactNode } from "react";
 
 const nav = [
-  { label: "Overview", to: "/", icon: LayoutDashboard },
+  { label: "Overview", to: "/app", icon: LayoutDashboard },
   { label: "Markets", to: "/markets", icon: BarChart3 },
   { label: "Trade", to: "/trade", icon: LineChart },
   { label: "Wallet", to: "/portfolio", icon: Wallet },
@@ -14,6 +16,39 @@ const nav = [
 
 export function KyvenShell({ children }: { children: ReactNode }) {
   const location = useLocation();
+  const navigate = useNavigate();
+  const [authReady, setAuthReady] = useState(false);
+  const [userEmail, setUserEmail] = useState("");
+  const [authIssue, setAuthIssue] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) throw error;
+      if (!data.session) { void navigate({ to: "/login" }); return; }
+      setUserEmail(data.session.user.email ?? "");
+      setAuthReady(true);
+    }).catch((error: unknown) => {
+      if (!active) return;
+      setAuthIssue(error instanceof Error ? error.message : "Authentication is unavailable.");
+      setAuthReady(true);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      if (!session) { void navigate({ to: "/login" }); return; }
+      setUserEmail(session.user.email ?? "");
+    });
+    return () => { active = false; subscription.unsubscribe(); };
+  }, [navigate]);
+
+  async function signOut() {
+    await supabase.auth.signOut();
+    await navigate({ to: "/" });
+  }
+
+  if (!authReady) return <div className="grid min-h-screen place-items-center bg-[#08090c] text-sm text-white/45">Loading your Kyven workspace…</div>;
+  if (authIssue) return <div className="grid min-h-screen place-items-center bg-[#08090c] px-5 text-center text-sm text-white/60"><div><p className="font-semibold text-white">Authentication unavailable</p><p className="mt-2 max-w-md">{authIssue}</p><Link to="/login" className="mt-5 inline-flex rounded-xl bg-white px-4 py-2 font-semibold text-black">Go to login</Link></div></div>;
   return (
     <div className="min-h-screen bg-[#08090c] text-white">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[230px] border-r border-white/[0.07] bg-[#0b0c10] lg:block">
@@ -34,7 +69,7 @@ export function KyvenShell({ children }: { children: ReactNode }) {
       <div className="lg:pl-[230px]">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-white/[0.07] bg-[#08090c]/90 px-4 backdrop-blur-xl sm:px-6">
           <div className="flex items-center gap-3"><div className="lg:hidden grid h-8 w-8 place-items-center rounded-lg bg-white text-black font-black">K</div><div className="relative hidden sm:block"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/25" /><input className="h-9 w-64 rounded-lg border border-white/[0.07] bg-white/[0.03] pl-9 pr-3 text-sm outline-none placeholder:text-white/25 focus:border-white/15" placeholder="Search markets..." /></div></div>
-          <div className="flex items-center gap-2"><button className="grid h-9 w-9 place-items-center rounded-lg border border-white/[0.07] text-white/45 hover:bg-white/[0.05]"><Bell className="h-4 w-4" /></button><button className="hidden h-9 items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 text-xs font-medium sm:flex"><span className="h-2 w-2 rounded-full bg-emerald-400" /> Demo</button><div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-xs font-bold">J</div></div>
+          <div className="flex items-center gap-2"><button className="grid h-9 w-9 place-items-center rounded-lg border border-white/[0.07] text-white/45 hover:bg-white/[0.05]"><Bell className="h-4 w-4" /></button><span className="hidden max-w-[150px] truncate text-xs text-white/45 sm:block">{userEmail}</span><button onClick={signOut} className="h-9 rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 text-xs font-medium text-white/65 transition hover:bg-white/[0.08] hover:text-white">Sign out</button><div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-xs font-bold">{userEmail.slice(0,1).toUpperCase() || "K"}</div></div>
         </header>
         <main className="pb-20 lg:pb-0">{children}</main>
         <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-1 overflow-x-auto border-t border-white/[0.08] bg-[#0b0c10]/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden">
