@@ -33,6 +33,9 @@ jobs:
       - name: Create GitHub Pages entry point
         run: cp .output/public/_shell.html .output/public/index.html
 
+      - name: Configure single-page app fallback
+        run: cp .output/public/index.html .output/public/404.html
+
       - name: Publish static site
         uses: peaceiris/actions-gh-pages@v4
         with:
