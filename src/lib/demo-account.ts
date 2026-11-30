@@ -131,3 +131,22 @@ export function formatUsd(value: number) {
 export function formatEventTime(value: string) {
   return new Date(value).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }
+
+export function addDemoFunds(amount: number) {
+  const account = getDemoAccount();
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) return "Enter an amount between $1 and $1,000,000.";
+  const now = new Date().toISOString();
+  const event: DemoEvent = { id: `evt-${Date.now()}`, type: "deposit", title: "Added demo funds", detail: "Simulated USDT balance credit", amount, status: "Completed", createdAt: now };
+  publish({ ...account, balance: account.balance + amount, events: [event, ...account.events] });
+  return null;
+}
+
+export function requestDemoWithdrawal(amount: number, destination: string) {
+  const account = getDemoAccount();
+  if (!Number.isFinite(amount) || amount <= 0) return "Enter a valid amount.";
+  if (amount > account.balance) return "Insufficient available demo balance.";
+  const now = new Date().toISOString();
+  const event: DemoEvent = { id: `evt-${Date.now()}`, type: "withdraw", title: "Demo withdrawal request", detail: destination || "Demo request · no funds transferred", amount: -amount, status: "Pending", createdAt: now };
+  publish({ ...account, events: [event, ...account.events] });
+  return null;
+}
