@@ -2,18 +2,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, ChevronRight, Flame, TrendingUp, Wallet, Zap } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { formatUsd, useDemoAccount } from "@/lib/demo-account";
+import { formatMarketPrice, useMarketData } from "@/lib/market-data";
 
 export const Route = createFileRoute("/")({ component: Dashboard });
 
-const markets = [
-  ["BTC","Bitcoin","$91,842.20","+2.84%"],
-  ["ETH","Ethereum","$3,142.88","+1.92%"],
-  ["SOL","Solana","$137.46","+5.71%"],
-  ["DOGE","Dogecoin","$0.1684","+8.42%"],
-];
-
 function Dashboard() {
   const account = useDemoAccount();
+  const { assets: marketAssets, isLive } = useMarketData();
   const lockedMargin = account.positions.reduce((sum, position) => sum + position.margin, 0);
 
   return <KyvenShell><div className="mx-auto max-w-[1500px] p-4 sm:p-6 lg:p-8">
@@ -27,8 +22,8 @@ function Dashboard() {
     </section>
     <section className="mt-6 grid gap-6 xl:grid-cols-[1.6fr_1fr]">
       <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025]">
-        <div className="flex items-center justify-between border-b border-white/[0.07] p-5"><div><h2 className="font-medium">Markets</h2><p className="mt-1 text-xs text-white/35">Assets moving right now</p></div><Link to="/markets" className="flex items-center gap-1 text-xs text-white/45 hover:text-white">View all <ChevronRight className="h-3.5 w-3.5" /></Link></div>
-        <div className="divide-y divide-white/[0.06]">{markets.map(([symbol,name,price,change]) => <Link to="/trade" key={symbol} className="flex items-center justify-between p-4 hover:bg-white/[0.025]"><div className="flex items-center gap-3"><div className="grid h-9 w-9 place-items-center rounded-full bg-white/[0.07] text-[11px] font-bold">{symbol[0]}</div><div><p className="text-sm font-medium">{symbol}</p><p className="text-xs text-white/30">{name}</p></div></div><div className="text-right"><p className="text-sm font-medium">{price}</p><p className="text-xs text-emerald-400">{change}</p></div></Link>)}</div>
+        <div className="flex items-center justify-between border-b border-white/[0.07] p-5"><div><h2 className="font-medium">Markets</h2><p className="mt-1 text-xs text-white/35">{isLive ? "Live public crypto prices" : "Market price preview"}</p></div><Link to="/markets" className="flex items-center gap-1 text-xs text-white/45 hover:text-white">View all <ChevronRight className="h-3.5 w-3.5" /></Link></div>
+        <div className="divide-y divide-white/[0.06]">{marketAssets.slice(0,4).map((asset) => <Link to="/trade" key={asset.id} className="flex items-center justify-between p-4 hover:bg-white/[0.025]"><div className="flex items-center gap-3"><div className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white/[0.07] text-[11px] font-bold">{asset.image ? <img src={asset.image} alt="" className="h-full w-full object-cover" /> : asset.symbol[0].toUpperCase()}</div><div><p className="text-sm font-medium">{asset.symbol.toUpperCase()}</p><p className="text-xs text-white/30">{asset.name}</p></div></div><div className="text-right"><p className="text-sm font-medium">{formatMarketPrice(asset.current_price)}</p><p className={`text-xs ${asset.price_change_percentage_24h >= 0 ? "text-emerald-400" : "text-red-400"}`}>{asset.price_change_percentage_24h >= 0 ? "+" : ""}{asset.price_change_percentage_24h.toFixed(2)}%</p></div></Link>)}</div>
       </div>
       <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025]">
         <div className="flex items-center justify-between border-b border-white/[0.07] p-5"><div><h2 className="font-medium">Trending</h2><p className="mt-1 text-xs text-white/35">What traders are watching</p></div><Flame className="h-4 w-4 text-orange-400" /></div>
