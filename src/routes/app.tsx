@@ -36,7 +36,7 @@ function Dashboard() {
   const movers = [...assets].sort((a, b) => b.price_change_percentage_24h - a.price_change_percentage_24h).slice(0, 5);
   const recentEvents = account.events.slice(0, 5);
 
-  return <KyvenShell><div className="mx-auto max-w-[1500px] p-4 sm:p-6 lg:p-8">
+  return <KyvenShell><div className="mx-auto max-w-[1500px] p-4 sm:p-6 lg:p-8"><div className="mb-4 flex items-center justify-between"><div><p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-blue-400">Kyven Markets</p><h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Trading dashboard</h1></div><span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-[11px] font-medium text-emerald-400">Markets live</span></div>
     
 
     <section className="grid gap-4 xl:grid-cols-[1.45fr_1fr]">
