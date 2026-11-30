@@ -81,11 +81,11 @@ export function useDemoAccount() {
   return useSyncExternalStore(subscribe, getDemoAccount, () => initial);
 }
 
-export function placeDemoOrder(side: "Buy" | "Sell", quantity: number, leverage: number, symbol = "BTC/USDT") {
+export function placeDemoOrder(side: "Buy" | "Sell", quantity: number, leverage: number, symbol = "BTC/USDT", price = 91842.2) {
   const account = getDemoAccount();
-  const price = 91842.2;
+  if (!Number.isFinite(price) || price <= 0) return "Market price is unavailable. Try again shortly.";
   if (!Number.isFinite(quantity) || quantity <= 0) return "Enter a valid order size.";
-  if (quantity > 100) return "Demo order size is capped at 100 BTC.";
+  if (quantity > 100000000) return "Demo order size is too large.";
   const notional = quantity * price;
   const margin = notional / leverage;
   if (margin > account.balance) return "Insufficient demo balance for this order.";
@@ -94,7 +94,7 @@ export function placeDemoOrder(side: "Buy" | "Sell", quantity: number, leverage:
   const position: DemoPosition = { id, symbol, side, quantity, entryPrice: price, leverage, margin, openedAt: now };
   const event: DemoEvent = {
     id: `evt-${Date.now()}`, type: "position",
-    title: `${side === "Buy" ? "Opened long" : "Opened short"} ${quantity} BTC ${symbol}`,
+    title: `${side === "Buy" ? "Opened long" : "Opened short"} ${quantity} ${symbol.split("/")[0]} ${symbol}`,
     detail: `${symbol} · Market · ${leverage}x leverage`,
     amount: -margin, status: "Completed", createdAt: now,
   };
@@ -102,18 +102,18 @@ export function placeDemoOrder(side: "Buy" | "Sell", quantity: number, leverage:
   return null;
 }
 
-export function closeDemoPosition(id: string) {
+export function closeDemoPosition(id: string, markPrice?: number) {
   const account = getDemoAccount();
   const position = account.positions.find((item) => item.id === id);
   if (!position) return;
-  const markPrice = 91842.2;
+  const exitPrice = Number.isFinite(markPrice) && (markPrice ?? 0) > 0 ? markPrice! : position.entryPrice;
   const direction = position.side === "Buy" ? 1 : -1;
-  const pnl = (markPrice - position.entryPrice) * position.quantity * direction;
+  const pnl = (exitPrice - position.entryPrice) * position.quantity * direction;
   const now = new Date().toISOString();
   const event: DemoEvent = {
     id: `evt-${Date.now()}`, type: "trade",
     title: `Closed ${position.side === "Buy" ? "long" : "short"} ${position.symbol}`,
-    detail: `${position.quantity} BTC · Realized P&L`,
+    detail: `${position.quantity} ${position.symbol.split("/")[0]} · Realized P&L`,
     amount: pnl, status: "Completed", createdAt: now,
   };
   publish({
