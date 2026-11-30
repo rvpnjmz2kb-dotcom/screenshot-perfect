@@ -8,6 +8,13 @@
       "when": 1795991952412,
       "tag": "0000_kyven_paper_trading_core",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796004998505,
+      "tag": "0001_harden_kyven_paper_execution",
+      "breakpoints": true
     }
   ]
 }

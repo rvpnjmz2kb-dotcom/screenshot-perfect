@@ -627,8 +627,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      paper_cancel_order: { Args: { p_order_id: string }; Returns: Json }
-      paper_close_position: { Args: { p_position_id: string }; Returns: Json }
+      paper_cancel_order: {
+        Args: { p_order_id: string; p_user_id: string }
+        Returns: Json
+      }
+      paper_close_position: {
+        Args: { p_position_id: string; p_user_id: string }
+        Returns: Json
+      }
       paper_place_order: {
         Args: {
           p_asset_symbol: string
@@ -639,6 +645,7 @@ export type Database = {
           p_side: string
           p_stop_loss?: number
           p_take_profit?: number
+          p_user_id: string
         }
         Returns: Json
       }

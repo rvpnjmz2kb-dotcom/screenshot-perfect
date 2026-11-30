@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Kyven Markets architecture
+- Keep signed-in product pages under the shared TanStack auth layout, and route all paper-ledger mutations through authenticated server handlers and database routines so browser input cannot set prices, balances, or fills.
