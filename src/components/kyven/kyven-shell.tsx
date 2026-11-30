@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { refreshCurrencyRates } from "@/lib/account-currency";
 import { Activity, BarChart3, Compass, LayoutDashboard, Settings, Sparkles, Wallet, LineChart, Search, Bell, Menu, X } from "lucide-react";
 import { evaluatePriceAlerts, getPriceAlerts } from "@/lib/price-alerts";
-import { addNotification, getNotifications, getUnreadNotificationCount } from "@/lib/notifications";
+import { addNotification, getUnreadNotificationCount } from "@/lib/notifications";
 import { getDemoAccount } from "@/lib/demo-account";
 import { useMarketData } from "@/lib/market-data";
 import type { ReactNode } from "react";
