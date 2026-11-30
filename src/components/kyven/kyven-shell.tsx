@@ -6,7 +6,7 @@ const nav = [
   { label: "Overview", to: "/", icon: LayoutDashboard },
   { label: "Markets", to: "/markets", icon: BarChart3 },
   { label: "Trade", to: "/trade", icon: LineChart },
-  { label: "Portfolio", to: "/portfolio", icon: Wallet },
+  { label: "Wallet", to: "/portfolio", icon: Wallet },
   { label: "Discover", to: "/discover", icon: Compass },
   { label: "Strategies", to: "/strategies", icon: Sparkles },
   { label: "Activity", to: "/activity", icon: Activity },
