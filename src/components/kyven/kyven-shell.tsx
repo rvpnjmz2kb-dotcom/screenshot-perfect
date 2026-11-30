@@ -2,15 +2,16 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { refreshCurrencyRates } from "@/lib/account-currency";
-import { Activity, BarChart3, Compass, LayoutDashboard, Settings, Sparkles, Wallet, LineChart, Search, Bell, Menu, X } from "lucide-react";
+import { Activity, ArrowLeftRight, BarChart3, Compass, LayoutDashboard, Settings, Sparkles, Wallet, LineChart, Search, Bell, Menu, X } from "lucide-react";
 import { addNotification, getUnreadNotificationCount } from "@/lib/notifications";
 import { getDemoAccount } from "@/lib/demo-account";
 import type { ReactNode } from "react";
 
 const nav = [
-  { label: "Overview", to: "/app", icon: LayoutDashboard },
+  { label: "Home", to: "/app", icon: LayoutDashboard },
   { label: "Markets", to: "/markets", icon: BarChart3 },
   { label: "Trade", to: "/trade", icon: LineChart },
+  { label: "Swap", to: "/convert", icon: ArrowLeftRight },
   { label: "Wallet", to: "/portfolio", icon: Wallet },
 ];
 
