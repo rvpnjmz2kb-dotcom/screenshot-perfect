@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Plus, Wallet, X } from "lucide-react";
+import { ArrowLeftRight, ArrowUpRight, ChevronRight, Download, History, Plus, Send, Wallet, X } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { addDemoHolding, formatUsd, removeDemoHolding, useDemoAccount } from "@/lib/demo-account";
 import { useMarketData } from "@/lib/market-data";
@@ -67,9 +67,9 @@ function WalletPage() {
   }
 
   function assetRow(row: typeof rows[number]) {
-    return <Link to="/asset/$symbol" params={{ symbol: row.symbol.toLowerCase() }} key={row.symbol} className="flex min-h-[94px] items-center justify-between gap-4 border-b border-white/[0.055] px-5 py-4 last:border-0 transition hover:bg-white/[0.025] sm:px-7">
+    return <Link to="/asset/$symbol" params={{ symbol: row.symbol.toLowerCase() }} key={row.symbol} className="flex min-h-[92px] items-center justify-between gap-4 border-b border-white/[0.055] px-4 py-4 last:border-0 transition hover:bg-white/[0.025] sm:px-6">
       <div className="flex min-w-0 items-center gap-4">
-        {row.image ? <img src={row.image} alt="" className="h-11 w-11 shrink-0 rounded-full bg-white" /> : <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-500/15 text-base font-semibold text-blue-300">{row.symbol === "USDT" ? "$" : row.symbol.slice(0, 1)}</div>}
+        {row.image ? <img src={row.image} alt="" className="h-11 w-11 shrink-0 rounded-full bg-white" /> : <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#2856bd]/35 text-base font-semibold text-[#69a8ff]">{row.symbol === "USDT" ? "$" : row.symbol.slice(0, 1)}</div>}
         <div className="min-w-0"><p className="truncate text-[16px] font-semibold text-white sm:text-lg">{row.name}</p><p className="mt-0.5 text-sm font-medium uppercase text-white/45">{row.symbol}</p></div>
       </div>
       <div className="flex shrink-0 items-center gap-2 text-right">
@@ -78,24 +78,24 @@ function WalletPage() {
     </Link>;
   }
 
-  return <KyvenShell><main className="mx-auto min-h-[calc(100vh-80px)] max-w-[1050px] px-0 pb-10 pt-2 sm:px-5 sm:pt-6">
+  return <KyvenShell><main className="mx-auto min-h-[calc(100vh-80px)] max-w-[1050px] overflow-hidden bg-[#08051f] px-0 pb-10 pt-2 sm:px-5 sm:pt-6">
     <div className="mb-5 flex items-center justify-between px-5 sm:px-2">
       <div><p className="text-xs font-medium uppercase tracking-[0.18em] text-white/35">Kyven account</p><h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Wallet</h1></div>
       <button onClick={() => { setError(""); setAddOpen(true); }} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500"><Plus className="h-4 w-4" />Add asset</button>
     </div>
 
-    <section className="overflow-hidden border-y border-white/[0.06] bg-[#0b0c10] sm:rounded-2xl sm:border">
-      <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] px-5 py-5 sm:px-7">
-        <div className="flex min-w-0 items-center gap-3"><div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/[0.055]"><Wallet className="h-5 w-5 text-white/70" /></div><div><p className="text-xs text-white/40">Total wallet value</p><p className="text-xl font-semibold tabular-nums text-white sm:text-2xl">{formatUsd(totalValue)}</p></div></div>
-        <div className="text-right"><p className="text-xs text-white/40">Account</p><p className="mt-1 text-sm font-semibold text-blue-400">DEMO</p></div>
+    <section className="overflow-hidden border border-white/[0.06] bg-[#100c2d] shadow-[0_30px_80px_rgba(0,0,0,.28)] sm:rounded-[28px]">
+      <div className="flex flex-col items-start gap-3 border-b border-white/[0.06] px-5 pb-7 pt-7 sm:px-8 sm:pt-9">
+        <div><p className="text-sm font-medium text-white/45">Total Balance</p><p className="mt-1 text-[40px] font-semibold tracking-[-.04em] tabular-nums text-white sm:text-5xl">{formatUsd(totalValue)}</p></div>
+        <div className="mt-5 grid w-full max-w-[620px] grid-cols-4 gap-2 sm:gap-5">{[[Send,"Deposit","/app"],[ArrowLeftRight,"Transfer","/app"],[Download,"Withdraw","/app"],[History,"History","/activity"]].map(([Icon,label,to]) => <Link key={String(label)} to={String(to)} className="group flex flex-col items-center gap-2.5 text-center"><span className="grid h-14 w-14 place-items-center rounded-full bg-[#17123d] text-white/90 transition group-hover:bg-[#211a4f]"><Icon className="h-5 w-5" /></span><span className="text-xs font-medium text-white/70 sm:text-sm">{String(label)}</span></Link>)}</div>
       </div>
 
-      <div className="flex items-center gap-7 overflow-x-auto border-b border-white/[0.07] px-5 pt-1 sm:px-7">
-        {(["Top Assets", "Overview", "Categories"] as WalletTab[]).map((item) => <button key={item} onClick={() => setTab(item)} className={`relative shrink-0 py-4 text-sm font-semibold transition sm:text-base ${tab === item ? "text-white" : "text-white/45 hover:text-white/75"}`}>{item}{tab === item && <span className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-blue-600" />}</button>)}
+      <div className="mx-4 mb-4 flex items-center gap-1 overflow-x-auto rounded-[22px] bg-[#17133d] p-1 sm:mx-6">
+        {(["Top Assets", "Overview", "Categories"] as WalletTab[]).map((item) => <button key={item} onClick={() => setTab(item)} className={`relative min-w-[110px] flex-1 rounded-[18px] px-4 py-3 text-sm font-semibold transition sm:text-base ${tab === item ? "bg-[#211b4f] text-white shadow-sm" : "text-white/40 hover:text-white/75"}`}>{item}{tab === item && }</button>)}
       </div>
 
       {tab === "Top Assets" && <div>
-        <div className="flex items-center justify-between px-5 pb-3 pt-7 sm:px-7"><h2 className="text-base font-semibold text-white/90">Top Assets</h2><button onClick={() => setShowAll((value) => !value)} className="text-sm font-semibold text-blue-500 hover:text-blue-400">{showAll ? "Show top assets" : "View all assets"} <span className="ml-1">›</span></button></div>
+        <div className="flex items-center justify-between px-2 pb-4 pt-4 sm:px-2"><div><h2 className="text-lg font-semibold text-white">Top Assets</h2><p className="mt-1 text-xs text-white/35">Your largest wallet positions</p></div><button onClick={() => setShowAll((value) => !value)} className="inline-flex items-center gap-1 text-sm font-semibold text-[#22a9df] hover:text-cyan-300">{showAll ? "Show top assets" : "View all assets"} <ChevronRight className="h-4 w-4" /></button></div>
         {visibleRows.length ? visibleRows.map(assetRow) : <p className="px-7 py-12 text-center text-sm text-white/40">Loading crypto assets…</p>}
         <div className="flex items-center justify-between px-5 py-4 text-[11px] text-white/30 sm:px-7"><span><span className={`mr-2 inline-block h-1.5 w-1.5 rounded-full align-middle ${isLive ? "bg-emerald-400" : "bg-amber-400"}`} />{isLive ? "Live market data" : "Indicative market data"}</span><span>{updatedAt ? `Updated ${new Date(updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "Market feed"}</span></div>
       </div>}
