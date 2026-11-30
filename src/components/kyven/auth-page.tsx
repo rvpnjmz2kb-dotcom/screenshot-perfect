@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronDown, Eye, EyeOff } from "lucide-react";
+import { getCountries, getCountryCallingCode, type CountryCode } from "libphonenumber-js";
 import { supabase } from "@/integrations/supabase/client";
 
 type AuthPageProps = { mode: "login" | "signup" };
@@ -39,7 +40,9 @@ export function AuthPage({ mode }: AuthPageProps) {
   const [lastName, setLastName] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [country, setCountry] = useState("");
+  const [country: countryNames?.of(country) ?? country, setCountry] = useState<CountryCode>("NG");
+  const countryNames = typeof Intl !== "undefined" && "DisplayNames" in Intl ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
+  const selectedDialCode = getCountryCallingCode(country);
   const [phone, setPhone] = useState("");
   const [currency, setCurrency] = useState("USD");
   const [referral, setReferral] = useState("");
@@ -124,24 +127,14 @@ export function AuthPage({ mode }: AuthPageProps) {
                 </div>
                 <input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email address" className={field}/>
                 <div className="relative">
-                  <select required value={country} onChange={e=>setCountry(e.target.value)} className={selectField}>
-                    <option value="" disabled>Select your country</option>
-                    {countries.map(([name, code, dialCode]) => <option key={code} value={name}>{name} ({dialCode})</option>)}
+                  <select required value={country} onChange={e=>setCountry(e.target.value as CountryCode)} className={selectField}>
+                    {getCountries().map(code=><option key={code} value={code}>{countryNames?.of(code) ?? code} (+{getCountryCallingCode(code)})</option>)}
                   </select>
                   <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-white/80"/>
                 </div>
                 <div className="flex h-14 overflow-hidden rounded-2xl border border-white/[0.07] bg-[#101216] focus-within:border-blue-400/50">
-                  <div className="relative w-[118px] shrink-0 border-r border-white/[0.07]">
-                    <select aria-label="Country calling code" value={selectedCountry?.[2] ?? ""} onChange={e => {
-                      const match = countries.find(([, , dialCode]) => dialCode === e.target.value);
-                      if (match) setCountry(match[0]);
-                    }} className="h-full w-full appearance-none bg-transparent px-4 pr-9 text-[16px] font-medium text-white outline-none">
-                      {!selectedCountry && <option value="" disabled>Code</option>}
-                      {countries.map(([name, code, dialCode]) => <option key={`${code}-phone`} value={dialCode}>{dialCode} · {name}</option>)}
-                    </select>
-                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/55"/>
-                  </div>
-                  <input type="tel" autoComplete="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder={selectedCountry ? `Phone number (${selectedCountry[2]})` : "Phone number"} className="min-w-0 flex-1 bg-transparent px-3 text-[16px] text-white outline-none placeholder:text-white/50"/>
+                  <div className="flex w-[105px] shrink-0 items-center border-r border-white/[0.07] px-4 text-[16px] font-medium text-white">+{selectedDialCode}</div>
+                  <input type="tel" autoComplete="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="Phone number" className="min-w-0 flex-1 bg-transparent px-3 text-[16px] text-white outline-none placeholder:text-white/50"/>
                 </div>
                 <div className="relative">
                   <input required minLength={8} type={showPassword?"text":"password"} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password (min. of 8 characters)" className={field+" pr-12"}/>
