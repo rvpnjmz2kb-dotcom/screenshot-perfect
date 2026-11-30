@@ -72,6 +72,20 @@ export function KyvenShell({ children }: { children: ReactNode }) {
   }, [navigate]);
 
   useEffect(() => {
+    const saved = window.localStorage.getItem("kyven-theme-v1");
+    const next = saved === "light" ? "light" : "dark";
+    setTheme(next);
+    document.documentElement.classList.toggle("dark", next === "dark");
+    document.documentElement.style.colorScheme = next;
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    document.documentElement.style.colorScheme = theme;
+    window.localStorage.setItem("kyven-theme-v1", theme);
+  }, [theme]);
+
+  useEffect(() => {
     const refreshCount = () => setUnreadNotifications(getUnreadNotificationCount());
     const syncAccountEvents = () => {
       getDemoAccount().events.forEach(event => addNotification({
@@ -113,18 +127,18 @@ export function KyvenShell({ children }: { children: ReactNode }) {
           </nav>
         </div>
         <div className="absolute bottom-4 left-3 right-3">
-          <Link to="/settings" className="flex h-10 items-center gap-3 rounded-lg px-3 text-sm text-muted-foreground hover:bg-white/[0.05] hover:text-white"><Settings className="h-4 w-4" /> Settings</Link>
+          <Link to="/settings" className="flex h-10 items-center gap-3 rounded-lg px-3 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><Settings className="h-4 w-4" /> Settings</Link>
           <div className="mt-3 rounded-xl border border-border bg-card p-3"><p className="text-[10px] uppercase tracking-wider text-white/30">Trading mode</p><div className="mt-2 flex items-center gap-2 text-xs text-card-foreground"><span className="h-2 w-2 rounded-full bg-emerald-400" /> Demo account</div></div>
         </div>
       </aside>
       <div className="lg:pl-[230px]">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-white/[0.07] bg-background/95 px-4 backdrop-blur-xl sm:px-6">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur-xl sm:px-6">
           <div className="relative flex items-center gap-3">
-            <button onClick={()=>setMenuOpen(open=>!open)} aria-label="Open menu" aria-expanded={menuOpen} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-white/[0.07] text-white/60 hover:bg-white/[0.05]">{menuOpen?<X className="h-4 w-4"/>:<Menu className="h-4 w-4"/>}</button>
-            {menuOpen&&<div className="absolute left-0 top-12 z-50 w-52 rounded-xl border border-border bg-popover p-2 shadow-2xl">{moreNav.map(item=>{const Icon=item.icon;const active=location.pathname.startsWith(item.to);return <Link key={item.label} to={item.to} onClick={()=>setMenuOpen(false)} className={`flex h-10 items-center gap-3 rounded-lg px-3 text-sm ${active?"bg-white/[0.09] text-white":"text-muted-foreground hover:bg-white/[0.05] hover:text-white"}`}><Icon className="h-4 w-4"/>{item.label}</Link>;})}</div>}
-            <div className="relative hidden sm:block"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input className="h-9 w-64 rounded-lg border border-white/[0.07] bg-white/[0.03] pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:border-white/15" placeholder="Search markets..." /></div>
+            <button onClick={()=>setMenuOpen(open=>!open)} aria-label="Open menu" aria-expanded={menuOpen} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border text-muted-foreground hover:bg-white/[0.05]">{menuOpen?<X className="h-4 w-4"/>:<Menu className="h-4 w-4"/>}</button>
+            {menuOpen&&<div className="absolute left-0 top-12 z-50 w-52 rounded-xl border border-border bg-popover p-2 shadow-2xl">{moreNav.map(item=>{const Icon=item.icon;const active=location.pathname.startsWith(item.to);return <Link key={item.label} to={item.to} onClick={()=>setMenuOpen(false)} className={`flex h-10 items-center gap-3 rounded-lg px-3 text-sm ${active?"bg-accent text-accent-foreground":"text-muted-foreground hover:bg-accent hover:text-accent-foreground"}`}><Icon className="h-4 w-4"/>{item.label}</Link>;})}</div>}
+            <div className="relative hidden sm:block"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input className="h-9 w-64 rounded-lg border border-border bg-muted/40 pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:border-white/15" placeholder="Search markets..." /></div>
           </div>
-          <div className="flex items-center gap-2"><button onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")} aria-label="Toggle theme" title="Toggle theme" className="grid h-9 w-9 place-items-center rounded-lg border border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground">{theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button><Link to="/alerts" aria-label="Notifications" title="Notifications" className="relative grid h-9 w-9 place-items-center rounded-lg border border-white/[0.07] text-white/45 hover:bg-white/[0.05]"><Bell className="h-4 w-4" />{unreadNotifications > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-emerald-400 px-1 text-[9px] font-bold text-black">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}</Link><span className="hidden max-w-[150px] truncate text-xs text-white/45 sm:block">{userEmail}</span><button onClick={signOut} className="h-9 rounded-lg border border-white/[0.08] bg-card px-3 text-xs font-medium text-card-foreground transition hover:bg-accent hover:text-accent-foreground">Sign out</button><div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-xs font-bold">{userEmail.slice(0,1).toUpperCase() || "K"}</div></div>
+          <div className="flex items-center gap-2"><button onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")} aria-label="Toggle theme" title="Toggle theme" className="grid h-9 w-9 place-items-center rounded-lg border border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground">{theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button><Link to="/alerts" aria-label="Notifications" title="Notifications" className="relative grid h-9 w-9 place-items-center rounded-lg border border-border text-muted-foreground hover:bg-white/[0.05]"><Bell className="h-4 w-4" />{unreadNotifications > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-emerald-400 px-1 text-[9px] font-bold text-black">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}</Link><span className="hidden max-w-[150px] truncate text-xs text-muted-foreground sm:block">{userEmail}</span><button onClick={signOut} className="h-9 rounded-lg border border-border bg-card px-3 text-xs font-medium text-card-foreground transition hover:bg-accent hover:text-accent-foreground">Sign out</button><div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-xs font-bold">{userEmail.slice(0,1).toUpperCase() || "K"}</div></div>
         </header>
         <main className="pb-20 lg:pb-0">{children}</main>
         <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-1 overflow-x-auto border-t border-border bg-background/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden">
@@ -132,8 +146,8 @@ export function KyvenShell({ children }: { children: ReactNode }) {
             const active = item.to === "/" ? location.pathname === "/" : location.pathname.startsWith(item.to);
             const Icon = item.icon;
             return (
-              <Link key={item.label} to={item.to} className={`flex min-w-[70px] flex-1 flex-col items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[10px] transition ${active ? "text-white" : "text-muted-foreground"}`}>
-                <Icon className={`h-[18px] w-[18px] ${active ? "text-white" : "text-white/45"}`} />
+              <Link key={item.label} to={item.to} className={`flex min-w-[70px] flex-1 flex-col items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[10px] transition ${active ? "text-accent-foreground" : "text-muted-foreground"}`}>
+                <Icon className={`h-[18px] w-[18px] ${active ? "text-white" : "text-muted-foreground"}`} />
                 <span>{item.label}</span>
               </Link>
             );
