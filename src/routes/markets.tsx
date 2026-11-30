@@ -1,23 +1,35 @@
+import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowDown, ArrowUp, BarChart3, ChevronDown, Flame, Search, Star, TrendingUp } from "lucide-react";
+import { ArrowDown, ArrowUp, BarChart3, Flame, Search, Star, TrendingUp } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
+import { formatCompactUsd, formatMarketPrice, useMarketData } from "@/lib/market-data";
 
 export const Route = createFileRoute("/markets")({ component: Markets });
 
-const assets = [
-  { symbol: "BTC", name: "Bitcoin", category: "Crypto", price: "$91,842.20", change: "+2.84%", volume: "$48.2B", cap: "$1.83T", hot: true },
-  { symbol: "ETH", name: "Ethereum", category: "Crypto", price: "$3,142.88", change: "+1.92%", volume: "$22.7B", cap: "$378.1B" },
-  { symbol: "SOL", name: "Solana", category: "Crypto", price: "$137.46", change: "+5.71%", volume: "$6.84B", cap: "$78.9B", hot: true },
-  { symbol: "DOGE", name: "Dogecoin", category: "Memecoins", price: "$0.1684", change: "+8.42%", volume: "$3.21B", cap: "$25.1B", hot: true },
-  { symbol: "PEPE", name: "Pepe", category: "Memecoins", price: "$0.00000942", change: "+12.18%", volume: "$1.48B", cap: "$3.97B", hot: true },
-  { symbol: "XRP", name: "XRP", category: "Crypto", price: "$2.18", change: "-1.24%", volume: "$4.92B", cap: "$125.6B" },
-  { symbol: "BNB", name: "BNB", category: "Crypto", price: "$1,021.40", change: "+0.84%", volume: "$1.34B", cap: "$141.8B" },
-  { symbol: "AVAX", name: "Avalanche", category: "Crypto", price: "$29.84", change: "+3.17%", volume: "$612M", cap: "$12.2B" },
-];
-
 const tabs = ["All", "Crypto", "Perpetuals", "Forex", "Commodities", "Memecoins"];
+const memeSymbols = new Set(["doge", "pepe"]);
 
 function Markets() {
+  const { assets, isLive, updatedAt } = useMarketData();
+  const [activeTab, setActiveTab] = useState("All");
+  const [search, setSearch] = useState("");
+  const [watchlist, setWatchlist] = useState<string[]>([]);
+
+  const visibleAssets = useMemo(() => assets.filter((asset) => {
+    const matchesSearch = !search || asset.name.toLowerCase().includes(search.toLowerCase()) || asset.symbol.toLowerCase().includes(search.toLowerCase());
+    const category = memeSymbols.has(asset.symbol.toLowerCase()) ? "Memecoins" : "Crypto";
+    const matchesTab = activeTab === "All" || activeTab === "Crypto" || activeTab === "Perpetuals" || (activeTab === "Memecoins" && category === "Memecoins");
+    return matchesSearch && matchesTab;
+  }), [assets, activeTab, search]);
+
+  const trackedCap = assets.reduce((sum, asset) => sum + (asset.market_cap || 0), 0);
+  const trackedVolume = assets.reduce((sum, asset) => sum + (asset.total_volume || 0), 0);
+  const gainers = [...assets].sort((a, b) => b.price_change_percentage_24h - a.price_change_percentage_24h).slice(0, 4);
+
+  function toggleWatch(symbol: string) {
+    setWatchlist((current) => current.includes(symbol) ? current.filter((item) => item !== symbol) : [...current, symbol]);
+  }
+
   return (
     <KyvenShell>
       <div className="mx-auto max-w-[1500px] p-4 sm:p-6 lg:p-8">
@@ -25,36 +37,34 @@ function Markets() {
           <div>
             <p className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-white/35">Discover</p>
             <h1 className="text-3xl font-semibold tracking-tight">Markets</h1>
-            <p className="mt-1 text-sm text-white/40">Track crypto, perpetuals, forex and commodities in one place.</p>
+            <p className="mt-1 text-sm text-white/40">Crypto prices and 24-hour market moves, refreshed automatically.</p>
           </div>
           <div className="relative w-full lg:w-80">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/25" />
-            <input className="h-10 w-full rounded-xl border border-white/[0.08] bg-white/[0.03] pl-10 pr-4 text-sm outline-none placeholder:text-white/25 focus:border-white/20" placeholder="Search assets, pairs..." />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} className="h-10 w-full rounded-xl border border-white/[0.08] bg-white/[0.03] pl-10 pr-4 text-sm outline-none placeholder:text-white/25 focus:border-white/20" placeholder="Search assets, pairs..." />
           </div>
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
           <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-5">
-            <div className="flex items-center justify-between"><span className="text-xs text-white/40">Total crypto market cap</span><BarChart3 className="h-4 w-4 text-white/25" /></div>
-            <p className="mt-3 text-2xl font-semibold">$3.42T</p>
-            <p className="mt-1 text-xs text-emerald-400">+2.16% today</p>
+            <div className="flex items-center justify-between"><span className="text-xs text-white/40">Tracked market cap</span><BarChart3 className="h-4 w-4 text-white/25" /></div>
+            <p className="mt-3 text-2xl font-semibold">{formatCompactUsd(trackedCap)}</p>
+            <p className="mt-1 text-xs text-white/35">Combined cap of listed assets</p>
           </div>
           <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-5">
-            <div className="flex items-center justify-between"><span className="text-xs text-white/40">24h trading volume</span><TrendingUp className="h-4 w-4 text-white/25" /></div>
-            <p className="mt-3 text-2xl font-semibold">$142.8B</p>
-            <p className="mt-1 text-xs text-emerald-400">+14.8% vs yesterday</p>
+            <div className="flex items-center justify-between"><span className="text-xs text-white/40">Tracked 24h volume</span><TrendingUp className="h-4 w-4 text-white/25" /></div>
+            <p className="mt-3 text-2xl font-semibold">{formatCompactUsd(trackedVolume)}</p>
+            <p className="mt-1 text-xs text-white/35">Across the assets shown below</p>
           </div>
           <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-5">
-            <div className="flex items-center justify-between"><span className="text-xs text-white/40">Market sentiment</span><Flame className="h-4 w-4 text-orange-400" /></div>
-            <p className="mt-3 text-2xl font-semibold">Bullish</p>
-            <p className="mt-1 text-xs text-white/35">72 / 100 fear & greed</p>
+            <div className="flex items-center justify-between"><span className="text-xs text-white/40">Market feed</span><span className={`h-2 w-2 rounded-full ${isLive ? "bg-emerald-400" : "bg-amber-400"}`} /></div>
+            <p className="mt-3 text-2xl font-semibold">{isLive ? "Live prices" : "Sample prices"}</p>
+            <p className="mt-1 text-xs text-white/35">{isLive && updatedAt ? `Updated ${new Date(updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · refreshes every minute` : "Waiting for public market feed"}</p>
           </div>
         </div>
 
         <div className="mt-7 flex items-center gap-2 overflow-x-auto border-b border-white/[0.07] pb-3">
-          {tabs.map((tab, i) => (
-            <button key={tab} className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm ${i === 0 ? "bg-white text-black font-medium" : "text-white/40 hover:bg-white/[0.05] hover:text-white"}`}>{tab}</button>
-          ))}
+          {tabs.map((tab) => <button key={tab} onClick={() => setActiveTab(tab)} className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm ${activeTab === tab ? "bg-white font-medium text-black" : "text-white/40 hover:bg-white/[0.05] hover:text-white"}`}>{tab}</button>)}
         </div>
 
         <div className="mt-5 overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.025]">
@@ -62,36 +72,39 @@ function Markets() {
             <span>Asset</span><span>Price</span><span>24h</span><span>Volume</span><span>Market cap</span><span />
           </div>
           <div className="divide-y divide-white/[0.06]">
-            {assets.map((asset) => {
-              const positive = !asset.change.startsWith("-");
+            {visibleAssets.map((asset) => {
+              const positive = asset.price_change_percentage_24h >= 0;
+              const symbol = asset.symbol.toUpperCase();
               return (
-                <Link key={asset.symbol} to="/trade" className="grid grid-cols-2 gap-3 px-4 py-4 transition hover:bg-white/[0.025] md:grid-cols-[2fr_1fr_1fr_1fr_1fr_80px] md:items-center md:gap-4 md:px-5">
+                <Link key={asset.id} to="/trade" className="grid grid-cols-2 gap-3 px-4 py-4 transition hover:bg-white/[0.025] md:grid-cols-[2fr_1fr_1fr_1fr_1fr_80px] md:items-center md:gap-4 md:px-5">
                   <div className="flex items-center gap-3">
-                    <button onClick={(e) => e.preventDefault()} className="text-white/20 hover:text-yellow-400"><Star className="h-4 w-4" /></button>
-                    <div className="grid h-9 w-9 place-items-center rounded-full bg-white/[0.07] text-[11px] font-bold">{asset.symbol.slice(0, 1)}</div>
-                    <div><div className="flex items-center gap-2"><span className="text-sm font-medium">{asset.symbol}</span>{asset.hot && <span className="rounded bg-orange-400/10 px-1.5 py-0.5 text-[9px] font-medium text-orange-300">HOT</span>}</div><p className="text-xs text-white/30">{asset.name}</p></div>
+                    <button aria-label={watchlist.includes(symbol) ? "Remove from watchlist" : "Add to watchlist"} onClick={(event) => { event.preventDefault(); event.stopPropagation(); toggleWatch(symbol); }} className={watchlist.includes(symbol) ? "text-yellow-400" : "text-white/20 hover:text-yellow-400"}><Star className="h-4 w-4" fill={watchlist.includes(symbol) ? "currentColor" : "none"} /></button>
+                    <div className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white/[0.07] text-[11px] font-bold">{asset.image ? <img src={asset.image} alt="" className="h-full w-full object-cover" /> : symbol.slice(0, 1)}</div>
+                    <div><div className="flex items-center gap-2"><span className="text-sm font-medium">{symbol}</span>{memeSymbols.has(asset.symbol.toLowerCase()) && <span className="rounded bg-orange-400/10 px-1.5 py-0.5 text-[9px] font-medium text-orange-300">MEME</span>}</div><p className="text-xs text-white/30">{asset.name}</p></div>
                   </div>
-                  <div className="text-right md:text-left"><p className="text-sm font-medium">{asset.price}</p><p className="text-[10px] text-white/25 md:hidden">{asset.category}</p></div>
-                  <div className={`text-right text-sm font-medium md:text-left ${positive ? "text-emerald-400" : "text-red-400"}`}>{positive ? <ArrowUp className="mr-1 inline h-3 w-3" /> : <ArrowDown className="mr-1 inline h-3 w-3" />}{asset.change}</div>
-                  <div className="hidden text-sm text-white/55 md:block">{asset.volume}</div>
-                  <div className="hidden text-sm text-white/55 md:block">{asset.cap}</div>
+                  <div className="text-right md:text-left"><p className="text-sm font-medium">{formatMarketPrice(asset.current_price)}</p><p className="text-[10px] text-white/25 md:hidden">Crypto</p></div>
+                  <div className={`text-right text-sm font-medium md:text-left ${positive ? "text-emerald-400" : "text-red-400"}`}>{positive ? <ArrowUp className="mr-1 inline h-3 w-3" /> : <ArrowDown className="mr-1 inline h-3 w-3" />}{positive ? "+" : ""}{asset.price_change_percentage_24h.toFixed(2)}%</div>
+                  <div className="hidden text-sm text-white/55 md:block">{formatCompactUsd(asset.total_volume)}</div>
+                  <div className="hidden text-sm text-white/55 md:block">{formatCompactUsd(asset.market_cap)}</div>
                   <div className="hidden md:block"><span className="rounded-lg border border-white/[0.08] px-3 py-1.5 text-xs text-white/55">Trade</span></div>
                 </Link>
               );
             })}
+            {visibleAssets.length === 0 && <div className="p-10 text-center"><p className="text-sm text-white/50">No matching assets</p><p className="mt-1 text-xs text-white/25">Try another search or market category.</p></div>}
           </div>
         </div>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-5">
             <div className="flex items-center justify-between"><div><h2 className="font-medium">Top gainers</h2><p className="mt-1 text-xs text-white/35">Strongest moves in the last 24h</p></div><ArrowUp className="h-4 w-4 text-emerald-400" /></div>
-            <div className="mt-4 space-y-1">{assets.filter(a => !a.change.startsWith("-")).slice(0,4).map(a => <div key={a.symbol} className="flex items-center justify-between rounded-xl p-3 hover:bg-white/[0.03]"><span className="text-sm">{a.symbol}/USDT</span><span className="text-sm font-medium text-emerald-400">{a.change}</span></div>)}</div>
+            <div className="mt-4 space-y-1">{gainers.map((asset) => <div key={asset.id} className="flex items-center justify-between rounded-xl p-3 hover:bg-white/[0.03]"><span className="text-sm">{asset.symbol.toUpperCase()}/USDT</span><span className="text-sm font-medium text-emerald-400">+{asset.price_change_percentage_24h.toFixed(2)}%</span></div>)}</div>
           </div>
           <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-5">
-            <div className="flex items-center justify-between"><div><h2 className="font-medium">Market filters</h2><p className="mt-1 text-xs text-white/35">Sort and narrow down opportunities</p></div><ChevronDown className="h-4 w-4 text-white/30" /></div>
-            <div className="mt-4 flex flex-wrap gap-2">{["High volume","Biggest movers","New listings","Whale activity","Low fees"].map(x => <button key={x} className="rounded-lg border border-white/[0.08] px-3 py-2 text-xs text-white/50 hover:border-white/15 hover:text-white">{x}</button>)}</div>
+            <div className="flex items-center justify-between"><div><h2 className="font-medium">Watchlist</h2><p className="mt-1 text-xs text-white/35">Assets you starred in this session</p></div><Flame className="h-4 w-4 text-orange-400" /></div>
+            <div className="mt-4 flex flex-wrap gap-2">{watchlist.length ? watchlist.map((symbol) => <button key={symbol} onClick={() => setSearch(symbol)} className="rounded-lg border border-white/[0.08] px-3 py-2 text-xs text-white/65 hover:border-white/20">{symbol}</button>) : <p className="text-xs text-white/30">Tap the star beside an asset to add it here.</p>}</div>
           </div>
         </div>
+        <p className="mt-5 text-center text-[10px] text-white/25">Market prices are informational and may be delayed. Demo order execution is not connected to an exchange.</p>
       </div>
     </KyvenShell>
   );
