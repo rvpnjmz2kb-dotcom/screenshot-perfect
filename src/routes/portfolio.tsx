@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Plus, Trash2, Wallet, X } from "lucide-react";
+import { ArrowUpRight, Plus, Wallet, X } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { addDemoHolding, formatUsd, removeDemoHolding, useDemoAccount } from "@/lib/demo-account";
-import { formatMarketPrice, useMarketData } from "@/lib/market-data";
+import { useMarketData } from "@/lib/market-data";
 
 export const Route = createFileRoute("/portfolio")({ component: WalletPage });
 
@@ -67,15 +67,13 @@ function WalletPage() {
   }
 
   function assetRow(row: typeof rows[number]) {
-    const holding = holdingsMap.get(row.symbol);
-    return <div key={row.symbol} className="group flex min-h-[94px] items-center justify-between gap-4 border-b border-white/[0.055] px-5 py-4 last:border-0 sm:px-7">
+    return <div key={row.symbol} className="flex min-h-[94px] items-center justify-between gap-4 border-b border-white/[0.055] px-5 py-4 last:border-0 sm:px-7">
       <div className="flex min-w-0 items-center gap-4">
         {row.image ? <img src={row.image} alt="" className="h-11 w-11 shrink-0 rounded-full bg-white" /> : <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-500/15 text-base font-semibold text-blue-300">{row.symbol === "USDT" ? "$" : row.symbol.slice(0, 1)}</div>}
         <div className="min-w-0"><p className="truncate text-[16px] font-semibold text-white sm:text-lg">{row.name}</p><p className="mt-0.5 text-sm font-medium uppercase text-white/45">{row.symbol}</p></div>
       </div>
       <div className="flex shrink-0 items-center gap-2 text-right">
         <div><p className="text-base font-semibold tabular-nums text-white sm:text-lg">{formatUsd(row.value)}</p><p className="mt-0.5 text-sm font-medium tabular-nums text-white/45">{row.quantity.toLocaleString("en-US", { maximumFractionDigits: 8 })} {row.symbol}</p></div>
-        {holding && <button title={`Remove ${row.symbol}`} onClick={() => { removeDemoHolding(row.symbol); setNotice(`${row.symbol} removed from your demo wallet.`); }} className="ml-1 rounded-lg p-2 text-white/20 opacity-100 transition hover:bg-red-400/10 hover:text-red-300 sm:opacity-0 sm:group-hover:opacity-100"><Trash2 className="h-4 w-4" /></button>}
       </div>
     </div>;
   }
