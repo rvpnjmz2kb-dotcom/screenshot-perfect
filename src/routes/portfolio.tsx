@@ -30,15 +30,15 @@ function WalletPage() {
     <div className="grid h-10 w-10 place-items-center rounded-full bg-gray-100 text-sm font-semibold text-gray-700 dark:bg-white/[0.07] dark:text-white">{symbol.slice(0, 1)}</div>;
 
   return <KyvenShell>
-    <div className="min-h-full bg-[#f7f8fa] text-[#111827] dark:bg-[#08090c] dark:text-white">
+    <div className="min-h-full bg-[#f5f7fa] text-gray-900 dark:bg-[#0b0d10] dark:text-white">
       <div className="mx-auto max-w-[1200px] px-4 py-5 sm:px-6 lg:px-8">
         <div className="mb-6 flex items-center justify-between gap-4">
           <div><p className="text-xs font-medium text-gray-500 dark:text-white/40">Wallet</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">Your assets</h1></div>
-          <Link to="/markets" className="rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-800 transition hover:bg-gray-50 dark:border-white/[0.08] dark:bg-[#101116] dark:text-white dark:hover:bg-white/[0.05]">Explore markets</Link>
+          <Link to="/markets" className="rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-800 transition hover:bg-gray-50 dark:border-white/[0.08] dark:bg-[#12151a] dark:text-white dark:hover:bg-white/[0.05]">Explore markets</Link>
         </div>
 
         <section className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
-          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-white/[0.07] dark:bg-[#101116]">
+          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-white/[0.07] dark:bg-[#12151a]">
             <div className="flex items-start justify-between gap-4">
               <div><p className="text-sm text-gray-500 dark:text-white/40">Total wallet balance</p><p className="mt-2 text-4xl font-semibold tracking-tight tabular-nums">{formatUsd(totalValue)}</p><p className="mt-2 text-xs text-gray-400 dark:text-white/30">{isLive ? "Live market valuations" : "Indicative market valuations"}</p></div>
               <Wallet className="h-5 w-5 text-gray-400 dark:text-white/35" />
@@ -50,7 +50,7 @@ function WalletPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-white/[0.07] dark:bg-[#101116]">
+          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-white/[0.07] dark:bg-[#12151a]">
             <div><p className="font-semibold">Wallet actions</p><p className="mt-1 text-xs text-gray-400 dark:text-white/35">Manage your funds</p></div>
             <div className="mt-5 grid grid-cols-2 gap-3">
               <Link to="/deposit" className="rounded-xl border border-gray-200 p-4 text-xs font-medium transition hover:bg-gray-50 dark:border-white/[0.07] dark:hover:bg-white/[0.03]"><Plus className="mb-3 h-4 w-4" />Deposit</Link>
@@ -61,7 +61,7 @@ function WalletPage() {
           </div>
         </section>
 
-        <section className="mt-5 rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.07] dark:bg-[#101116]">
+        <section className="mt-5 rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.07] dark:bg-[#12151a]">
           <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4 dark:border-white/[0.06]"><div><h2 className="font-semibold">Holdings</h2><p className="mt-1 text-xs text-gray-400 dark:text-white/35">Crypto assets currently held in your Kyven account</p></div><span className="text-xs text-gray-400 dark:text-white/35">{holdings.length} assets</span></div>
           {topAssets.length ? <div className="divide-y divide-gray-100 dark:divide-white/[0.06]">
             {topAssets.map((holding) => <Link key={holding.symbol} to="/asset/$symbol" params={{ symbol: holding.symbol.toLowerCase() }} className="flex items-center justify-between gap-4 px-5 py-4 transition hover:bg-gray-50 dark:hover:bg-white/[0.025]">
@@ -71,7 +71,7 @@ function WalletPage() {
           </div> : <div className="px-5 py-14 text-center"><div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-gray-100 dark:bg-white/[0.05]"><Wallet className="h-5 w-5 text-gray-400" /></div><p className="mt-4 text-sm font-semibold">No crypto holdings yet</p><p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-gray-400 dark:text-white/35">Your wallet will show crypto balances here after funds are added or assets are swapped.</p><Link to="/deposit" className="mt-5 inline-flex rounded-xl bg-[#111827] px-4 py-2.5 text-xs font-semibold text-white dark:bg-white dark:text-black">Deposit crypto</Link></div>}
         </section>
 
-        <section className="mt-5 rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.07] dark:bg-[#101116]">
+        <section className="mt-5 rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.07] dark:bg-[#12151a]">
           <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4 dark:border-white/[0.06]"><div><h2 className="font-semibold">Cash balance</h2><p className="mt-1 text-xs text-gray-400 dark:text-white/35">Available account balance</p></div><p className="text-lg font-semibold tabular-nums">{formatUsd(account.balance)}</p></div>
           <div className="flex items-center justify-between px-5 py-4"><div><p className="text-sm font-medium">USDT</p><p className="mt-1 text-[11px] text-gray-400 dark:text-white/30">Tether · 1 USDT ≈ $1.00</p></div><p className="text-sm font-semibold tabular-nums">{account.balance.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT</p></div>
         </section>
