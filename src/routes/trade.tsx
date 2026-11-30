@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { BarChart3, Clock3, Settings2, X } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
-import { cancelDemoLimitOrder, closeDemoPosition, formatUsd, placeDemoLimitOrder, placeDemoOrder, useDemoAccount } from "@/lib/demo-account";
+import { cancelDemoLimitOrder, closeDemoPosition, evaluateDemoRiskLevels, formatUsd, placeDemoLimitOrder, placeDemoOrder, useDemoAccount } from "@/lib/demo-account";
 import { formatMarketPrice, useMarketChart, useMarketData } from "@/lib/market-data";
 
 export const Route = createFileRoute("/trade")({
@@ -38,6 +38,14 @@ function Trade() {
   const lastPrice = points[points.length - 1]?.price ?? markPrice;
   const chartUp = lastPrice >= firstPrice;
 
+  useEffect(() => {
+    if (!isLive || account.positions.length === 0) return;
+    const prices = Object.fromEntries(assets.map((asset) => [asset.symbol.toUpperCase(), asset.current_price]));
+    evaluateDemoRiskLevels(prices);
+    const timer = window.setInterval(() => evaluateDemoRiskLevels(prices), 10_000);
+    return () => window.clearInterval(timer);
+  }, [assets, isLive, account.positions]);
+
   function submitOrder() {
     const executionPrice = orderType === "Limit" ? Number(limitPrice) : markPrice;
     const sl = attachRisk && stopLoss.trim() ? Number(stopLoss) : null;
@@ -66,7 +74,7 @@ function Trade() {
         </section>
         <section className="rounded-2xl border border-white/[0.07] bg-white/[0.025]">
           <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3"><span className="text-sm font-medium">Open positions <span className="ml-1 text-white/35">({account.positions.length})</span></span><span className="text-[10px] text-white/30">Demo account</span></div>
-          {account.positions.length===0?<div className="grid min-h-[130px] place-items-center p-6 text-center"><Clock3 className="mb-2 h-5 w-5 text-white/20"/><p className="text-sm text-white/45">No open positions</p><p className="mt-1 text-xs text-white/25">Your demo positions will appear here after an order.</p></div>:<div className="divide-y divide-white/[0.06]">{account.positions.map(position=><div key={position.id} className="grid gap-3 p-4 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-center"><div><p className="text-sm font-medium">{position.symbol} <span className={position.side==="Buy"?"text-emerald-400":"text-red-400"}>{position.side==="Buy"?"LONG":"SHORT"}</span></p><p className="mt-1 text-xs text-white/35">{position.leverage}x leverage</p></div><div><p className="text-xs text-white/30">Size</p><p className="text-sm">{position.quantity} {position.symbol.split("/")[0]}</p></div><div><p className="text-xs text-white/30">Entry price</p><p className="text-sm">{formatUsd(position.entryPrice)}</p></div><button onClick={()=>{const base=position.symbol.split("/")[0].toLowerCase();const live=assets.find(a=>a.symbol.toLowerCase()===base)?.current_price;closeDemoPosition(position.id,live);}} className="rounded-lg border border-white/10 px-3 py-2 text-xs hover:bg-white/5">Close position</button></div>)}</div>}
+          {account.positions.length===0?<div className="grid min-h-[130px] place-items-center p-6 text-center"><Clock3 className="mb-2 h-5 w-5 text-white/20"/><p className="text-sm text-white/45">No open positions</p><p className="mt-1 text-xs text-white/25">Your demo positions will appear here after an order.</p></div>:<div className="divide-y divide-white/[0.06]">{account.positions.map(position=><div key={position.id} className="grid gap-3 p-4 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-center"><div><p className="text-sm font-medium">{position.symbol} <span className={position.side==="Buy"?"text-emerald-400":"text-red-400"}>{position.side==="Buy"?"LONG":"SHORT"}</span></p><p className="mt-1 text-xs text-white/35">{position.leverage}x leverage</p><p className="mt-1 text-[10px] text-white/35">{position.stopLoss != null ? `SL ${formatMarketPrice(position.stopLoss)}` : "No SL"} · {position.takeProfit != null ? `TP ${formatMarketPrice(position.takeProfit)}` : "No TP"}</p></div><div><p className="text-xs text-white/30">Size</p><p className="text-sm">{position.quantity} {position.symbol.split("/")[0]}</p></div><div><p className="text-xs text-white/30">Entry price</p><p className="text-sm">{formatUsd(position.entryPrice)}</p></div><button onClick={()=>{const base=position.symbol.split("/")[0].toLowerCase();const live=assets.find(a=>a.symbol.toLowerCase()===base)?.current_price;closeDemoPosition(position.id,live);}} className="rounded-lg border border-white/10 px-3 py-2 text-xs hover:bg-white/5">Close position</button></div>)}</div>}
         </section>
         <section className="rounded-2xl border border-white/[0.07] bg-white/[0.025]"><div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3"><span className="text-sm font-medium">Pending limit orders <span className="ml-1 text-white/35">({account.pendingOrders.length})</span></span><span className="text-[10px] text-white/30">Demo only</span></div>{account.pendingOrders.filter(order=>order.symbol===symbol).length===0?<div className="p-5 text-center text-xs text-white/35">No pending limit orders for {symbol}.</div>:<div className="divide-y divide-white/[0.06]">{account.pendingOrders.filter(order=>order.symbol===symbol).map(order=><div key={order.id} className="flex items-center justify-between gap-3 p-4"><div className="min-w-0"><p className="text-sm font-medium">{order.side} {order.quantity} {baseSymbol} <span className="text-white/35">· Limit</span></p><p className="mt-1 text-xs text-white/40">{formatUsd(order.limitPrice)} · {order.leverage}x · {formatUsd(order.margin)} margin</p></div><button onClick={()=>cancelDemoLimitOrder(order.id)} className="shrink-0 rounded-lg border border-white/10 px-3 py-2 text-xs text-white/65 hover:bg-white/5">Cancel</button></div>)}</div>}</section>
       </div>
@@ -81,7 +89,7 @@ function Trade() {
           <div className="mt-4 space-y-2 rounded-lg bg-black/20 p-3 text-xs"><div className="flex justify-between text-white/40"><span>Order value</span><span>{formatUsd(Math.max(0,quantity)*(orderType==="Limit"?(Number(limitPrice)||0):markPrice))}</span></div><div className="flex justify-between text-white/40"><span>Required margin</span><span>{formatUsd(Math.max(0,quantity)*(orderType==="Limit"?(Number(limitPrice)||0):markPrice)/leverage)}</span></div><div className="flex justify-between text-white/40"><span>Available balance</span><span>{formatUsd(account.balance)}</span></div></div>
           {message&&<div className="mt-3 flex items-start justify-between gap-2 rounded-lg border border-white/10 p-3 text-xs text-white/65"><span>{message}</span><button onClick={()=>setMessage("")}><X className="h-3 w-3"/></button></div>}
           <button onClick={submitOrder} className={`mt-3 w-full rounded-lg py-3 text-sm font-semibold text-black ${side==="Buy"?"bg-emerald-400 hover:bg-emerald-300":"bg-red-400 hover:bg-red-300"}`}>{orderType==="Limit"?"Place demo limit order":`Place demo ${side.toLowerCase()} order`}</button>
-          <p className="mt-3 text-center text-[10px] text-white/25">SL/TP are saved with this demo order; automatic triggering is not enabled. Simulated execution only · No real funds</p>
+          <p className="mt-3 text-center text-[10px] text-white/25">SL/TP monitor while this trading page is open and live quotes are available. Demo simulation only · No real funds</p>
         </section>
       </aside>
     </div>
