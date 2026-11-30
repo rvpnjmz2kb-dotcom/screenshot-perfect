@@ -50,6 +50,7 @@ export function AuthPage({ mode }: AuthPageProps) {
   const [repeatPassword, setRepeatPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showRepeatPassword, setShowRepeatPassword] = useState(false);
+  const [resetMode, setResetMode] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -62,6 +63,13 @@ export function AuthPage({ mode }: AuthPageProps) {
     setMessage("");
     setError("");
     try {
+      if (resetMode) {
+        const redirectTo = new URL(`${import.meta.env.BASE_URL}login`, window.location.origin).toString();
+        const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
+        if (resetError) throw resetError;
+        setMessage("Password reset instructions have been sent to your email.");
+        return;
+      }
       if (isSignup) {
         if (password !== repeatPassword) throw new Error("Passwords do not match.");
         const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
@@ -115,8 +123,8 @@ export function AuthPage({ mode }: AuthPageProps) {
 
         <div className="max-w-2xl">
           <p className="text-[15px] font-medium text-white/55">{isSignup ? "Get started" : "Welcome back"}</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">{isSignup ? "Create a new account" : "Log in to your account"}</h1>
-          <p className="mt-4 text-lg text-white/55">{isSignup ? "Create your account to start using Kyven Markets." : "Enter your details to continue."}</p>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">{isSignup ? "Create a new account" : resetMode ? "Reset your password" : "Log in to your account"}</h1>
+          <p className="mt-4 text-lg text-white/55">{isSignup ? "Create your account to start using Kyven Markets." : resetMode ? "Enter your email and we’ll send you a secure password reset link." : "Enter your details to continue."}</p>
 
           <form onSubmit={submit} className="mt-10 space-y-6">
             {isSignup ? (
@@ -126,7 +134,7 @@ export function AuthPage({ mode }: AuthPageProps) {
                   <input required autoComplete="family-name" value={lastName} onChange={e=>setLastName(e.target.value)} placeholder="Last name" className={field}/>
                 </div>
                 <input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email address" className={field}/>
-                <div className="relative">
+                {!resetMode && <div className="relative">
                   <select required value={country} onChange={e=>setCountry(e.target.value as CountryCode)} className={selectField}>
                     {getCountries().map(code=><option key={code} value={code}>{countryNames?.of(code) ?? code} (+{getCountryCallingCode(code)})</option>)}
                   </select>
@@ -162,16 +170,19 @@ export function AuthPage({ mode }: AuthPageProps) {
                 <div className="relative">
                   <input required minLength={8} type={showPassword?"text":"password"} autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password" className={field+" pr-12"}/>
                   <button type="button" onClick={()=>setShowPassword(!showPassword)} aria-label={showPassword?"Hide password":"Show password"} className={eyeButton}>{showPassword?<EyeOff className="h-5 w-5"/>:<Eye className="h-5 w-5" />}</button>
-                </div>
+                </div>}
               </>
             )}
 
             {error&&<div role="alert" className="rounded-2xl border border-red-400/20 bg-red-400/[0.07] px-4 py-3 text-sm leading-5 text-red-200">{error}</div>}
             {message&&<div role="status" className="rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.07] px-4 py-3 text-sm leading-5 text-emerald-200">{message}</div>}
 
-            <p className="pt-1 text-[17px] text-white/65">{isSignup ? "Have an account?" : "New to Kyven?"}{" "}<Link to={isSignup?"/login":"/signup"} className="font-medium text-blue-400 underline underline-offset-2 hover:text-blue-300">{isSignup?"Log in":"Create an account"}</Link></p>
+            <p className="pt-1 text-[17px] text-white/65">{!resetMode && <>{isSignup ? "Have an account?" : "New to Kyven?"}{" "}<Link to={isSignup?"/login":"/signup"} className="font-medium text-blue-400 underline underline-offset-2 hover:text-blue-300">{isSignup?"Log in":"Create an account"}</Link></>}</p>
 
-            <button disabled={busy} className="h-14 w-full rounded-2xl bg-white text-[17px] font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-50">{busy?(isSignup?"Creating account…":"Logging in…"):(isSignup?"Create account":"Log in")}</button>
+            <button disabled={busy} className="h-14 w-full rounded-2xl bg-white text-[17px] font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-50">{busy?(isSignup?"Creating account…":resetMode?"Sending reset link…":"Logging in…"):(isSignup?"Create account":resetMode?"Send reset link":"Log in")}</button>
+          {!isSignup && !resetMode && <button type="button" onClick={()=>{setResetMode(true);setError("");setMessage("");}} className="mt-2 w-full text-right text-sm font-medium text-blue-400 hover:text-blue-300">Forgot password?</button>}
+          {resetMode && <button type="button" onClick={()=>{setResetMode(false);setError("");setMessage("");}} className="mt-2 text-sm font-medium text-blue-400 hover:text-blue-300">Back to log in</button>}
+
           </form>
 
           <p className="mt-8 text-center text-xs text-white/25">By continuing, you agree to Kyven Markets' terms and privacy policy.</p>
