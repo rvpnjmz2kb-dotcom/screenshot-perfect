@@ -134,7 +134,7 @@ export function AuthPage({ mode }: AuthPageProps) {
                   <input required autoComplete="family-name" value={lastName} onChange={e=>setLastName(e.target.value)} placeholder="Last name" className={field}/>
                 </div>
                 <input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email address" className={field}/>
-                {!resetMode && <div className="relative">
+                <div className="relative">
                   <select required value={country} onChange={e=>setCountry(e.target.value as CountryCode)} className={selectField}>
                     {getCountries().map(code=><option key={code} value={code}>{countryNames?.of(code) ?? code} (+{getCountryCallingCode(code)})</option>)}
                   </select>
