@@ -75,7 +75,7 @@ function WalletPage() {
       <div className="flex shrink-0 items-center gap-2 text-right">
         <div><p className="text-base font-semibold tabular-nums text-white sm:text-lg">{formatUsd(row.value)}</p><p className="mt-0.5 text-sm font-medium tabular-nums text-white/45">{row.quantity.toLocaleString("en-US", { maximumFractionDigits: 8 })} {row.symbol}</p></div>
       </div>
-    </div>;
+    </Link>;
   }
 
   return <KyvenShell><main className="mx-auto min-h-[calc(100vh-80px)] max-w-[1050px] px-0 pb-10 pt-2 sm:px-5 sm:pt-6">
