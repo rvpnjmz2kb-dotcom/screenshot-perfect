@@ -37,7 +37,7 @@ function LandingPage() {
 
       </section>
 
-      <section id="explore" className="mx-auto max-w-[1100px] px-5 py-20 sm:px-8 lg:py-28">
+      <section id="explore" className="mx-auto max-w-[1100px] px-5 py-14 sm:px-8 lg:py-20">
         <div className="max-w-[600px]"><p className="text-xs font-semibold uppercase tracking-[.18em] text-[#92969e]">Everything you need</p><h2 className="mt-4 text-4xl font-semibold tracking-[-.045em] sm:text-5xl">All the tools you need to trade.</h2></div>
         <div className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-black/[.07] bg-black/[.07] sm:grid-cols-2 lg:grid-cols-3">
           {[
@@ -51,7 +51,7 @@ function LandingPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1100px] px-5 py-20 sm:px-8 lg:py-28">
+      <section className="mx-auto max-w-[1100px] px-5 py-14 sm:px-8 lg:py-20">
         <div className="grid items-center gap-12 lg:grid-cols-[.8fr_1.2fr]">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#92969e]">Portfolio</p>
@@ -67,18 +67,6 @@ function LandingPage() {
               <div className="mx-6 mt-5 flex items-center gap-1 rounded-2xl bg-[#f5f6f8] p-1"><span className="flex-1 rounded-xl bg-white px-3 py-2 text-center text-[10px] font-semibold shadow-sm">Top assets</span><span className="flex-1 px-3 py-2 text-center text-[10px] font-medium text-[#9a9ea7]">Overview</span><span className="flex-1 px-3 py-2 text-center text-[10px] font-medium text-[#9a9ea7]">Categories</span></div>
               <div className="px-6 pb-6 pt-5"><div className="flex items-center justify-between"><p className="text-xs font-semibold">Top assets</p><span className="text-[10px] font-semibold text-[#2563eb]">View all assets →</span></div><div className="mt-3 divide-y divide-black/[.06]">{[["BTC","Bitcoin","48.7%","$12,420"],["ETH","Ethereum","31.5%","$7,830"],["USDT","Tether","18.6%","$4,612"]].map(([symbol,name,pct,value]) => <div key={symbol} className="flex items-center justify-between py-3"><div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-full bg-[#eef2ff] text-[10px] font-bold text-[#3159e8]">{symbol}</span><div><p className="text-xs font-semibold">{name}</p><p className="mt-0.5 text-[9px] text-[#9b9fa8]">{symbol} · {pct}</p></div></div><div className="text-right"><p className="text-xs font-semibold">{value}</p><p className="mt-0.5 text-[9px] text-[#9b9fa8]">Available</p></div></div>)}</div></div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="company" className="border-y border-black/[.06] bg-white">
-        <div className="mx-auto max-w-[1100px] px-5 py-20 sm:px-8 lg:py-28">
-          <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#92969e]">Why choose Kyven?</p>
-          <h2 className="mt-4 max-w-[700px] text-4xl font-semibold tracking-[-.045em] sm:text-5xl">Everything you need to trade, in one place.</h2>
-          <div className="mt-12 grid gap-10 md:grid-cols-3">
-            <div><h3 className="font-semibold">Unified asset management</h3><p className="mt-3 text-sm leading-6 text-[#7c8088]">Manage your wallet, balances and trading activity from a single account.</p></div>
-            <div><h3 className="font-semibold">Crypto market access</h3><p className="mt-3 text-sm leading-6 text-[#7c8088]">Discover crypto markets and move from research to your trading screen.</p></div>
-            <div><h3 className="font-semibold">Risk-first trading</h3><p className="mt-3 text-sm leading-6 text-[#7c8088]">Build stop-loss and take-profit levels into your trading plan.</p></div>
           </div>
         </div>
       </section>
@@ -127,7 +115,7 @@ function LandingPage() {
       </section>
 
       <section className="border-y border-black/[.06] bg-white">
-        <div className="mx-auto max-w-[1100px] px-5 py-20 sm:px-8 lg:py-24">
+        <div className="mx-auto max-w-[1100px] px-5 py-14 sm:px-8 lg:py-20">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div><p className="text-xs font-semibold uppercase tracking-[.18em] text-[#92969e]">Markets at a glance</p><h2 className="mt-4 text-4xl font-semibold tracking-[-.05em] sm:text-5xl">Know what’s moving.</h2><p className="mt-4 max-w-[520px] text-sm leading-6 text-[#737780]">Keep the assets you care about within reach with live prices and simple market signals.</p></div>
             <Link to="/markets" className="inline-flex items-center gap-2 text-sm font-semibold text-[#2563eb]">View all markets <ArrowRight className="h-4 w-4"/></Link>
@@ -139,7 +127,7 @@ function LandingPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1100px] px-5 pb-20 sm:px-8 lg:pb-28">
+      <section className="mx-auto max-w-[1100px] px-5 pb-14 sm:px-8 lg:pb-20">
         <div className="rounded-[28px] bg-[#111318] px-7 py-14 text-center text-white sm:px-12"><p className="text-xs font-semibold uppercase tracking-[.18em] text-white/40">Kyven Markets</p><h2 className="mx-auto mt-4 max-w-[650px] text-4xl font-semibold tracking-[-.045em] sm:text-5xl">Start building your trading routine.</h2><p className="mx-auto mt-5 max-w-[540px] text-sm leading-6 text-white/50">Create your account and explore the Kyven trading platform with demo tools designed for focused decision-making.</p><Link to="/signup" className="mt-8 inline-flex rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#111318]">Get started</Link></div>
       </section>
 
