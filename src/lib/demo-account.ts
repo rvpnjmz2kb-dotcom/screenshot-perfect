@@ -13,6 +13,8 @@ export type DemoPosition = {
 
 export type DemoHolding = { symbol: string; quantity: number; averageBuyPrice: number; updatedAt: string; };
 
+export type PendingDemoOrder = { id: string; symbol: string; side: "Buy" | "Sell"; quantity: number; limitPrice: number; leverage: number; margin: number; createdAt: string; };
+
 export type DemoEvent = {
   id: string;
   type: "trade" | "position" | "deposit" | "withdraw";
@@ -28,10 +30,11 @@ export type DemoAccount = {
   positions: DemoPosition[];
   events: DemoEvent[];
   holdings: DemoHolding[];
+  pendingOrders: PendingDemoOrder[];
 };
 
 const KEY = "kyven-demo-account-v1";
-const initial: DemoAccount = { balance: 25000, positions: [], events: [], holdings: [] };
+const initial: DemoAccount = { balance: 25000, positions: [], events: [], holdings: [], pendingOrders: [] };
 const listeners = new Set<() => void>();
 let cached: DemoAccount | null = null;
 
@@ -46,6 +49,7 @@ function read(): DemoAccount {
       positions: Array.isArray(parsed.positions) ? parsed.positions : [],
       events: Array.isArray(parsed.events) ? parsed.events : [],
       holdings: Array.isArray(parsed.holdings) ? parsed.holdings : [],
+      pendingOrders: Array.isArray(parsed.pendingOrders) ? parsed.pendingOrders : [],
     };
   } catch {
     return initial;
@@ -104,6 +108,30 @@ export function placeDemoOrder(side: "Buy" | "Sell", quantity: number, leverage:
   };
   publish({ ...account, balance: account.balance - margin, positions: [position, ...account.positions], events: [event, ...account.events] });
   return null;
+}
+
+
+export function placeDemoLimitOrder(side: "Buy" | "Sell", quantity: number, leverage: number, symbol: string, limitPrice: number) {
+  const account = getDemoAccount();
+  if (!Number.isFinite(limitPrice) || limitPrice <= 0) return "Enter a valid limit price.";
+  if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 100000000) return "Enter a valid order size.";
+  if (!Number.isFinite(leverage) || leverage < 1 || leverage > 100) return "Choose valid leverage.";
+  const margin = quantity * limitPrice / leverage;
+  if (margin > account.balance) return "Insufficient demo balance for this limit order.";
+  const now = new Date().toISOString();
+  const order: PendingDemoOrder = { id: `limit-${Date.now()}`, symbol, side, quantity, limitPrice, leverage, margin, createdAt: now };
+  const event: DemoEvent = { id: `evt-${Date.now()}`, type: "position", title: `Placed ${side.toLowerCase()} limit order ${symbol}`, detail: `${quantity} ${symbol.split("/")[0]} at ${formatUsd(limitPrice)} · ${leverage}x · Demo pending`, amount: 0, status: "Pending", createdAt: now };
+  publish({ ...account, pendingOrders: [order, ...account.pendingOrders], events: [event, ...account.events] });
+  return null;
+}
+
+export function cancelDemoLimitOrder(id: string) {
+  const account = getDemoAccount();
+  const order = account.pendingOrders.find((item) => item.id === id);
+  if (!order) return;
+  const now = new Date().toISOString();
+  const event: DemoEvent = { id: `evt-${Date.now()}`, type: "trade", title: `Cancelled limit order ${order.symbol}`, detail: `${order.side} ${order.quantity} at ${formatUsd(order.limitPrice)} · Demo order`, amount: 0, status: "Completed", createdAt: now };
+  publish({ ...account, pendingOrders: account.pendingOrders.filter((item) => item.id !== id), events: [event, ...account.events] });
 }
 
 export function closeDemoPosition(id: string, markPrice?: number) {
