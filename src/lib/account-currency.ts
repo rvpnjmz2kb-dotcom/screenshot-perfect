@@ -40,8 +40,10 @@ export function getCurrencySymbol(): string {
 }
 
 export function formatAccountCurrency(value: number, options: { compact?: boolean; minimumFractionDigits?: number; maximumFractionDigits?: number } = {}): string {
-  const currency = getAccountCurrency();
-  const converted = toAccountCurrency(value);
+  const preferredCurrency = getAccountCurrency();
+  const hasRate = preferredCurrency in getCurrencyRates();
+  const currency = hasRate ? preferredCurrency : "USD";
+  const converted = value * (hasRate ? getUsdToAccountRate() : 1);
   try {
     return new Intl.NumberFormat("en", {
       style: "currency",
