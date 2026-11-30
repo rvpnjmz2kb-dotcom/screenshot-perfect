@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
+import { ChevronDown, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 type AuthPageProps = { mode: "login" | "signup" };
@@ -8,10 +8,18 @@ type AuthPageProps = { mode: "login" | "signup" };
 export function AuthPage({ mode }: AuthPageProps) {
   const isSignup = mode === "signup";
   const navigate = useNavigate();
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [country, setCountry] = useState("");
+  const [phone, setPhone] = useState("");
+  const [currency, setCurrency] = useState("USD");
+  const [referral, setReferral] = useState("");
   const [password, setPassword] = useState("");
+  const [repeatPassword, setRepeatPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showRepeatPassword, setShowRepeatPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -23,11 +31,24 @@ export function AuthPage({ mode }: AuthPageProps) {
     setError("");
     try {
       if (isSignup) {
+        if (password !== repeatPassword) throw new Error("Passwords do not match.");
+        const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
         const redirectTo = new URL(`${import.meta.env.BASE_URL}app`, window.location.origin).toString();
         const { data, error: authError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { data: { full_name: name.trim() }, emailRedirectTo: redirectTo },
+          options: {
+            data: {
+              full_name: fullName,
+              first_name: firstName.trim(),
+              last_name: lastName.trim(),
+              country,
+              phone: phone.trim(),
+              account_currency: currency,
+              referral_code: referral.trim(),
+            },
+            emailRedirectTo: redirectTo,
+          },
         });
         if (authError) throw authError;
         if (data.session) {
@@ -47,31 +68,84 @@ export function AuthPage({ mode }: AuthPageProps) {
     }
   }
 
+  const field = "h-14 w-full rounded-2xl border border-white/[0.07] bg-[#101216] px-4 text-[16px] text-white outline-none transition placeholder:text-white/50 focus:border-blue-400/50 focus:ring-1 focus:ring-blue-400/20";
+  const selectField = field + " appearance-none pr-12";
+  const eyeButton = "absolute right-4 top-1/2 -translate-y-1/2 text-white/45 hover:text-white/75";
+
   return (
-    <main className="relative flex min-h-screen overflow-hidden bg-[#07090d] text-white">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_15%_15%,rgba(37,99,235,.18),transparent_42%),radial-gradient(ellipse_at_90%_90%,rgba(34,211,238,.08),transparent_38%)]"/>
-      <div className="relative z-10 mx-auto grid min-h-screen w-full max-w-7xl lg:grid-cols-2">
-        <section className="flex flex-col px-5 py-6 sm:px-10 lg:px-14 lg:py-10">
-          <Link to="/" className="inline-flex w-fit items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-white text-lg font-black text-black">K</span><span className="text-xl font-semibold tracking-tight">kyven<span className="text-blue-400">.</span></span></Link>
-          <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-12">
-            <Link to="/" className="mb-8 inline-flex w-fit items-center gap-2 text-xs text-white/35 transition hover:text-white/70"><ArrowLeft className="h-3.5 w-3.5"/> Back to home</Link>
-            <p className="text-xs font-semibold uppercase tracking-[.2em] text-blue-300">{isSignup ? "Get started" : "Welcome back"}</p>
-            <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{isSignup ? "Create your account" : "Log in to Kyven"}</h1>
-            <p className="mt-3 text-sm leading-6 text-white/40">{isSignup ? "Set up your account to access your Kyven workspace." : "Enter your account details to continue to your workspace."}</p>
-            <form onSubmit={submit} className="mt-8 space-y-4">
-              {isSignup && <label className="block"><span className="mb-2 block text-xs font-medium text-white/60">Full name</span><input required autoComplete="name" value={name} onChange={event=>setName(event.target.value)} placeholder="Your name" className="h-12 w-full rounded-xl border border-white/10 bg-white/[0.035] px-4 text-sm outline-none transition placeholder:text-white/20 focus:border-blue-400/50"/></label>}
-              <label className="block"><span className="mb-2 block text-xs font-medium text-white/60">Email address</span><span className="relative block"><Mail className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/25"/><input required type="email" autoComplete="email" value={email} onChange={event=>setEmail(event.target.value)} placeholder="you@example.com" className="h-12 w-full rounded-xl border border-white/10 bg-white/[0.035] pl-11 pr-4 text-sm outline-none transition placeholder:text-white/20 focus:border-blue-400/50"/></span></label>
-              <label className="block"><span className="mb-2 block text-xs font-medium text-white/60">Password</span><span className="relative block"><LockKeyhole className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/25"/><input required minLength={8} type={showPassword?"text":"password"} autoComplete={isSignup?"new-password":"current-password"} value={password} onChange={event=>setPassword(event.target.value)} placeholder={isSignup?"At least 8 characters":"Enter your password"} className="h-12 w-full rounded-xl border border-white/10 bg-white/[0.035] pl-11 pr-12 text-sm outline-none transition placeholder:text-white/20 focus:border-blue-400/50"/><button type="button" onClick={()=>setShowPassword(!showPassword)} aria-label={showPassword?"Hide password":"Show password"} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/70">{showPassword?<EyeOff className="h-4 w-4"/>:<Eye className="h-4 w-4"/>}</button></span>{isSignup&&<span className="mt-2 block text-[11px] text-white/30">Use at least 8 characters.</span>}</label>
-              {error&&<div role="alert" className="rounded-xl border border-red-400/20 bg-red-400/[0.07] px-4 py-3 text-xs leading-5 text-red-200">{error}</div>}
-              {message&&<div role="status" className="rounded-xl border border-emerald-400/20 bg-emerald-400/[0.07] px-4 py-3 text-xs leading-5 text-emerald-200">{message}</div>}
-              <button disabled={busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-500 text-sm font-semibold text-white transition hover:bg-blue-400 disabled:cursor-not-allowed disabled:opacity-50">{busy?(isSignup?"Creating account…":"Logging in…"):(isSignup?"Create account":"Log in")}<ArrowRight className="h-4 w-4"/></button>
-            </form>
-            <p className="mt-7 text-center text-sm text-white/40">{isSignup?"Already have an account?":"New to Kyven?"} <Link to={isSignup?"/login":"/signup"} className="font-semibold text-blue-300 hover:text-blue-200">{isSignup?"Log in":"Create an account"}</Link></p>
-            <p className="mt-8 flex items-center justify-center gap-2 text-[10px] text-white/25"><ShieldCheck className="h-3.5 w-3.5"/> Your sign-in is handled securely by Supabase Authentication.</p>
-          </div>
-          <p className="text-center text-[10px] text-white/20">© {new Date().getFullYear()} Kyven Markets</p>
-        </section>
-        <aside className="relative hidden overflow-hidden border-l border-white/[0.06] bg-[#0b1018] lg:flex"><div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(59,130,246,.24),transparent_32%),radial-gradient(circle_at_25%_80%,rgba(34,211,238,.12),transparent_35%)]"/><div className="absolute -right-24 top-24 h-80 w-80 rounded-full border border-blue-400/10"/><div className="absolute -right-12 top-36 h-56 w-56 rounded-full border border-blue-400/10"/><div className="relative flex w-full flex-col justify-between p-12"><div className="mt-16"><div className="mb-8 flex items-center gap-2 text-xs font-semibold uppercase tracking-[.25em] text-blue-300"><span className="h-1.5 w-1.5 rounded-full bg-blue-400"/> Kyven Markets</div><h2 className="max-w-lg text-5xl font-semibold leading-[1.05] tracking-[-.03em]">Built for a clearer way to trade.</h2><p className="mt-6 max-w-md text-base leading-7 text-white/45">Markets, portfolio visibility and trading tools — brought together in one focused workspace.</p><div className="mt-10 grid max-w-lg grid-cols-2 gap-3"><div className="rounded-2xl border border-white/10 bg-white/[.04] p-4"><p className="text-lg font-semibold">24/7</p><p className="mt-1 text-xs text-white/35">Market access</p></div><div className="rounded-2xl border border-white/10 bg-white/[.04] p-4"><p className="text-lg font-semibold">Live</p><p className="mt-1 text-xs text-white/35">Market data</p></div></div></div><div className="rounded-2xl border border-white/10 bg-black/20 p-5 backdrop-blur"><p className="text-xs font-medium text-white/35">KYVEN EXPERIENCE</p><div className="mt-4 flex items-center justify-between"><span className="text-sm text-white/70">Focused. Transparent. Simple.</span><ArrowRight className="h-4 w-4 text-blue-300"/></div></div></div></aside>
+    <main className="min-h-screen bg-[#080a0d] text-white">
+      <div className="mx-auto w-full max-w-3xl px-5 pb-12 pt-8 sm:px-8 sm:pt-12">
+        <Link to="/" className="mb-14 inline-flex items-center gap-2 text-[15px] font-medium text-white/55 transition hover:text-white">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-white text-sm font-black text-black">K</span>
+          <span className="text-lg font-semibold tracking-tight">kyven<span className="text-blue-400">.</span></span>
+        </Link>
+
+        <div className="max-w-2xl">
+          <p className="text-[15px] font-medium text-white/55">{isSignup ? "Get started" : "Welcome back"}</p>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">{isSignup ? "Create a new account" : "Log in to your account"}</h1>
+          <p className="mt-4 text-lg text-white/55">{isSignup ? "Create your account to start using Kyven Markets." : "Enter your details to continue."}</p>
+
+          <form onSubmit={submit} className="mt-10 space-y-6">
+            {isSignup ? (
+              <>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <input required autoComplete="given-name" value={firstName} onChange={e=>setFirstName(e.target.value)} placeholder="First name" className={field}/>
+                  <input required autoComplete="family-name" value={lastName} onChange={e=>setLastName(e.target.value)} placeholder="Last name" className={field}/>
+                </div>
+                <input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email address" className={field}/>
+                <div className="relative">
+                  <select required value={country} onChange={e=>setCountry(e.target.value)} className={selectField}>
+                    <option value="" disabled>Select your country</option>
+                    <option>Nigeria</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option><option>Germany</option><option>France</option><option>United Arab Emirates</option><option>Japan</option><option>Other</option>
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-white/80"/>
+                </div>
+                <div className="flex h-14 overflow-hidden rounded-2xl border border-white/[0.07] bg-[#101216] focus-within:border-blue-400/50">
+                  <select aria-label="Country calling code" className="w-[105px] shrink-0 appearance-none border-r border-white/[0.07] bg-transparent px-4 text-[16px] font-medium text-white outline-none">
+                    <option>+234</option><option>+1</option><option>+44</option><option>+1 CA</option><option>+61</option><option>+49</option><option>+33</option><option>+971</option><option>+81</option>
+                  </select>
+                  <input type="tel" autoComplete="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="Phone number" className="min-w-0 flex-1 bg-transparent px-3 text-[16px] text-white outline-none placeholder:text-white/50"/>
+                </div>
+                <div className="relative">
+                  <input required minLength={8} type={showPassword?"text":"password"} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password (min. of 8 characters)" className={field+" pr-12"}/>
+                  <button type="button" onClick={()=>setShowPassword(!showPassword)} aria-label={showPassword?"Hide password":"Show password"} className={eyeButton}>{showPassword?<EyeOff className="h-5 w-5"/>:<Eye className="h-5 w-5"/>}</button>
+                </div>
+                <div className="relative">
+                  <input required minLength={8} type={showRepeatPassword?"text":"password"} autoComplete="new-password" value={repeatPassword} onChange={e=>setRepeatPassword(e.target.value)} placeholder="Repeat your password" className={field+" pr-12"}/>
+                  <button type="button" onClick={()=>setShowRepeatPassword(!showRepeatPassword)} aria-label={showRepeatPassword?"Hide password":"Show password"} className={eyeButton}>{showRepeatPassword?<EyeOff className="h-5 w-5"/>:<Eye className="h-5 w-5"/>}</button>
+                </div>
+                <div className="relative">
+                  <select value={currency} onChange={e=>setCurrency(e.target.value)} className={selectField}>
+                    <option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option><option>NGN</option><option>JPY</option>
+                  </select>
+                  <span className="pointer-events-none absolute left-[52px] top-1/2 -translate-y-1/2 text-[16px] text-white/45">(Account currency)</span>
+                  <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-white/80"/>
+                </div>
+                <details className="group">
+                  <summary className="cursor-pointer list-none text-[17px] font-semibold text-blue-400 hover:text-blue-300">Have a referral code?</summary>
+                  <input value={referral} onChange={e=>setReferral(e.target.value)} placeholder="Referral code (optional)" className={field+" mt-4"}/>
+                </details>
+              </>
+            ) : (
+              <>
+                <input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email address" className={field}/>
+                <div className="relative">
+                  <input required minLength={8} type={showPassword?"text":"password"} autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password" className={field+" pr-12"}/>
+                  <button type="button" onClick={()=>setShowPassword(!showPassword)} aria-label={showPassword?"Hide password":"Show password"} className={eyeButton}>{showPassword?<EyeOff className="h-5 w-5"/>:<Eye className="h-5 w-5"/>}</button>
+                </div>
+              </>
+            )}
+
+            {error&&<div role="alert" className="rounded-2xl border border-red-400/20 bg-red-400/[0.07] px-4 py-3 text-sm leading-5 text-red-200">{error}</div>}
+            {message&&<div role="status" className="rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.07] px-4 py-3 text-sm leading-5 text-emerald-200">{message}</div>}
+
+            <p className="pt-1 text-[17px] text-white/65">{isSignup ? "Have an account?" : "New to Kyven?"}{" "}<Link to={isSignup?"/login":"/signup"} className="font-medium text-blue-400 underline underline-offset-2 hover:text-blue-300">{isSignup?"Log in":"Create an account"}</Link></p>
+
+            <button disabled={busy} className="h-14 w-full rounded-2xl bg-white text-[17px] font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-50">{busy?(isSignup?"Creating account…":"Logging in…"):(isSignup?"Create account":"Log in")}</button>
+          </form>
+
+          <p className="mt-8 text-center text-xs text-white/25">By continuing, you agree to Kyven Markets' terms and privacy policy.</p>
+        </div>
       </div>
     </main>
   );
