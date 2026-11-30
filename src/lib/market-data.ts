@@ -63,6 +63,31 @@ export function useMarketData() {
   return { assets, isLive, updatedAt };
 }
 
+
+export type ChartPoint = { time: string; price: number };
+
+export function useMarketChart(assetId: string, days: number) {
+  const [points, setPoints] = useState<ChartPoint[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [chartLive, setChartLive] = useState(false);
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    setLoading(true);
+    fetch(`https://api.coingecko.com/api/v3/coins/${assetId}/market_chart?vs_currency=usd&days=${days}`, { signal: controller.signal, headers: { accept: "application/json" } })
+      .then((response) => { if (!response.ok) throw new Error("Chart feed unavailable"); return response.json() as Promise<{ prices?: [number, number][] }>; })
+      .then((data) => {
+        if (!active || !Array.isArray(data.prices)) return;
+        setPoints(data.prices.map(([time, price]) => ({ time: new Date(time).toLocaleString([], { month: days > 1 ? "short" : undefined, day: days > 1 ? "numeric" : undefined, hour: "2-digit", minute: "2-digit" }), price })));
+        setChartLive(true);
+      })
+      .catch(() => { if (active) { setPoints([]); setChartLive(false); } })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; controller.abort(); };
+  }, [assetId, days]);
+  return { points, loading, chartLive };
+}
+
 export function formatMarketPrice(value: number) {
   return new Intl.NumberFormat("en-US", {
     style: "currency", currency: "USD",
