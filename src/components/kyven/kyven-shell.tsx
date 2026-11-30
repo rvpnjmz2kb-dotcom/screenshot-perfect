@@ -23,23 +23,30 @@ export function KyvenShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (!active) return;
-      if (error) throw error;
-      if (!data.session) { void navigate({ to: "/login" }); return; }
-      setUserEmail(data.session.user.email ?? "");
-      setAuthReady(true);
-    }).catch((error: unknown) => {
-      if (!active) return;
+    let subscription: { unsubscribe: () => void } | undefined;
+    try {
+      const auth = supabase.auth;
+      auth.getSession().then(({ data, error }) => {
+        if (!active) return;
+        if (error) throw error;
+        if (!data.session) { void navigate({ to: "/login" }); return; }
+        setUserEmail(data.session.user.email ?? "");
+        setAuthReady(true);
+      }).catch((error: unknown) => {
+        if (!active) return;
+        setAuthIssue(error instanceof Error ? error.message : "Authentication is unavailable.");
+        setAuthReady(true);
+      });
+      subscription = auth.onAuthStateChange((_event, session) => {
+        if (!active) return;
+        if (!session) { void navigate({ to: "/login" }); return; }
+        setUserEmail(session.user.email ?? "");
+      }).data.subscription;
+    } catch (error) {
       setAuthIssue(error instanceof Error ? error.message : "Authentication is unavailable.");
       setAuthReady(true);
-    });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!active) return;
-      if (!session) { void navigate({ to: "/login" }); return; }
-      setUserEmail(session.user.email ?? "");
-    });
-    return () => { active = false; subscription.unsubscribe(); };
+    }
+    return () => { active = false; subscription?.unsubscribe(); };
   }, [navigate]);
 
   async function signOut() {
@@ -53,7 +60,7 @@ export function KyvenShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-[#08090c] text-white">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[230px] border-r border-white/[0.07] bg-[#0b0c10] lg:block">
         <div className="flex h-16 items-center px-6">
-          <div className="flex items-center gap-2.5"><div className="grid h-8 w-8 place-items-center rounded-lg bg-white text-black font-black">K</div><span className="text-lg font-semibold tracking-tight">kyven</span></div>
+          <Link to="/app" className="flex items-center gap-2.5"><div className="grid h-8 w-8 place-items-center rounded-lg bg-white text-black font-black">K</div><span className="text-lg font-semibold tracking-tight">kyven</span></Link>
         </div>
         <div className="px-3 pt-5">
           <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/30">Workspace</p>
