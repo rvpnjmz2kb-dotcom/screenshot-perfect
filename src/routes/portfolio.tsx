@@ -91,7 +91,7 @@ function WalletPage() {
       </div>
 
       <div className="mx-4 mb-4 flex items-center gap-1 overflow-x-auto rounded-[22px] bg-[#17133d] p-1 sm:mx-6">
-        {(["Top Assets", "Overview", "Categories"] as WalletTab[]).map((item) => <button key={item} onClick={() => setTab(item)} className={`relative min-w-[110px] flex-1 rounded-[18px] px-4 py-3 text-sm font-semibold transition sm:text-base ${tab === item ? "bg-[#211b4f] text-white shadow-sm" : "text-white/40 hover:text-white/75"}`}>{item}{tab === item && }</button>)}
+        {(["Top Assets", "Overview", "Categories"] as WalletTab[]).map((item) => <button key={item} onClick={() => setTab(item)} className={`relative min-w-[110px] flex-1 rounded-[18px] px-4 py-3 text-sm font-semibold transition sm:text-base ${tab === item ? "bg-[#211b4f] text-white shadow-sm" : "text-white/40 hover:text-white/75"}`}>{item}</button>)}
       </div>
 
       {tab === "Top Assets" && <div>
