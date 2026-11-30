@@ -62,10 +62,10 @@ function Settings() {
     </section>
 
     <section className="mt-4 rounded-2xl border border-white/[.07] bg-white/[.025] p-5 sm:p-6">
-      <div className="flex items-center gap-3"><Shield className="h-5 w-5 text-white/45"/><div><h2 className="font-medium">Security</h2><p className="text-xs text-white/35">Account security integrations are not connected yet.</p></div></div>
+      <div className="flex items-center gap-3"><Shield className="h-5 w-5 text-white/45"/><div><h2 className="font-medium">Security</h2><p className="text-xs text-white/35">Custody and account protection status.</p></div></div>
       <div className="mt-5 divide-y divide-white/10">
-        <div className="flex items-center gap-3 py-4"><Smartphone className="h-4 w-4 shrink-0 text-white/35"/><div className="min-w-0"><p className="text-sm">Two-factor authentication</p><p className="mt-1 text-xs text-white/30">Requires a secure authentication backend.</p></div><span className="ml-auto shrink-0 rounded-full bg-amber-400/10 px-3 py-1.5 text-xs text-amber-300">Not configured</span></div>
-        <div className="flex items-center gap-3 py-4"><KeyRound className="h-4 w-4 shrink-0 text-white/35"/><div className="min-w-0"><p className="text-sm">Password management</p><p className="mt-1 text-xs text-white/30">Sign-in and password reset are not connected in this prototype.</p></div><span className="ml-auto shrink-0 rounded-lg border border-white/10 px-3 py-2 text-xs text-white/35">Unavailable</span></div>
+        <div className="flex items-center gap-3 py-4"><Smartphone className="h-4 w-4 shrink-0 text-white/35"/><div className="min-w-0"><p className="text-sm">Two-factor authentication</p><p className="mt-1 text-xs text-white/30">Required before live withdrawals can be enabled.</p></div><span className="ml-auto shrink-0 rounded-full bg-amber-400/10 px-3 py-1.5 text-xs text-amber-300">Not configured</span></div>
+        <div className="flex items-center gap-3 py-4"><KeyRound className="h-4 w-4 shrink-0 text-white/35"/><div className="min-w-0"><p className="text-sm">Password management</p><p className="mt-1 text-xs text-white/30">Use your sign-in provider to secure account access. Password reset is handled separately.</p></div><span className="ml-auto shrink-0 rounded-lg border border-white/10 px-3 py-2 text-xs text-white/35">Not configured</span></div>
       </div>
     </section>
 
