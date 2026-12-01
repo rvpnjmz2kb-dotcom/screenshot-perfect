@@ -64,9 +64,9 @@ function Trade() {
             <label className="block">
               <span className="mb-2 block text-sm font-semibold text-muted-foreground">Amount:</span>
               <div className="relative">
-                <input inputMode="decimal" value={amount} onChange={(e)=>setAmount(e.target.value.replace(/[^0-9.]/g,""))} className="h-20 w-full rounded-2xl border border-border bg-background px-5 pr-32 text-base font-semibold text-foreground outline-none focus:border-primary" aria-label="Trade amount in USD"/>
-                <div className="absolute right-2 top-2 bottom-2 flex min-w-[120px] items-center justify-between rounded-lg bg-muted px-2">
-                  <span className="flex items-center gap-2 font-bold"><span className="grid h-6 w-6 place-items-center rounded-full bg-orange-500 text-sm text-white">₿</span>{asset}</span>
+                <input inputMode="decimal" value={amount} onChange={(e)=>setAmount(e.target.value.replace(/[^0-9.]/g,""))} className="h-12 w-full rounded-xl border border-border bg-background px-4 pr-28 text-sm font-semibold text-foreground outline-none focus:border-primary" aria-label="Trade amount in USD"/>
+                <div className="absolute right-1.5 top-1.5 bottom-1.5 flex min-w-[104px] items-center justify-between rounded-lg bg-muted px-2">
+                  <span className="flex items-center gap-1.5 text-sm font-bold"><span className="grid h-5 w-5 place-items-center rounded-full bg-orange-500 text-xs text-white">₿</span>{asset}</span>
                   <ChevronDown className="h-4 w-4"/>
                 </div>
               </div>
@@ -133,8 +133,8 @@ function Trade() {
                 <label className="block">
                   <span className="mb-2 block text-sm font-semibold text-muted-foreground">Take Profit:</span>
                   <div className="flex h-16 items-center rounded-2xl border border-border bg-background px-4">
-                    <input inputMode="decimal" value={takeProfit} onChange={(e)=>setTakeProfit(e.target.value.replace(/[^0-9.]/g,""))} placeholder={price ? price.toFixed(3) : "0.000"} className="min-w-0 flex-1 bg-transparent text-lg font-semibold outline-none"/>
-                    <span className="rounded-xl bg-muted px-3 py-2 text-sm font-bold">BTC</span>
+                    <input inputMode="decimal" value={takeProfit} onChange={(e)=>setTakeProfit(e.target.value.replace(/[^0-9.]/g,""))} placeholder={price ? price.toFixed(3) : "0.000"} className="min-w-0 flex-1 bg-transparent text-base font-semibold outline-none"/>
+                    <span className="rounded-lg bg-muted px-2 py-1.5 text-xs font-bold">BTC</span>
                   </div>
                 </label>
               </div>
@@ -143,25 +143,25 @@ function Trade() {
             <label className="block">
               <span className="mb-2 block text-sm font-semibold text-muted-foreground">Duration:</span>
               <div className="relative">
-                <select value={duration} onChange={(e)=>setDuration(e.target.value)} className="h-20 w-full appearance-none rounded-2xl border border-border bg-background px-5 text-xl font-bold text-foreground outline-none focus:border-primary">
+                <select value={duration} onChange={(e)=>setDuration(e.target.value)} className="h-12 w-full appearance-none rounded-xl border border-border bg-background px-4 text-sm font-semibold text-foreground outline-none focus:border-primary">
                   <option>2 minutes</option><option>5 minutes</option><option>15 minutes</option><option>30 minutes</option><option>1 hour</option>
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-5 top-1/2 h-5 w-5 -translate-y-1/2"/>
+                <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2"/>
               </div>
             </label>
 
             {message && <p role="status" className="rounded-xl border border-border bg-background px-4 py-3 text-sm text-muted-foreground">{message}</p>}
-            <button onClick={submit} disabled={insufficient || !price} className="h-20 w-full rounded-2xl bg-primary text-xl font-bold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50">{accountMode === "demo" ? "Buy" : "Real account unavailable"}</button>
+            <button onClick={submit} disabled={insufficient || !price} className="h-12 w-full rounded-xl bg-primary text-sm font-bold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50">{accountMode === "demo" ? "Buy" : "Real account unavailable"}</button>
           </div>
         </div>
       </section>
 
-      <section className="mt-4 rounded-[28px] border border-border bg-card p-4 sm:p-7">
+      <section className="mt-3 rounded-2xl border border-border bg-card p-3 sm:p-4">
         <h2 className="text-lg font-semibold">My trades</h2>
-        <div className="mt-4 grid grid-cols-3 gap-2">
-          {["All","Swaps","Auto"].map((tab,index)=><button key={tab} className={index===0 ? "h-10 rounded-lg bg-primary text-sm font-semibold text-primary-foreground" : "h-16 rounded-xl bg-muted text-lg font-bold text-muted-foreground"}>{tab}</button>)}
+        <div className="mt-3 grid grid-cols-3 gap-1.5">
+          {["All","Swaps","Auto"].map((tab,index)=><button key={tab} className={index===0 ? "h-9 rounded-lg bg-primary text-xs font-semibold text-primary-foreground" : "h-9 rounded-lg bg-muted text-xs font-semibold text-muted-foreground"}>{tab}</button>)}
         </div>
-        <div className="mt-4 min-h-16 rounded-xl bg-muted/50 p-4">
+        <div className="mt-3 min-h-12 rounded-lg bg-muted/50 p-3">
           {account.positions.length === 0 ? <p className="text-sm text-muted-foreground">No trades yet.</p> : <div className="space-y-3">{account.positions.map((position)=><div key={position.id} className="flex items-center justify-between rounded-xl bg-background p-3 text-sm"><span>{position.side} {position.symbol}</span><span>{position.leverage}x</span></div>)}</div>}
         </div>
       </section>
