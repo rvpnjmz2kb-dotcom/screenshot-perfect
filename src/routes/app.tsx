@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowDownLeft, ArrowUpRight, ChevronDown, ChevronRight, Eye, EyeOff, Menu, MessageCircle, Plus, Repeat2, Search, TrendingUp } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
@@ -107,6 +108,32 @@ function Dashboard() {
 
           {tab === "Assets" ? (
             <section className="mt-3 overflow-hidden rounded-[28px] border border-border bg-card">
+              <div className="divide-y divide-border">
+                {rows.map((row) => (
+                  <div key={row.symbol} className="flex items-center justify-between px-5 py-4 sm:px-7">
+                    <div className="flex items-center gap-3">
+                      <span className="grid h-10 w-10 place-items-center rounded-full bg-muted text-xs font-bold">{row.symbol.slice(0, 1)}</span>
+                      <div>
+                        <p className="text-sm font-semibold">{row.name}</p>
+                        <p className="text-[11px] text-muted-foreground">{row.symbol}</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm font-semibold">{row.value ? formatUsd(row.value) : "—"}</p>
+                      <p className="text-[11px] text-muted-foreground">{row.qty ? row.qty.toFixed(4) : "0"} {row.symbol}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : (
+            <section className="mt-3 rounded-[28px] border border-border bg-card p-5 sm:p-7">
+              <h2 className="text-base font-bold">{tab}</h2>
+              <p className="mt-1 text-xs text-muted-foreground">Your {tab.toLowerCase()} view will appear here.</p>
+            </section>
+          )}
+
+          <section className="mt-3 overflow-hidden rounded-[28px] border border-border bg-card">
             <div className="flex items-center justify-between px-5 pt-5 sm:px-7">
               <div>
                 <p className="text-[11px] font-medium text-muted-foreground">TradingView</p>
@@ -132,7 +159,23 @@ function Dashboard() {
                   <svg viewBox="0 0 100 100" className="h-full w-full" preserveAspectRatio="none">
                     {[20,40,60,80].map((y) => <line key={y} x1="0" x2="100" y1={y} y2={y} stroke="currentColor" strokeOpacity=".055" />)}
                     {[20,40,60,80].map((x) => <line key={x} x1={x} x2={x} y1="0" y2="100" stroke="currentColor" strokeOpacity=".035" />)}
-                    <line key="c0" x1="3" x2="3" y1="55.5" y2="65.0" stroke="currentColor" strokeOpacity=".8" /><rect key="b0" x="1.95" y="58.0" width="2.1" height="4.0" rx=".35" className="fill-red-500" /><line key="c1" x1="7" x2="7" y1="43.1" y2="51.1" stroke="currentColor" strokeOpacity=".8" /><rect key="b1" x="5.95" y="45.6" width="2.1" height="2.5" rx=".35" className="fill-emerald-500" /><line key="c2" x1="11" x2="11" y1="38.2" y2="44.4" stroke="currentColor" strokeOpacity=".8" /><rect key="b2" x="9.95" y="40.7" width="2.1" height="2.2" rx=".35" className="fill-emerald-500" /><line key="c3" x1="15" x2="15" y1="45.8" y2="52.4" stroke="currentColor" strokeOpacity=".8" /><rect key="b3" x="13.95" y="48.3" width="2.1" height="2.2" rx=".35" className="fill-emerald-500" /><line key="c4" x1="19" x2="19" y1="54.8" y2="63.0" stroke="currentColor" strokeOpacity=".8" /><rect key="b4" x="17.95" y="57.3" width="2.1" height="2.7" rx=".35" className="fill-emerald-500" /><line key="c5" x1="23" x2="23" y1="56.0" y2="65.8" stroke="currentColor" strokeOpacity=".8" /><rect key="b5" x="21.95" y="58.5" width="2.1" height="4.3" rx=".35" className="fill-red-500" /><line key="c6" x1="27" x2="27" y1="60.3" y2="70.8" stroke="currentColor" strokeOpacity=".8" /><rect key="b6" x="25.95" y="62.8" width="2.1" height="5.1" rx=".35" className="fill-red-500" /><line key="c7" x1="31" x2="31" y1="67.7" y2="79.0" stroke="currentColor" strokeOpacity=".8" /><rect key="b7" x="29.95" y="70.2" width="2.1" height="5.8" rx=".35" className="fill-emerald-500" /><line key="c8" x1="35" x2="35" y1="61.3" y2="72.1" stroke="currentColor" strokeOpacity=".8" /><rect key="b8" x="33.95" y="63.8" width="2.1" height="5.3" rx=".35" className="fill-emerald-500" /><line key="c9" x1="39" x2="39" y1="44.9" y2="55.3" stroke="currentColor" strokeOpacity=".8" /><rect key="b9" x="37.95" y="47.4" width="2.1" height="4.9" rx=".35" className="fill-red-500" /><line key="c10" x1="43" x2="43" y1="40.4" y2="49.2" stroke="currentColor" strokeOpacity=".8" /><rect key="b10" x="41.95" y="42.9" width="2.1" height="3.4" rx=".35" className="fill-red-500" /><line key="c11" x1="47" x2="47" y1="44.9" y2="52.5" stroke="currentColor" strokeOpacity=".8" /><rect key="b11" x="45.95" y="47.4" width="2.1" height="2.2" rx=".35" className="fill-emerald-500" /><line key="c12" x1="51" x2="51" y1="46.5" y2="52.2" stroke="currentColor" strokeOpacity=".8" /><rect key="b12" x="49.95" y="49.0" width="2.1" height="2.2" rx=".35" className="fill-emerald-500" /><line key="c13" x1="55" x2="55" y1="48.4" y2="55.6" stroke="currentColor" strokeOpacity=".8" /><rect key="b13" x="53.95" y="50.9" width="2.1" height="2.2" rx=".35" className="fill-emerald-500" /><line key="c14" x1="59" x2="59" y1="57.7" y2="66.3" stroke="currentColor" strokeOpacity=".8" /><rect key="b14" x="57.95" y="60.2" width="2.1" height="3.1" rx=".35" className="fill-emerald-500" /><line key="c15" x1="63" x2="63" y1="65.9" y2="76.2" stroke="currentColor" strokeOpacity=".8" /><rect key="b15" x="61.95" y="68.4" width="2.1" height="4.9" rx=".35" className="fill-red-500" /><line key="c16" x1="67" x2="67" y1="66.4" y2="77.0" stroke="currentColor" strokeOpacity=".8" /><rect key="b16" x="65.95" y="68.9" width="2.1" height="5.0" rx=".35" className="fill-red-500" /><line key="c17" x1="71" x2="71" y1="55.4" y2="66.9" stroke="currentColor" strokeOpacity=".8" /><rect key="b17" x="69.95" y="57.9" width="2.1" height="6.0" rx=".35" className="fill-emerald-500" /><line key="c18" x1="75" x2="75" y1="40.0" y2="50.4" stroke="currentColor" strokeOpacity=".8" /><rect key="b18" x="73.95" y="42.5" width="2.1" height="4.9" rx=".35" className="fill-emerald-500" /><line key="c19" x1="79" x2="79" y1="35.9" y2="46.1" stroke="currentColor" strokeOpacity=".8" /><rect key="b19" x="77.95" y="38.4" width="2.1" height="4.7" rx=".35" className="fill-red-500" /><line key="c20" x1="83" x2="83" y1="46.2" y2="54.5" stroke="currentColor" strokeOpacity=".8" /><rect key="b20" x="81.95" y="48.7" width="2.1" height="2.8" rx=".35" className="fill-red-500" /><line key="c21" x1="87" x2="87" y1="50.1" y2="57.1" stroke="currentColor" strokeOpacity=".8" /><rect key="b21" x="85.95" y="52.6" width="2.1" height="2.2" rx=".35" className="fill-emerald-500" /><line key="c22" x1="91" x2="91" y1="47.3" y2="53.2" stroke="currentColor" strokeOpacity=".8" /><rect key="b22" x="89.95" y="49.8" width="2.1" height="2.2" rx=".35" className="fill-red-500" /><line key="c23" x1="95" x2="95" y1="55.6" y2="63.5" stroke="currentColor" strokeOpacity=".8" /><rect key="b23" x="93.95" y="58.1" width="2.1" height="2.4" rx=".35" className="fill-emerald-500" />
+                    {Array.from({ length: 24 }, (_, i) => {
+                      const x = 3 + i * 4;
+                      const base = 58 - Math.sin(i * 0.72) * 13 - Math.sin(i * 1.47) * 5 - i * 0.12;
+                      const open = base + Math.sin(i * 1.9) * 4;
+                      const close = base + Math.cos(i * 1.25) * 4;
+                      const high = Math.min(open, close) - 2.5;
+                      const low = Math.max(open, close) + 3;
+                      const top = Math.min(open, close);
+                      const body = Math.max(2.2, Math.abs(close - open));
+                      const up = close < open;
+                      return (
+                        <g key={i}>
+                          <line x1={x} x2={x} y1={high} y2={low} stroke="currentColor" strokeOpacity=".8" />
+                          <rect x={x - 1.05} y={top} width="2.1" height={body} rx=".35" className={up ? "fill-emerald-500" : "fill-red-500"} />
+                        </g>
+                      );
+                    })}
                     <path d="M 2 68 C 16 60, 27 65, 38 54 S 58 62, 72 43 S 88 48, 98 30" fill="none" stroke="currentColor" strokeOpacity=".3" strokeWidth=".7" className="text-primary" />
                   </svg>
                 </div>
