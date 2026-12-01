@@ -58,14 +58,14 @@ function Trade() {
         <div className="mt-3 grid grid-cols-3 gap-1.5">
           <Link to="/trade" className="rounded-lg bg-primary px-2 py-2.5 text-center text-xs font-bold text-primary-foreground">Crypto</Link>
           <Link to="/forex" className="rounded-lg bg-muted px-2 py-2.5 text-center text-xs font-bold text-muted-foreground hover:text-foreground">Forex</Link>
-          <Link to="/trade/stocks" className="rounded-lg bg-muted px-2 py-2.5 text-center text-xs font-bold text-muted-foreground hover:text-foreground">Stocks</Link>
+          <Link to="/stocks" className="rounded-lg bg-muted px-2 py-2.5 text-center text-xs font-bold text-muted-foreground hover:text-foreground">Stocks</Link>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2">
           <Link to="/trade/forex" className="rounded-xl border border-border bg-background p-3 transition hover:border-primary/50">
             <p className="text-sm font-bold">Forex</p>
             <p className="mt-1 text-[11px] text-muted-foreground">Major currency pairs</p>
           </Link>
-          <Link to="/trade/stocks" className="rounded-xl border border-border bg-background p-3 transition hover:border-primary/50">
+          <Link to="/stocks" className="rounded-xl border border-border bg-background p-3 transition hover:border-primary/50">
             <p className="text-sm font-bold">Stocks</p>
             <p className="mt-1 text-[11px] text-muted-foreground">US equities</p>
           </Link>
@@ -77,7 +77,7 @@ function Trade() {
             <label className="block">
               <span className="mb-2 block text-sm font-semibold text-muted-foreground">Trade type:</span>
               <div className="relative">
-                <select value={tradeType} onChange={(e)=>{ const next=e.target.value; setTradeType(next); if(next==="Forex") void navigate({ to: "/forex" }); if(next==="Stocks") void navigate({ to: "/trade/stocks" }); }} className="h-12 w-full appearance-none rounded-xl border border-border bg-background px-4 text-base font-semibold text-foreground outline-none focus:border-primary">
+                <select value={tradeType} onChange={(e)=>{ const next=e.target.value; setTradeType(next); if(next==="Forex") void navigate({ to: "/forex" }); if(next==="Stocks") void navigate({ to: "/stocks" }); }} className="h-12 w-full appearance-none rounded-xl border border-border bg-background px-4 text-base font-semibold text-foreground outline-none focus:border-primary">
                   <option>Crypto</option>
                   <option>Stocks</option>
                   <option>Forex</option>
