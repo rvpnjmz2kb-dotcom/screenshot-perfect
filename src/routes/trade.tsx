@@ -90,7 +90,7 @@ function Trade() {
               <div className="flex items-center gap-3 sm:gap-5">
                 <div className="min-w-0 flex-1">
                   <div className="relative h-7">
-                    <div className="pointer-events-none absolute inset-x-1 top-1/2 flex -translate-y-1/2 justify-between">
+                    <div className="pointer-events-none absolute inset-x-1 top-1/2 flex h-8 -translate-y-1/2 items-center justify-between">
                       {leverageMarks.map((mark) => (
                         <span key={mark} className="h-4 w-px rounded-full bg-muted-foreground/70" />
                       ))}
