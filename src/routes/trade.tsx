@@ -45,48 +45,48 @@ function Trade() {
   }
 
   return <KyvenShell>
-    <div className="mx-auto w-full max-w-[820px] px-4 pb-24 pt-4 sm:px-6 sm:pt-6">
-      <section className="overflow-hidden rounded-[28px] border border-border bg-card">
-        <div className="px-4 pb-4 pt-5 sm:px-7">
-          <div className="grid gap-4">
+    <div className="mx-auto w-full max-w-[700px] px-3 pb-20 pt-3 sm:px-4 sm:pt-4">
+      <section className="overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="px-3 pb-3 pt-4 sm:px-5">
+          <div className="grid gap-3">
             <label className="block">
               <span className="mb-2 block text-sm font-semibold text-muted-foreground">Trade type:</span>
               <div className="relative">
-                <select value={tradeType} onChange={(e)=>setTradeType(e.target.value)} className="h-20 w-full appearance-none rounded-2xl border border-border bg-background px-5 text-xl font-bold text-foreground outline-none focus:border-primary">
+                <select value={tradeType} onChange={(e)=>setTradeType(e.target.value)} className="h-12 w-full appearance-none rounded-xl border border-border bg-background px-4 text-base font-semibold text-foreground outline-none focus:border-primary">
                   <option>Crypto</option>
                   <option>Stocks</option>
                   <option>Forex</option>
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-5 top-1/2 h-5 w-5 -translate-y-1/2"/>
+                <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2"/>
               </div>
             </label>
 
             <label className="block">
               <span className="mb-2 block text-sm font-semibold text-muted-foreground">Amount:</span>
               <div className="relative">
-                <input inputMode="decimal" value={amount} onChange={(e)=>setAmount(e.target.value.replace(/[^0-9.]/g,""))} className="h-20 w-full rounded-2xl border border-border bg-background px-5 pr-40 text-xl font-semibold text-foreground outline-none focus:border-primary" aria-label="Trade amount in USD"/>
-                <div className="absolute right-2 top-2 bottom-2 flex min-w-[150px] items-center justify-between rounded-xl bg-muted px-3">
-                  <span className="flex items-center gap-2 font-bold"><span className="grid h-8 w-8 place-items-center rounded-full bg-orange-500 text-lg text-white">₿</span>{asset}</span>
-                  <ChevronDown className="h-5 w-5"/>
+                <input inputMode="decimal" value={amount} onChange={(e)=>setAmount(e.target.value.replace(/[^0-9.]/g,""))} className="h-20 w-full rounded-2xl border border-border bg-background px-5 pr-32 text-base font-semibold text-foreground outline-none focus:border-primary" aria-label="Trade amount in USD"/>
+                <div className="absolute right-2 top-2 bottom-2 flex min-w-[120px] items-center justify-between rounded-lg bg-muted px-2">
+                  <span className="flex items-center gap-2 font-bold"><span className="grid h-6 w-6 place-items-center rounded-full bg-orange-500 text-sm text-white">₿</span>{asset}</span>
+                  <ChevronDown className="h-4 w-4"/>
                 </div>
               </div>
             </label>
 
-            <div className="space-y-4 pt-1">
+            <div className="space-y-3 pt-1">
               <div className="flex items-end gap-3">
                 <span className="shrink-0 text-sm font-semibold text-muted-foreground">Current USD balance:</span>
                 <span className="mb-1 h-px flex-1 border-t-2 border-dashed border-border"/>
-                <strong className="shrink-0 text-lg">{formatUsd(balance)} USD</strong>
+                <strong className="shrink-0 text-sm">{formatUsd(balance)} USD</strong>
               </div>
               <div className="flex items-end gap-3">
                 <span className="shrink-0 text-sm font-semibold text-muted-foreground">Current BTC price</span>
                 <span className="mb-1 h-px flex-1 border-t-2 border-dashed border-border"/>
-                <strong className={`shrink-0 text-lg ${isLive ? "text-emerald-400" : "text-foreground"}`}>{price ? formatMarketPrice(price) : "—"}</strong>
+                <strong className={`shrink-0 text-sm ${isLive ? "text-emerald-400" : "text-foreground"}`}>{price ? formatMarketPrice(price) : "—"}</strong>
               </div>
             </div>
 
             <div>
-              <p className="mb-3 text-base font-semibold text-muted-foreground sm:text-lg">Leverage:</p>
+              <p className="mb-3 text-sm font-semibold text-muted-foreground">Leverage:</p>
               <div className="flex items-center gap-3 sm:gap-5">
                 <div className="min-w-0 flex-1">
                   <div className="relative h-7">
@@ -114,20 +114,20 @@ function Trade() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-4 py-1">
-              <span className="text-lg font-bold sm:text-xl">Use TP/SL</span>
-              <label className="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-muted" aria-label="Toggle TP/SL">
+            <div className="flex items-center justify-between gap-3 py-1">
+              <span className="text-sm font-semibold">Use TP/SL</span>
+              <label className="relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full bg-muted" aria-label="Toggle TP/SL">
                 <input type="checkbox" checked={useRisk} onChange={(e)=>setUseRisk(e.target.checked)} className="peer sr-only"/>
-                <span className="h-5 w-5 translate-x-1 rounded-full bg-foreground transition peer-checked:translate-x-6 peer-checked:bg-primary"/>
+                <span className="h-4 w-4 translate-x-1 rounded-full bg-foreground transition peer-checked:translate-x-5 peer-checked:bg-primary"/>
               </label>
             </div>
             {useRisk && (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="block">
                   <span className="mb-2 block text-sm font-semibold text-muted-foreground">Stop Loss:</span>
-                  <div className="flex h-16 items-center rounded-2xl border border-border bg-background px-4">
-                    <input inputMode="decimal" value={stopLoss} onChange={(e)=>setStopLoss(e.target.value.replace(/[^0-9.]/g,""))} placeholder={price ? price.toFixed(3) : "0.000"} className="min-w-0 flex-1 bg-transparent text-lg font-semibold outline-none"/>
-                    <span className="rounded-xl bg-muted px-3 py-2 text-sm font-bold">BTC</span>
+                  <div className="flex h-12 items-center rounded-xl border border-border bg-background px-4">
+                    <input inputMode="decimal" value={stopLoss} onChange={(e)=>setStopLoss(e.target.value.replace(/[^0-9.]/g,""))} placeholder={price ? price.toFixed(3) : "0.000"} className="min-w-0 flex-1 bg-transparent text-base font-semibold outline-none"/>
+                    <span className="rounded-lg bg-muted px-2 py-1.5 text-sm font-bold">BTC</span>
                   </div>
                 </label>
                 <label className="block">
@@ -157,16 +157,16 @@ function Trade() {
       </section>
 
       <section className="mt-4 rounded-[28px] border border-border bg-card p-4 sm:p-7">
-        <h2 className="text-2xl font-bold">My trades</h2>
-        <div className="mt-6 grid grid-cols-3 gap-3">
-          {["All","Swaps","Auto"].map((tab,index)=><button key={tab} className={index===0 ? "h-16 rounded-xl bg-primary text-lg font-bold text-primary-foreground" : "h-16 rounded-xl bg-muted text-lg font-bold text-muted-foreground"}>{tab}</button>)}
+        <h2 className="text-lg font-semibold">My trades</h2>
+        <div className="mt-4 grid grid-cols-3 gap-2">
+          {["All","Swaps","Auto"].map((tab,index)=><button key={tab} className={index===0 ? "h-10 rounded-lg bg-primary text-sm font-semibold text-primary-foreground" : "h-16 rounded-xl bg-muted text-lg font-bold text-muted-foreground"}>{tab}</button>)}
         </div>
-        <div className="mt-5 min-h-24 rounded-xl bg-muted/50 p-4">
+        <div className="mt-4 min-h-16 rounded-xl bg-muted/50 p-4">
           {account.positions.length === 0 ? <p className="text-sm text-muted-foreground">No trades yet.</p> : <div className="space-y-3">{account.positions.map((position)=><div key={position.id} className="flex items-center justify-between rounded-xl bg-background p-3 text-sm"><span>{position.side} {position.symbol}</span><span>{position.leverage}x</span></div>)}</div>}
         </div>
       </section>
 
-      <Link to="/alerts" aria-label="Open trade messages" className="fixed bottom-20 right-5 z-30 grid h-16 w-16 place-items-center rounded-full bg-primary text-primary-foreground shadow-2xl lg:bottom-6 lg:right-8"><MessageCircle className="h-7 w-7"/></Link>
+      <Link to="/alerts" aria-label="Open trade messages" className="fixed bottom-20 right-4 z-30 grid h-11 w-11 place-items-center rounded-full bg-primary text-primary-foreground shadow-2xl lg:bottom-6 lg:right-8"><MessageCircle className="h-5 w-5"/></Link>
     </div>
   </KyvenShell>;
 }
