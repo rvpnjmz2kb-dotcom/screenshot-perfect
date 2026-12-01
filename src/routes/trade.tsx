@@ -110,7 +110,7 @@ function Trade() {
                     <span>0x</span><span>25x</span><span>50x</span><span>75x</span><span>100x</span>
                   </div>
                 </div>
-                <div className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl border border-border bg-background text-xl font-bold sm:h-20 sm:w-20">{leverage}x</div>
+                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-border bg-background text-sm font-bold sm:h-14 sm:w-14 sm:text-base">{leverage}x</div>
               </div>
             </div>
 
