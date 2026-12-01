@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowDownLeft, ArrowUpRight, ChevronDown, ChevronRight, Eye, EyeOff, Menu, MessageCircle, Plus, Repeat2, Search, TrendingUp } from "lucide-react";
+import { ArrowUpRight, Eye, EyeOff, Plus, Repeat2, Search, TrendingUp } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { formatUsd, useDemoAccount } from "@/lib/demo-account";
 import { formatMarketPrice, useMarketChart, useMarketData } from "@/lib/market-data";
@@ -53,14 +53,6 @@ function Dashboard() {
     <KyvenShell>
       <div className="min-h-screen bg-background">
         <div className="mx-auto w-full max-w-[480px] px-4 pb-8 pt-3 sm:max-w-[720px] sm:px-6 lg:max-w-[900px] lg:px-8">
-          <div className="mb-3 flex items-center justify-between lg:hidden">
-            <button className="grid h-10 w-10 place-items-center rounded-full border border-border bg-card"><Menu className="h-5 w-5" /></button>
-            <div className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-xs font-semibold">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" /> Demo Account <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-            </div>
-            <Link to="/alerts" className="grid h-10 w-10 place-items-center rounded-full border border-border bg-card"><MessageCircle className="h-5 w-5" /></Link>
-          </div>
-
           <section className="overflow-hidden rounded-[28px] border border-border bg-card">
             <div className="px-5 pb-5 pt-5 sm:px-7">
               <div className="flex items-start justify-between">
