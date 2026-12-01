@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Eye, EyeOff, Plus, Repeat2, Search, TrendingUp } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Eye, EyeOff, Plus, Repeat2, Search, TrendingUp } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { formatUsd, useDemoAccount } from "@/lib/demo-account";
-import { formatMarketPrice, useMarketChart, useMarketData } from "@/lib/market-data";
+import { formatMarketPrice, useMarketData } from "@/lib/market-data";
 
 export const Route = createFileRoute("/app")({ component: Dashboard });
 
@@ -22,7 +22,19 @@ function Dashboard() {
   const [visible, setVisible] = useState(true);
   const [tab, setTab] = useState<"Assets" | "Overview" | "Categories">("Assets");
   const btc = liveAssets.find((a) => a.symbol.toUpperCase() === "BTC") ?? liveAssets[0];
-  const { points } = useMarketChart(btc?.id ?? "bitcoin", 40);
+  const [tradeType, setTradeType] = useState("Crypto");
+  const [amount, setAmount] = useState("100");
+  const [leverage, setLeverage] = useState(5);
+  const [duration, setDuration] = useState("2 minutes");
+  const [useRisk, setUseRisk] = useState(false);
+  const [accountMode, setAccountMode] = useState<"demo" | "real">("demo");
+
+  useEffect(() => {
+    const sync = () => setAccountMode(window.localStorage.getItem("kyven-account-mode-v1") === "real" ? "real" : "demo");
+    sync();
+    window.addEventListener("kyven-account-mode-change", sync);
+    return () => window.removeEventListener("kyven-account-mode-change", sync);
+  }, []);
 
   const holdingsValue = account.holdings.reduce((sum, h) => {
     const market = liveAssets.find((a) => a.symbol.toUpperCase() === h.symbol.toUpperCase());
