@@ -191,7 +191,6 @@ function Trade() {
       </section>
 
       <Link to="/alerts" aria-label="Open trade messages" className="fixed bottom-20 right-4 z-30 grid h-11 w-11 place-items-center rounded-full bg-primary text-primary-foreground shadow-2xl lg:bottom-6 lg:right-8"><MessageCircle className="h-5 w-5"/></Link>
-    </div>
       <section className="mt-3 rounded-2xl border border-border bg-card p-3 sm:p-4">
         <div className="flex items-center justify-between"><div><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">More markets</p><h2 className="mt-1 text-sm font-bold">More ways to trade</h2></div></div>
         <div className="mt-3 grid grid-cols-2 gap-2">
