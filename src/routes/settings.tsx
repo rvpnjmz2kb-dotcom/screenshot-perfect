@@ -4,6 +4,7 @@ import { Bell, CheckCircle2, FileCheck2, KeyRound, LogOut, Moon, Shield, Smartph
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { supportedCurrencies } from "@/lib/currencies";
 import { notifyCurrencyChange } from "@/lib/account-currency";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/settings")({ component: Settings });
 
@@ -75,6 +76,18 @@ function Settings() {
         {([{key:"fills",title:"Trade fills",description:"Alerts when a demo order is placed or closed."},{key:"prices",title:"Price alerts",description:"Market movement and price-watch notifications."},{key:"security",title:"Security alerts",description:"Important account and security notices."}] as const).map(item=><label key={item.key} className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-border p-4 transition hover:bg-white/[.025]"><span><span className="block text-sm">{item.title}</span><span className="mt-1 block text-xs text-muted-foreground/60">{item.description}</span></span><input type="checkbox" checked={notifications[item.key]} onChange={event=>updateNotification(item.key,event.target.checked)} className="h-4 w-4 shrink-0 accent-white"/></label>)}
       </div>
       <p className="mt-4 text-[10px] text-muted-foreground/50">Preferences are stored in this browser. Push and email delivery are not connected.</p>
+
+
+    <section className="mt-4 rounded-2xl border border-white/[.07] bg-white/[.025] p-5 sm:p-6">
+      <div className="flex items-center gap-3"><Sun className="h-5 w-5 text-foreground/45"/><div><h2 className="font-medium">Appearance</h2><p className="text-xs text-muted-foreground/70">Choose how Kyven looks on this device.</p></div></div>
+      <div className="mt-5 grid grid-cols-2 gap-3">
+        <button onClick={()=>{window.localStorage.setItem("kyven-theme-v1","light");document.documentElement.classList.remove("dark");document.documentElement.style.colorScheme="light";}} className="flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm hover:bg-accent"><Sun className="h-4 w-4"/>Light</button>
+        <button onClick={()=>{window.localStorage.setItem("kyven-theme-v1","dark");document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark";}} className="flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm hover:bg-accent"><Moon className="h-4 w-4"/>Dark</button>
+      </div>
+    </section>
+
+    <section className="mt-4 rounded-2xl border border-red-400/10 bg-red-400/[.03] p-5 sm:p-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-medium">Account access</h2><p className="mt-1 text-xs text-muted-foreground/70">Sign out of your Kyven account on this device.</p></div><button onClick={async()=>{await supabase.auth.signOut();window.location.href="/";}} className="inline-flex w-fit items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-xs font-semibold hover:bg-accent"><LogOut className="h-4 w-4"/>Sign out</button></div>
     </section>
   </div></KyvenShell>;
 }
