@@ -23,6 +23,8 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as StrategiesRouteImport } from './routes/strategies'
 import { Route as TradeRouteImport } from './routes/trade'
+import { Route as ForexTradeRouteImport } from './routes/trade/forex'
+import { Route as StocksTradeRouteImport } from './routes/trade/stocks'
 import { Route as WithdrawRouteImport } from './routes/withdraw'
 import { Route as AssetSymbolRouteImport } from './routes/asset.$symbol'
 
@@ -96,6 +98,16 @@ const TradeRoute = TradeRouteImport.update({
   path: '/trade',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ForexTradeRoute = ForexTradeRouteImport.update({
+  id: '/trade/forex',
+  path: '/trade/forex',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StocksTradeRoute = StocksTradeRouteImport.update({
+  id: '/trade/stocks',
+  path: '/trade/stocks',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WithdrawRoute = WithdrawRouteImport.update({
   id: '/withdraw',
   path: '/withdraw',
@@ -122,6 +134,8 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/strategies': typeof StrategiesRoute
   '/trade': typeof TradeRoute
+  '/trade/forex': typeof ForexTradeRoute
+  '/trade/stocks': typeof StocksTradeRoute
   '/withdraw': typeof WithdrawRoute
   '/asset/$symbol': typeof AssetSymbolRoute
 }
@@ -234,6 +248,8 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   StrategiesRoute: typeof StrategiesRoute
   TradeRoute: typeof TradeRoute
+  ForexTradeRoute: typeof ForexTradeRoute
+  StocksTradeRoute: typeof StocksTradeRoute
   WithdrawRoute: typeof WithdrawRoute
   AssetSymbolRoute: typeof AssetSymbolRoute
 }
@@ -338,6 +354,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TradeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/trade/forex': {
+      id: '/trade/forex'
+      path: '/trade/forex'
+      fullPath: '/trade/forex'
+      preLoaderRoute: typeof ForexTradeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trade/stocks': {
+      id: '/trade/stocks'
+      path: '/trade/stocks'
+      fullPath: '/trade/stocks'
+      preLoaderRoute: typeof StocksTradeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/withdraw': {
       id: '/withdraw'
       path: '/withdraw'
@@ -370,6 +400,8 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   StrategiesRoute: StrategiesRoute,
   TradeRoute: TradeRoute,
+  ForexTradeRoute: ForexTradeRoute,
+  StocksTradeRoute: StocksTradeRoute,
   WithdrawRoute: WithdrawRoute,
   AssetSymbolRoute: AssetSymbolRoute,
 }
