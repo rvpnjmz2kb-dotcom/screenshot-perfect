@@ -1,0 +1,91 @@
+import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
+import { KyvenShell } from "@/components/kyven/kyven-shell";
+
+export const Route = createFileRoute("/forex")({ component: Forex });
+
+const pairs = [
+  ["FX_IDC:EURUSD", "EUR/USD"],
+  ["FX_IDC:GBPUSD", "GBP/USD"],
+  ["FX_IDC:USDJPY", "USD/JPY"],
+  ["FX_IDC:AUDUSD", "AUD/USD"],
+  ["FX_IDC:USDCAD", "USD/CAD"],
+  ["FX_IDC:USDCHF", "USD/CHF"],
+  ["FX_IDC:NZDUSD", "NZD/USD"],
+  ["FX_IDC:EURGBP", "EUR/GBP"],
+] as const;
+
+function Forex() {
+  const [pair, setPair] = useState(pairs[0][0]);
+  const [amount, setAmount] = useState("100");
+  const [leverage, setLeverage] = useState(5);
+  const [message, setMessage] = useState("");
+  const label = pairs.find(([symbol]) => symbol === pair)?.[1] ?? "EUR/USD";
+  const chart = "https://s.tradingview.com/widgetembed/?frameElementId=kyven-forex&symbol=" + encodeURIComponent(pair) + "&interval=60&hidesidetoolbar=1&symboledit=0&toolbarbg=%230b1113&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&studies=%5B%5D&hidevolume=0&hidelegend=0&calendar=0&hotlist=0&locale=en";
+
+  return (
+    <KyvenShell>
+      <main className="mx-auto w-full max-w-[820px] px-3 pb-20 pt-3 sm:px-5 sm:pt-5">
+        <div className="mb-3 flex items-center gap-2">
+          <Link to="/trade" className="grid h-8 w-8 place-items-center rounded-lg border border-border bg-card">
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Kyven Markets</p>
+            <h1 className="text-lg font-bold">Forex Trading</h1>
+          </div>
+        </div>
+
+        <section className="overflow-hidden rounded-2xl border border-border bg-card">
+          <div className="border-b border-border px-3 py-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs font-semibold text-muted-foreground">Currency pair</p>
+                <p className="mt-0.5 text-base font-bold">{label}</p>
+              </div>
+              <span className="rounded-full bg-muted px-2.5 py-1 text-[10px] font-bold text-muted-foreground">DEMO</span>
+            </div>
+            <div className="mt-3 grid grid-cols-4 gap-1.5 sm:grid-cols-8">
+              {pairs.map(([symbol, name]) => (
+                <button key={symbol} onClick={() => setPair(symbol)} className={pair === symbol ? "rounded-lg bg-primary px-2 py-2 text-[11px] font-bold text-primary-foreground" : "rounded-lg bg-muted px-2 py-2 text-[11px] font-bold text-muted-foreground hover:text-foreground"}>
+                  {name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="p-3">
+            <div className="overflow-hidden rounded-xl border border-border bg-background">
+              <iframe title={label + " forex chart"} className="h-[320px] w-full border-0 sm:h-[410px]" src={chart} allow="fullscreen" loading="lazy" />
+            </div>
+
+            <div className="mt-3 grid gap-2.5">
+              <label>
+                <span className="mb-1 block text-[11px] font-semibold text-muted-foreground">Trade amount (USD)</span>
+                <input value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))} inputMode="decimal" className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm font-semibold outline-none focus:border-primary" />
+              </label>
+
+              <div className="rounded-xl border border-border bg-background p-3">
+                <div className="flex items-center justify-between text-xs font-semibold">
+                  <span>Leverage</span><span>{leverage}x</span>
+                </div>
+                <input aria-label="Forex leverage" type="range" min="1" max="100" value={leverage} onChange={(e) => setLeverage(Number(e.target.value))} className="mt-2 h-5 w-full accent-primary" />
+                <div className="flex justify-between text-[9px] font-bold text-muted-foreground">
+                  <span>1x</span><span>25x</span><span>50x</span><span>75x</span><span>100x</span>
+                </div>
+              </div>
+
+              {message && <p className="rounded-xl border border-border bg-background p-3 text-xs text-muted-foreground">{message}</p>}
+
+              <div className="grid grid-cols-2 gap-2">
+                <button onClick={() => setMessage("Demo buy order ready for " + label + ".")} className="h-11 rounded-xl bg-emerald-500 text-sm font-bold text-white">Buy</button>
+                <button onClick={() => setMessage("Demo sell order ready for " + label + ".")} className="h-11 rounded-xl bg-red-500 text-sm font-bold text-white">Sell</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </KyvenShell>
+  );
+}
