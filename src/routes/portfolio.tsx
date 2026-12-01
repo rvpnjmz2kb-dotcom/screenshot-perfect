@@ -37,37 +37,29 @@ function WalletPage() {
           <Link to="/markets" className="rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-800 transition hover:bg-gray-50 dark:border-border dark:bg-[#101116] dark:text-foreground dark:hover:bg-accent">Explore markets</Link>
         </div>
 
-        <section className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
+        <section>
           <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-border dark:bg-[#101116]">
             <div className="flex items-start justify-between gap-4">
               <div><p className="text-sm text-gray-500 dark:text-muted-foreground">Total wallet balance</p><p className="mt-2 text-4xl font-semibold tracking-tight tabular-nums">{formatUsd(totalValue)}</p><p className="mt-2 text-xs text-gray-400 dark:text-muted-foreground/60">{isLive ? "Live market valuations" : "Indicative market valuations"}</p></div>
               <Wallet className="h-5 w-5 text-gray-400 dark:text-muted-foreground/70" />
             </div>
-            <div className="mt-8 grid grid-cols-2 gap-4 border-t border-gray-100 pt-5 dark:border-border sm:grid-cols-3">
-              <div><p className="text-[11px] text-gray-400 dark:text-muted-foreground/70">Available</p><p className="mt-1 text-sm font-semibold tabular-nums">{formatUsd(account.balance)}</p></div>
-              <div><p className="text-[11px] text-gray-400 dark:text-muted-foreground/70">Crypto value</p><p className="mt-1 text-sm font-semibold tabular-nums">{formatUsd(totalCryptoValue)}</p></div>
-              <div><p className="text-[11px] text-gray-400 dark:text-muted-foreground/70">Assets held</p><p className="mt-1 text-sm font-semibold">{holdings.length}</p></div>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-border dark:bg-[#101116]">
-            <div><p className="font-semibold">Wallet actions</p><p className="mt-1 text-xs text-gray-400 dark:text-muted-foreground/70">Manage your funds</p></div>
-            <div className="mt-5 grid grid-cols-4 gap-2">
-              {[
-                { label: "Deposit", icon: Plus, to: "/deposit" },
-                { label: "Withdraw", icon: Send, to: "/withdraw" },
-                { label: "Swap", icon: ArrowLeftRight, to: "/convert" },
-                { label: "Activity", icon: History, to: "/activity" },
-              ].map(({ label, icon: Icon, to }) => (
-                <Link key={label} to={to} className="flex min-w-0 flex-col items-center gap-2">
-                  <span className="grid h-12 w-12 place-items-center rounded-full bg-muted/80 sm:h-14 sm:w-14"><Icon className="h-5 w-5" /></span>
-                  <span className="text-[11px] font-semibold">{label}</span>
-                </Link>
-              ))}
+            <div className="mt-5 border-t border-gray-100 pt-5 dark:border-border">
+              <div className="grid grid-cols-4 gap-2">
+                {[
+                  { label: "Deposit", icon: Plus, to: "/deposit" },
+                  { label: "Withdraw", icon: Send, to: "/withdraw" },
+                  { label: "Swap", icon: ArrowLeftRight, to: "/convert" },
+                  { label: "Activity", icon: History, to: "/activity" },
+                ].map(({ label, icon: Icon, to }) => (
+                  <Link key={label} to={to} className="flex min-w-0 flex-col items-center gap-2">
+                    <span className="grid h-12 w-12 place-items-center rounded-full bg-muted/80 sm:h-14 sm:w-14"><Icon className="h-5 w-5" /></span>
+                    <span className="text-[11px] font-semibold">{label}</span>
+                  </Link>
+                ))}
+              </div>
             </div>
           </div>
         </section>
-
         <section className="mt-5 rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-border dark:bg-[#101116]">
           <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4 dark:border-border"><div><h2 className="font-semibold">Holdings</h2><p className="mt-1 text-xs text-gray-400 dark:text-muted-foreground/70">Crypto assets currently held in your Kyven account</p></div><span className="text-xs text-gray-400 dark:text-muted-foreground/70">{holdings.length} assets</span></div>
           {topAssets.length ? <div className="divide-y divide-gray-100 dark:divide-white/[0.06]">
