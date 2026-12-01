@@ -180,9 +180,9 @@ function Dashboard() {
                 <div className="mt-2">
                   <div className="relative h-7">
                     <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-between">
-                      {leverageMarks.map((mark) => <span key={mark} className={mark % 25 === 0 ? "h-5 w-px bg-muted-foreground/80" : "h-3 w-px bg-muted-foreground/55"} />)}
+                      {leverageMarks.map((mark) => <span key={mark} className="h-4 w-px bg-muted-foreground/65" />)}
                     </div>
-                    <input aria-label="Homepage leverage" type="range" min="0" max="100" step="2.5" value={leverage} onChange={(e) => setLeverage(Number(e.target.value))} className="relative z-10 h-7 w-full cursor-pointer appearance-none bg-transparent accent-primary" />
+                    <input aria-label="Homepage leverage" type="range" min="0" max="100" step="2.5" value={leverage} onChange={(e) => setLeverage(Number(e.target.value))} className="relative z-10 h-6 w-full cursor-pointer appearance-none bg-transparent accent-primary" />
                   </div>
                   <div className="mt-1 flex justify-between text-[9px] font-bold text-muted-foreground"><span>0x</span><span>25x</span><span>50x</span><span>75x</span><span>100x</span></div>
                 </div>
