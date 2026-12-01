@@ -145,40 +145,45 @@ function Dashboard() {
                 </div>
               </div>
               <div className="mt-3 overflow-hidden rounded-xl border border-border bg-background">
-                <div className="flex items-center justify-between border-b border-border px-3 py-2 text-[10px] text-muted-foreground">
-                  <span>BTCUSD · 1H</span><span>Indicators&nbsp;&nbsp;⚙</span>
-                </div>
-                <div className="h-64 w-full p-2">
-                  <svg viewBox="0 0 100 100" className="h-full w-full" preserveAspectRatio="none">
-                    {[20,40,60,80].map((y) => <line key={y} x1="0" x2="100" y1={y} y2={y} stroke="currentColor" strokeOpacity=".055" />)}
-                    {[20,40,60,80].map((x) => <line key={x} x1={x} x2={x} y1="0" y2="100" stroke="currentColor" strokeOpacity=".035" />)}
-                    {Array.from({ length: 24 }, (_, i) => {
-                      const x = 3 + i * 4;
-                      const base = 58 - Math.sin(i * 0.72) * 13 - Math.sin(i * 1.47) * 5 - i * 0.12;
-                      const open = base + Math.sin(i * 1.9) * 4;
-                      const close = base + Math.cos(i * 1.25) * 4;
-                      const high = Math.min(open, close) - 2.5;
-                      const low = Math.max(open, close) + 3;
-                      const top = Math.min(open, close);
-                      const body = Math.max(2.2, Math.abs(close - open));
-                      const up = close < open;
-                      return (
-                        <g key={i}>
-                          <line x1={x} x2={x} y1={high} y2={low} stroke="currentColor" strokeOpacity=".8" />
-                          <rect x={x - 1.05} y={top} width="2.1" height={body} rx=".35" className={up ? "fill-emerald-500" : "fill-red-500"} />
-                        </g>
-                      );
-                    })}
-                    <path d="M 2 68 C 16 60, 27 65, 38 54 S 58 62, 72 43 S 88 48, 98 30" fill="none" stroke="currentColor" strokeOpacity=".3" strokeWidth=".7" className="text-primary" />
-                  </svg>
-                </div>
-                <div className="flex items-center justify-between px-3 pb-2 text-[9px] text-muted-foreground"><span>Nov 28</span><span>Nov 30</span><span>Dec 1</span></div>
+                <iframe title="TradingView BTCUSD chart" className="h-[360px] w-full border-0 sm:h-[420px]" src="https://s.tradingview.com/widgetembed/?frameElementId=kyven-btc&symbol=BINANCE%3ABTCUSDT&interval=60&hidesidetoolbar=1&symboledit=1&saveimage=1&toolbarbg=%230b1113&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&studies=%5B%5D&hidevolume=0&hidelegend=0&calendar=0&hotlist=0&locale=en" allow="fullscreen" loading="lazy" />
               </div>
-            </div>
             <div className="grid grid-cols-3 gap-2 border-t border-border p-3">
               <Link to="/trade" className="rounded-xl bg-emerald-500 py-3.5 text-center text-xs font-bold text-white">Buy</Link>
               <Link to="/trade" className="rounded-xl bg-red-500 py-3.5 text-center text-xs font-bold text-white">Sell</Link>
               <Link to="/convert" className="rounded-xl bg-muted py-3.5 text-center text-xs font-bold">Convert</Link>
+            </div>
+          </section>
+
+          <section className="mt-3 overflow-hidden rounded-[28px] border border-border bg-card">
+            <div className="px-5 py-5 sm:px-7">
+              <div className="flex items-center justify-between">
+                <div><p className="text-[11px] font-medium text-muted-foreground">Trade</p><h2 className="mt-0.5 text-lg font-bold">Place an order</h2></div>
+                <div className="rounded-full bg-muted px-3 py-1 text-[10px] font-semibold">{accountMode === "real" ? "REAL" : "DEMO"}</div>
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                {["Crypto","Forex"].map((type) => <button key={type} onClick={() => setTradeType(type)} className={tradeType === type ? "rounded-xl bg-primary py-3 text-xs font-bold text-primary-foreground" : "rounded-xl bg-muted py-3 text-xs font-bold text-muted-foreground"}>{type}</button>)}
+              </div>
+              <div className="mt-3 rounded-xl border border-border p-4">
+                <div className="flex items-center justify-between text-xs text-muted-foreground"><span>Amount</span><span>USD balance: {formatUsd(accountMode === "real" ? 0 : account.balance)}</span></div>
+                <div className="mt-2 flex items-center gap-3">
+                  <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" className="min-w-0 flex-1 bg-transparent text-2xl font-bold outline-none" />
+                  <div className="flex items-center gap-1 rounded-lg bg-muted px-3 py-2 text-xs font-bold">BTC <ChevronDown className="h-3 w-3" /></div>
+                </div>
+                <p className="mt-1 text-[10px] text-muted-foreground">BTC price: {btc ? formatMarketPrice(btc.current_price) : "—"}</p>
+              </div>
+              <div className="mt-3 rounded-xl border border-border p-4">
+                <div className="flex items-center justify-between"><span className="text-xs font-semibold">Leverage</span><span className="text-xs font-bold">{leverage}x</span></div>
+                <input type="range" min="1" max="20" value={leverage} onChange={(e) => setLeverage(Number(e.target.value))} className="mt-3 w-full" />
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <button onClick={() => setUseRisk(v => !v)} className="rounded-xl border border-border p-3 text-left"><p className="text-[10px] text-muted-foreground">Take profit / Stop loss</p><p className="mt-2 text-xs font-bold text-primary">{useRisk ? "Enabled" : "Add TP/SL"}</p></button>
+                <div className="rounded-xl border border-border p-3"><p className="text-[10px] text-muted-foreground">Duration</p><select value={duration} onChange={(e) => setDuration(e.target.value)} className="mt-2 w-full bg-transparent text-xs font-bold outline-none"><option>2 minutes</option><option>5 minutes</option><option>15 minutes</option><option>1 hour</option></select></div>
+              </div>
+              <button type="button" onClick={() => {}} className="mt-4 w-full rounded-xl bg-emerald-500 py-4 text-sm font-bold text-white">Buy BTC</button>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <Link to="/trade" className="rounded-xl border border-border py-3 text-center text-xs font-bold">Advanced Trade</Link>
+                <Link to="/convert" className="rounded-xl bg-muted py-3 text-center text-xs font-bold">Convert</Link>
+              </div>
             </div>
           </section>
 
