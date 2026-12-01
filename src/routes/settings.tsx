@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Bell, CheckCircle2, FileCheck2, KeyRound, Shield, Smartphone, User } from "lucide-react";
+import { Bell, CheckCircle2, FileCheck2, KeyRound, LogOut, Moon, Shield, Smartphone, Sun, User } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { supportedCurrencies } from "@/lib/currencies";
 import { notifyCurrencyChange } from "@/lib/account-currency";
