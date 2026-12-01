@@ -17,6 +17,8 @@ function Trade() {
   const [leverage, setLeverage] = useState(5);
   const [duration, setDuration] = useState("2 minutes");
   const [useRisk, setUseRisk] = useState(false);
+  const [stopLoss, setStopLoss] = useState("");
+  const [takeProfit, setTakeProfit] = useState("");
   const [message, setMessage] = useState("");
   const [accountMode, setAccountMode] = useState<"demo" | "real">("demo");
 
@@ -112,19 +114,31 @@ function Trade() {
               </div>
             </div>
 
-            <div className="flex items-center gap-4 py-1 sm:gap-6">
-              <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+            <div className="flex items-center justify-between gap-4 py-1">
+              <span className="text-lg font-bold sm:text-xl">Use TP/SL</span>
+              <label className="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-muted" aria-label="Toggle TP/SL">
                 <input type="checkbox" checked={useRisk} onChange={(e)=>setUseRisk(e.target.checked)} className="peer sr-only"/>
-                <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border-2 border-muted-foreground/80 transition peer-checked:border-primary peer-checked:bg-primary/10">
-                  <span className="h-4 w-4 scale-75 rounded bg-primary opacity-0 transition peer-checked:scale-100 peer-checked:opacity-100"/>
-                </span>
-                <span className="text-lg font-bold sm:text-xl">Use TP/SL</span>
-              </label>
-              <label className="relative inline-flex h-14 w-40 shrink-0 cursor-pointer items-center rounded-full border border-border bg-background p-1.5 shadow-inner sm:w-44" aria-label="Toggle TP/SL">
-                <input type="checkbox" checked={useRisk} onChange={(e)=>setUseRisk(e.target.checked)} className="peer sr-only"/>
-                <span className="h-11 w-11 rounded-full bg-muted-foreground transition-all peer-checked:translate-x-[5.5rem] peer-checked:bg-primary sm:peer-checked:translate-x-[6.5rem]"/>
+                <span className="h-5 w-5 translate-x-1 rounded-full bg-foreground transition peer-checked:translate-x-6 peer-checked:bg-primary"/>
               </label>
             </div>
+            {useRisk && (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className="block">
+                  <span className="mb-2 block text-sm font-semibold text-muted-foreground">Stop Loss:</span>
+                  <div className="flex h-16 items-center rounded-2xl border border-border bg-background px-4">
+                    <input inputMode="decimal" value={stopLoss} onChange={(e)=>setStopLoss(e.target.value.replace(/[^0-9.]/g,""))} placeholder={price ? price.toFixed(3) : "0.000"} className="min-w-0 flex-1 bg-transparent text-lg font-semibold outline-none"/>
+                    <span className="rounded-xl bg-muted px-3 py-2 text-sm font-bold">BTC</span>
+                  </div>
+                </label>
+                <label className="block">
+                  <span className="mb-2 block text-sm font-semibold text-muted-foreground">Take Profit:</span>
+                  <div className="flex h-16 items-center rounded-2xl border border-border bg-background px-4">
+                    <input inputMode="decimal" value={takeProfit} onChange={(e)=>setTakeProfit(e.target.value.replace(/[^0-9.]/g,""))} placeholder={price ? price.toFixed(3) : "0.000"} className="min-w-0 flex-1 bg-transparent text-lg font-semibold outline-none"/>
+                    <span className="rounded-xl bg-muted px-3 py-2 text-sm font-bold">BTC</span>
+                  </div>
+                </label>
+              </div>
+            )}
 
             <label className="block">
               <span className="mb-2 block text-sm font-semibold text-muted-foreground">Duration:</span>
