@@ -87,22 +87,21 @@ function Trade() {
               <p className="mb-3 text-sm font-semibold text-muted-foreground">Leverage:</p>
               <div className="flex items-center gap-3">
                 <div className="min-w-0 flex-1">
-                  <input aria-label="Leverage" type="range" min="0" max="100" step="2.5" value={leverage} onChange={(e)=>setLeverage(Number(e.target.value))} className="h-7 w-full accent-primary"/>
-                  <div className="mt-1 flex justify-between text-xs font-semibold text-muted-foreground"><span>0x</span><span>25x</span><span>50x</span><span>75x</span><span>100x</span></div>
+                  <input aria-label="Leverage" type="range" min="0" max="100" step="2.5" value={leverage} onChange={(e)=>setLeverage(Number(e.target.value))} className="h-8 w-full accent-primary [background-image:repeating-linear-gradient(to_right,currentColor_0,currentColor_1px,transparent_1px,transparent_10%)]"/>
+                  <div className="mt-2 flex justify-between text-xs font-bold text-muted-foreground"><span>0x</span><span>25x</span><span>50x</span><span>75x</span><span>100x</span></div>
                 </div>
                 <div className="grid h-24 w-24 shrink-0 place-items-center rounded-2xl border border-border bg-background text-2xl font-bold">{leverage}x</div>
               </div>
               <div className="sr-only">{leverageMarks.length} leverage increments available</div>
             </div>
 
-            <div className="flex items-center gap-4">
-              <label className="flex cursor-pointer items-center gap-4">
+            <label className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl border border-border bg-background px-4 py-3">
+              <span className="text-lg font-bold">Use TP/SL</span>
+              <span className="relative inline-flex h-8 w-14 shrink-0 items-center rounded-full bg-muted transition peer-checked:bg-primary">
                 <input type="checkbox" checked={useRisk} onChange={(e)=>setUseRisk(e.target.checked)} className="peer sr-only"/>
-                <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-lg border-2 border-muted-foreground/70 peer-checked:border-primary peer-checked:bg-primary/10"><span className="h-4 w-4 rounded bg-primary opacity-0 peer-checked:opacity-100"/></span>
-                <span className="text-lg font-bold">Use TP/SL</span>
-              </label>
-              <div className="ml-auto h-14 w-40 rounded-full border border-border bg-background" aria-hidden="true"/>
-            </div>
+                <span className="h-6 w-6 translate-x-1 rounded-full bg-foreground transition peer-checked:translate-x-7 peer-checked:bg-primary-foreground"/>
+              </span>
+            </label>
 
             <label className="block">
               <span className="mb-2 block text-sm font-semibold text-muted-foreground">Duration:</span>
