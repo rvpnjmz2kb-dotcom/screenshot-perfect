@@ -27,6 +27,9 @@ function Dashboard() {
   const [leverage, setLeverage] = useState(5);
   const [duration, setDuration] = useState("2 minutes");
   const [useRisk, setUseRisk] = useState(false);
+  const [stopLoss, setStopLoss] = useState("");
+  const [takeProfit, setTakeProfit] = useState("");
+  const leverageMarks = useMemo(() => Array.from({ length: 41 }, (_, index) => index * 2.5), []);
   const [accountMode, setAccountMode] = useState<"demo" | "real">("demo");
 
   useEffect(() => {
@@ -173,11 +176,43 @@ function Dashboard() {
                 <p className="mt-1 text-[10px] text-muted-foreground">BTC price: {btc ? formatMarketPrice(btc.current_price) : "—"}</p>
               </div>
               <div className="mt-3 rounded-xl border border-border p-4">
-                <div className="flex items-center justify-between"><span className="text-xs font-semibold">Leverage</span><span className="text-xs font-bold">{leverage}x</span></div>
-                <input type="range" min="1" max="20" value={leverage} onChange={(e) => setLeverage(Number(e.target.value))} className="mt-3 w-full" />
+                <div className="flex items-center justify-between"><span className="text-xs font-semibold sm:text-sm">Leverage</span><span className="text-xs font-bold">{leverage}x</span></div>
+                <div className="mt-2">
+                  <div className="relative h-7">
+                    <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-between">
+                      {leverageMarks.map((mark) => <span key={mark} className={mark % 25 === 0 ? "h-5 w-px bg-muted-foreground/80" : "h-3 w-px bg-muted-foreground/55"} />)}
+                    </div>
+                    <input aria-label="Homepage leverage" type="range" min="0" max="100" step="2.5" value={leverage} onChange={(e) => setLeverage(Number(e.target.value))} className="relative z-10 h-7 w-full cursor-pointer appearance-none bg-transparent accent-primary" />
+                  </div>
+                  <div className="mt-1 flex justify-between text-[9px] font-bold text-muted-foreground"><span>0x</span><span>25x</span><span>50x</span><span>75x</span><span>100x</span></div>
+                </div>
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-3">
-                <button onClick={() => setUseRisk(v => !v)} className="rounded-xl border border-border p-3 text-left"><p className="text-[10px] text-muted-foreground">Take profit / Stop loss</p><p className="mt-2 text-xs font-bold text-primary">{useRisk ? "Enabled" : "Add TP/SL"}</p></button>
+              <div className="mt-3 flex items-center justify-between gap-3">
+                <span className="text-xs font-semibold">Use TP/SL</span>
+                <label className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full bg-muted" aria-label="Toggle TP/SL">
+                  <input type="checkbox" checked={useRisk} onChange={(e) => setUseRisk(e.target.checked)} className="peer sr-only" />
+                  <span className="h-4 w-4 translate-x-1 rounded-full bg-foreground transition peer-checked:translate-x-6 peer-checked:bg-primary" />
+                </label>
+              </div>
+              {useRisk && (
+                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <label className="block rounded-xl border border-border p-3">
+                    <span className="text-[10px] text-muted-foreground">Stop Loss</span>
+                    <div className="mt-2 flex items-center rounded-lg bg-muted px-3 py-2">
+                      <input inputMode="decimal" value={stopLoss} onChange={(e) => setStopLoss(e.target.value.replace(/[^0-9.]/g,""))} placeholder={btc ? btc.current_price.toFixed(3) : "0.000"} className="min-w-0 flex-1 bg-transparent text-sm font-bold outline-none" />
+                      <span className="text-xs font-bold">BTC</span>
+                    </div>
+                  </label>
+                  <label className="block rounded-xl border border-border p-3">
+                    <span className="text-[10px] text-muted-foreground">Take Profit</span>
+                    <div className="mt-2 flex items-center rounded-lg bg-muted px-3 py-2">
+                      <input inputMode="decimal" value={takeProfit} onChange={(e) => setTakeProfit(e.target.value.replace(/[^0-9.]/g,""))} placeholder={btc ? btc.current_price.toFixed(3) : "0.000"} className="min-w-0 flex-1 bg-transparent text-sm font-bold outline-none" />
+                      <span className="text-xs font-bold">BTC</span>
+                    </div>
+                  </label>
+                </div>
+              )}
+              <div className="mt-3">
                 <div className="rounded-xl border border-border p-3"><p className="text-[10px] text-muted-foreground">Duration</p><select value={duration} onChange={(e) => setDuration(e.target.value)} className="mt-2 w-full bg-transparent text-xs font-bold outline-none"><option>2 minutes</option><option>5 minutes</option><option>15 minutes</option><option>1 hour</option></select></div>
               </div>
               <button type="button" onClick={() => {}} className="mt-4 w-full rounded-xl bg-emerald-500 py-4 text-sm font-bold text-white">Buy BTC</button>
