@@ -147,7 +147,7 @@ function Dashboard() {
               <div className="mt-3 overflow-hidden rounded-xl border border-border bg-background">
                 <iframe title="TradingView BTCUSD chart" className="h-[360px] w-full border-0 sm:h-[420px]" src="https://s.tradingview.com/widgetembed/?frameElementId=kyven-btc&symbol=BINANCE%3ABTCUSDT&interval=60&hidesidetoolbar=1&symboledit=1&saveimage=1&toolbarbg=%230b1113&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&studies=%5B%5D&hidevolume=0&hidelegend=0&calendar=0&hotlist=0&locale=en" allow="fullscreen" loading="lazy" />
               </div>
-            <div className="grid grid-cols-3 gap-2 border-t border-border p-3">
+              <div className="grid grid-cols-3 gap-2 border-t border-border p-3">
               <Link to="/trade" className="rounded-xl bg-emerald-500 py-3.5 text-center text-xs font-bold text-white">Buy</Link>
               <Link to="/trade" className="rounded-xl bg-red-500 py-3.5 text-center text-xs font-bold text-white">Sell</Link>
               <Link to="/convert" className="rounded-xl bg-muted py-3.5 text-center text-xs font-bold">Convert</Link>
