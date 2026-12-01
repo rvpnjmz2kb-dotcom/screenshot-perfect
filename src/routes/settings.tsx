@@ -76,7 +76,7 @@ function Settings() {
         {([{key:"fills",title:"Trade fills",description:"Alerts when a demo order is placed or closed."},{key:"prices",title:"Price alerts",description:"Market movement and price-watch notifications."},{key:"security",title:"Security alerts",description:"Important account and security notices."}] as const).map(item=><label key={item.key} className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-border p-4 transition hover:bg-white/[.025]"><span><span className="block text-sm">{item.title}</span><span className="mt-1 block text-xs text-muted-foreground/60">{item.description}</span></span><input type="checkbox" checked={notifications[item.key]} onChange={event=>updateNotification(item.key,event.target.checked)} className="h-4 w-4 shrink-0 accent-white"/></label>)}
       </div>
       <p className="mt-4 text-[10px] text-muted-foreground/50">Preferences are stored in this browser. Push and email delivery are not connected.</p>
-
+    </section>
 
     <section className="mt-4 rounded-2xl border border-white/[.07] bg-white/[.025] p-5 sm:p-6">
       <div className="flex items-center gap-3"><Sun className="h-5 w-5 text-foreground/45"/><div><h2 className="font-medium">Appearance</h2><p className="text-xs text-muted-foreground/70">Choose how Kyven looks on this device.</p></div></div>
