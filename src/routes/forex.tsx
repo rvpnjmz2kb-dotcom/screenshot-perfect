@@ -20,6 +20,9 @@ function Forex() {
   const [pair, setPair] = useState(pairs[0][0]);
   const [amount, setAmount] = useState("100");
   const [leverage, setLeverage] = useState(5);
+  const [useRisk, setUseRisk] = useState(false);
+  const [stopLoss, setStopLoss] = useState("");
+  const [takeProfit, setTakeProfit] = useState("");
   const [message, setMessage] = useState("");
   const leverageMarks = Array.from({ length: 41 }, (_, index) => index * 2.5);
   const label = pairs.find(([symbol]) => symbol === pair)?.[1] ?? "EUR/USD";
@@ -88,6 +91,33 @@ function Forex() {
                   <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-border bg-background text-xs font-bold sm:h-12 sm:w-12 sm:text-sm">{leverage}x</div>
                 </div>
               </div>
+
+              <div className="flex items-center justify-between gap-3 py-1">
+                <span className="text-sm font-semibold">Use TP/SL</span>
+                <label className="relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full bg-muted" aria-label="Toggle TP/SL">
+                  <input type="checkbox" checked={useRisk} onChange={(e) => setUseRisk(e.target.checked)} className="peer sr-only" />
+                  <span className="h-4 w-4 translate-x-1 rounded-full bg-foreground transition peer-checked:translate-x-5 peer-checked:bg-primary" />
+                </label>
+              </div>
+
+              {useRisk && (
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="mb-1 block text-[11px] font-semibold text-muted-foreground">Stop Loss</span>
+                    <div className="flex h-11 items-center rounded-xl border border-border bg-background px-3">
+                      <input inputMode="decimal" value={stopLoss} onChange={(e) => setStopLoss(e.target.value.replace(/[^0-9.]/g, ""))} placeholder="Price" className="min-w-0 flex-1 bg-transparent text-sm font-semibold outline-none" />
+                      <span className="rounded-lg bg-muted px-2 py-1 text-[10px] font-bold">Price</span>
+                    </div>
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-[11px] font-semibold text-muted-foreground">Take Profit</span>
+                    <div className="flex h-11 items-center rounded-xl border border-border bg-background px-3">
+                      <input inputMode="decimal" value={takeProfit} onChange={(e) => setTakeProfit(e.target.value.replace(/[^0-9.]/g, ""))} placeholder="Price" className="min-w-0 flex-1 bg-transparent text-sm font-semibold outline-none" />
+                      <span className="rounded-lg bg-muted px-2 py-1 text-[10px] font-bold">Price</span>
+                    </div>
+                  </label>
+                </div>
+              )}
 
               {message && <p className="rounded-xl border border-border bg-background p-3 text-xs text-muted-foreground">{message}</p>}
 
