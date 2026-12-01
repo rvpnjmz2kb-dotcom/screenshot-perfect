@@ -311,47 +311,65 @@ export function convertDemoAsset(fromSymbol: string, toSymbol: string, amount: n
 }
 
 
-const WALLET_SEEDED_KEY = "kyven-demo-wallet-seeded-v1";
+const WALLET_SEEDED_KEY = "kyven-demo-wallet-seeded-v2";
 
-/** One-time paper allocation so a fresh demo wallet opens with separate crypto balances. */
+const DEMO_WALLET_TARGETS = [
+  { symbol: "BTC", weight: 0.24 },
+  { symbol: "ETH", weight: 0.18 },
+  { symbol: "SOL", weight: 0.13 },
+  { symbol: "XRP", weight: 0.10 },
+  { symbol: "DOGE", weight: 0.08 },
+  { symbol: "PEPE", weight: 0.07 },
+  { symbol: "BNB", weight: 0.07 },
+  { symbol: "AVAX", weight: 0.05 },
+  { symbol: "LINK", weight: 0.04 },
+  { symbol: "ADA", weight: 0.04 },
+];
+
+/** Ensure the demo wallet contains the expanded crypto allocation, including wallets created before the 10-asset update. */
 export function seedDemoWallet(prices: Record<string, number>) {
-  if (typeof window === "undefined" || window.localStorage.getItem(WALLET_SEEDED_KEY)) return false;
+  if (typeof window === "undefined") return false;
   const account = getDemoAccount();
-  if (account.holdings.length > 0 || account.balance <= 0) {
+  const existingSymbols = new Set(account.holdings.map((item) => item.symbol.toUpperCase()));
+  const missing = DEMO_WALLET_TARGETS.filter(
+    (item) => !existingSymbols.has(item.symbol) && Number.isFinite(prices[item.symbol]) && prices[item.symbol] > 0,
+  );
+  if (missing.length === 0) {
     window.localStorage.setItem(WALLET_SEEDED_KEY, "1");
     return false;
   }
-  const targets = [
-    { symbol: "BTC", weight: 0.24 },
-    { symbol: "ETH", weight: 0.18 },
-    { symbol: "SOL", weight: 0.13 },
-    { symbol: "XRP", weight: 0.10 },
-    { symbol: "DOGE", weight: 0.08 },
-    { symbol: "PEPE", weight: 0.07 },
-    { symbol: "BNB", weight: 0.07 },
-    { symbol: "AVAX", weight: 0.05 },
-    { symbol: "LINK", weight: 0.04 },
-    { symbol: "ADA", weight: 0.04 },
-  ].filter((item) => Number.isFinite(prices[item.symbol]) && prices[item.symbol] > 0);
-  if (targets.length === 0) return false;
-  const weightTotal = targets.reduce((sum, item) => sum + item.weight, 0);
-  const invested = account.balance * 0.8;
+
+  const available = account.balance;
+  const allocation = Math.min(available * 0.5, 2500);
+  const weightTotal = missing.reduce((sum, item) => sum + item.weight, 0);
   const now = new Date().toISOString();
-  const holdings: DemoHolding[] = targets.map((item) => {
-    const amount = invested * item.weight / weightTotal;
+  const additions: DemoHolding[] = missing.map((item) => {
+    const usdAmount = allocation * item.weight / weightTotal;
     const price = prices[item.symbol];
-    return { symbol: item.symbol, quantity: amount / price, averageBuyPrice: price, updatedAt: now };
+    return {
+      symbol: item.symbol,
+      quantity: usdAmount / price,
+      averageBuyPrice: price,
+      updatedAt: now,
+    };
   });
+
   const event: DemoEvent = {
-    id: `evt-wallet-${Date.now()}`,
+    id: `evt-wallet-expand-${Date.now()}`,
     type: "trade",
-    title: "Created demo crypto allocation",
-    detail: "Simulated BTC, ETH, SOL, XRP, DOGE, PEPE, BNB, AVAX, LINK and ADA balances",
-    amount: -invested,
+    title: "Expanded demo crypto allocation",
+    detail: `Added ${missing.map((item) => item.symbol).join(", ")} to the simulated wallet`,
+    amount: -allocation,
     status: "Completed",
     createdAt: now,
   };
-  publish({ ...account, balance: account.balance - invested, holdings, events: [event, ...account.events] });
+
+  publish({
+    ...account,
+    balance: account.balance - allocation,
+    holdings: [...account.holdings, ...additions],
+    events: [event, ...account.events],
+  });
   window.localStorage.setItem(WALLET_SEEDED_KEY, "1");
   return true;
 }
