@@ -18,15 +18,16 @@ function Trade() {
   const [duration, setDuration] = useState("2 minutes");
   const [useRisk, setUseRisk] = useState(false);
   const [message, setMessage] = useState("");
+  const [accountMode, setAccountMode] = useState<"demo" | "real">("demo");
 
   const price = btc?.current_price ?? 0;
   const balance = account.balance;
-  const accountMode = typeof window !== "undefined" ? window.localStorage.getItem("kyven-account-mode-v1") ?? "demo" : "demo";
   const insufficient = Number(amount) > balance;
   const leverageMarks = useMemo(() => Array.from({ length: 41 }, (_, index) => index * 2.5), []);
 
   useEffect(() => {
-    const sync = () => {};
+    const sync = () => setAccountMode(window.localStorage.getItem("kyven-account-mode-v1") === "real" ? "real" : "demo");
+    sync();
     window.addEventListener("kyven-account-mode-change", sync);
     return () => window.removeEventListener("kyven-account-mode-change", sync);
   }, []);
