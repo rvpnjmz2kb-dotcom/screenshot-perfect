@@ -89,7 +89,7 @@ function Trade() {
               <p className="mb-3 text-base font-semibold text-muted-foreground sm:text-lg">Leverage:</p>
               <div className="flex items-center gap-3 sm:gap-5">
                 <div className="min-w-0 flex-1">
-                  <div className="relative h-10">
+                  <div className="relative h-7">
                     <div className="pointer-events-none absolute inset-x-1 top-1/2 flex -translate-y-1/2 justify-between">
                       {leverageMarks.map((mark) => (
                         <span key={mark} className={mark % 25 === 0 ? "h-8 w-[2px] rounded-full bg-muted-foreground/80" : "h-5 w-[2px] rounded-full bg-muted-foreground/60"} />
@@ -103,14 +103,14 @@ function Trade() {
                       step="2.5"
                       value={leverage}
                       onChange={(e)=>setLeverage(Number(e.target.value))}
-                      className="relative z-10 h-10 w-full cursor-pointer appearance-none bg-transparent accent-primary"
+                      className="relative z-10 h-7 w-full cursor-pointer appearance-none bg-transparent accent-primary"
                     />
                   </div>
-                  <div className="mt-1 flex justify-between text-sm font-bold text-muted-foreground sm:text-base">
+                  <div className="mt-1 flex justify-between text-xs font-bold text-muted-foreground sm:text-sm">
                     <span>0x</span><span>25x</span><span>50x</span><span>75x</span><span>100x</span>
                   </div>
                 </div>
-                <div className="grid h-24 w-24 shrink-0 place-items-center rounded-2xl border border-border bg-background text-2xl font-bold sm:h-24 sm:w-24">{leverage}x</div>
+                <div className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl border border-border bg-background text-xl font-bold sm:h-20 sm:w-20">{leverage}x</div>
               </div>
             </div>
 
