@@ -74,6 +74,21 @@ export function KyvenShell({ children }: { children: ReactNode }) {
   }, [navigate]);
 
   useEffect(() => {
+    const savedAccount = window.localStorage.getItem("kyven-account-mode-v1");
+    if (savedAccount === "real" || savedAccount === "demo") setAccountMode(savedAccount);
+    const onAccountModeChange = () => {
+      const next = window.localStorage.getItem("kyven-account-mode-v1");
+      if (next === "real" || next === "demo") setAccountMode(next);
+    };
+    window.addEventListener("kyven-account-mode-change", onAccountModeChange);
+    window.addEventListener("storage", onAccountModeChange);
+    return () => {
+      window.removeEventListener("kyven-account-mode-change", onAccountModeChange);
+      window.removeEventListener("storage", onAccountModeChange);
+    };
+  }, []);
+
+  useEffect(() => {
     const saved = window.localStorage.getItem("kyven-theme-v1");
     const next = saved === "light" ? "light" : "dark";
     setTheme(next);
