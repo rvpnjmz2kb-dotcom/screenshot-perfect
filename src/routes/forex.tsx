@@ -21,6 +21,7 @@ function Forex() {
   const [amount, setAmount] = useState("100");
   const [leverage, setLeverage] = useState(5);
   const [message, setMessage] = useState("");
+  const leverageMarks = Array.from({ length: 41 }, (_, index) => index * 2.5);
   const label = pairs.find(([symbol]) => symbol === pair)?.[1] ?? "EUR/USD";
   const chart = "https://s.tradingview.com/widgetembed/?frameElementId=kyven-forex&symbol=" + encodeURIComponent(pair) + "&interval=60&hidesidetoolbar=1&symboledit=0&toolbarbg=%230b1113&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&studies=%5B%5D&hidevolume=0&hidelegend=0&calendar=0&hotlist=0&locale=en";
 
@@ -67,12 +68,24 @@ function Forex() {
               </label>
 
               <div className="rounded-xl border border-border bg-background p-3">
-                <div className="flex items-center justify-between text-xs font-semibold">
+                <div className="mb-2 flex items-center justify-between text-xs font-semibold">
                   <span>Leverage</span><span>{leverage}x</span>
                 </div>
-                <input aria-label="Forex leverage" type="range" min="1" max="100" value={leverage} onChange={(e) => setLeverage(Number(e.target.value))} className="mt-2 h-5 w-full accent-primary" />
-                <div className="flex justify-between text-[9px] font-bold text-muted-foreground">
-                  <span>1x</span><span>25x</span><span>50x</span><span>75x</span><span>100x</span>
+                <div className="flex items-center gap-3 sm:gap-4">
+                  <div className="min-w-0 flex-1">
+                    <div className="relative h-7">
+                      <div className="pointer-events-none absolute inset-x-1 top-1/2 flex h-8 -translate-y-1/2 items-center justify-between">
+                        {leverageMarks.map((mark) => (
+                          <span key={mark} className={mark % 25 === 0 ? "h-8 w-px rounded-full bg-muted-foreground/80" : "h-4 w-px rounded-full bg-muted-foreground/60"} />
+                        ))}
+                      </div>
+                      <input aria-label="Forex leverage" type="range" min="0" max="100" step="2.5" value={leverage} onChange={(e) => setLeverage(Number(e.target.value))} className="relative z-10 h-7 w-full cursor-pointer appearance-none bg-transparent accent-primary" />
+                    </div>
+                    <div className="mt-1 flex justify-between text-[9px] font-bold text-muted-foreground sm:text-[10px]">
+                      <span>0x</span><span>25x</span><span>50x</span><span>75x</span><span>100x</span>
+                    </div>
+                  </div>
+                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-border bg-background text-xs font-bold sm:h-12 sm:w-12 sm:text-sm">{leverage}x</div>
                 </div>
               </div>
 
