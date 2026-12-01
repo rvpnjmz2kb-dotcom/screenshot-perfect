@@ -49,17 +49,7 @@ function Dashboard() {
     return { ...item, market, qty, value: qty * (market?.current_price ?? holding?.averageBuyPrice ?? 0) };
   }), [liveAssets, account.holdings]);
 
-  const values = points.slice(-28).map((p) => p.price);
-  const fallback = [103, 101, 105, 104, 108, 106, 111, 109, 113, 110, 116, 114, 119, 117, 121, 118];
-  const chart = values.length > 4 ? values : fallback;
-  const min = Math.min(...chart);
-  const max = Math.max(...chart);
-  const range = max - min || 1;
-  const path = chart.map((v, i) => {
-    const x = 2 + (i / (chart.length - 1)) * 96;
-    const y = 78 - ((v - min) / range) * 58;
-    return (i ? "L" : "M") + " " + x.toFixed(2) + " " + y.toFixed(2);
-  }).join(" ");
+
 
   return (
     <KyvenShell>
