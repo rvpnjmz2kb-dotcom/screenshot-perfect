@@ -139,12 +139,12 @@ export function KyvenShell({ children }: { children: ReactNode }) {
   if (!authReady) return <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">Loading your Kyven workspace…</div>;
   if (authIssue) return <div className="grid min-h-screen place-items-center bg-background px-5 text-center text-sm text-muted-foreground"><div><p className="font-semibold text-foreground">Authentication unavailable</p><p className="mt-2 max-w-md">{authIssue}</p><Link to="/login" className="mt-5 inline-flex rounded-xl bg-primary px-4 py-2 font-semibold text-primary-foreground">Go to login</Link></div></div>;
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[230px] border-r border-border bg-background lg:block">
-        <div className="flex h-16 items-center px-6">
+    <div className="kyven-compact min-h-screen bg-background text-foreground">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[210px] border-r border-border bg-background lg:block">
+        <div className="flex h-14 items-center px-5">
           <Link to="/app" className="flex items-center"><span className="text-lg font-semibold tracking-tight">kyven</span></Link>
         </div>
-        <div className="px-3 pt-5">
+        <div className="px-3 pt-4">
           <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Workspace</p>
           <nav className="space-y-1">
             {nav.map((item) => { const active = item.to === "/" ? location.pathname === "/" : location.pathname.startsWith(item.to); const Icon = item.icon; return <Link key={item.label} to={item.to} className={active ? "flex h-10 items-center gap-3 rounded-lg bg-accent px-3 text-sm text-accent-foreground transition" : "flex h-10 items-center gap-3 rounded-lg px-3 text-sm text-muted-foreground transition hover:bg-accent hover:text-accent-foreground"}><Icon className="h-4 w-4" />{item.label}</Link>; })}
@@ -154,8 +154,8 @@ export function KyvenShell({ children }: { children: ReactNode }) {
           <Link to="/settings" className="flex h-10 items-center gap-3 rounded-lg px-3 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><Settings className="h-4 w-4" /> Settings</Link>
         </div>
       </aside>
-      <div className="lg:pl-[230px]">
-        <header className="sticky top-0 z-20 mx-4 mt-4 flex h-16 items-center justify-between rounded-[20px] border border-border bg-card px-4 backdrop-blur-xl sm:px-6 lg:mx-0 lg:mt-0 lg:h-16 lg:rounded-none lg:border-x-0 lg:border-t-0">
+      <div className="lg:pl-[210px]">
+        <header className="sticky top-0 z-20 mx-4 mt-3 flex h-14 items-center justify-between rounded-[20px] border border-border bg-card px-4 backdrop-blur-xl sm:px-5 lg:mx-0 lg:mt-0 lg:h-14 lg:rounded-none lg:border-x-0 lg:border-t-0">
           <div className="relative flex items-center gap-3">
             <button onClick={()=>setMenuOpen(open=>!open)} aria-label="Open menu" aria-expanded={menuOpen} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border text-muted-foreground hover:bg-white/[0.05]">{menuOpen?<X className="h-4 w-4"/>:<Menu className="h-4 w-4"/>}</button>
             {menuOpen&&<div className="absolute left-0 top-12 z-50 w-52 rounded-xl border border-border bg-popover p-2 shadow-2xl">{moreNav.map(item=>{const Icon=item.icon;const active=location.pathname.startsWith(item.to);return <Link key={item.label} to={item.to} onClick={()=>setMenuOpen(false)} className={active ? "flex h-10 items-center gap-3 rounded-lg bg-accent px-3 text-sm text-accent-foreground" : "flex h-10 items-center gap-3 rounded-lg px-3 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"}><Icon className="h-4 w-4"/>{item.label}</Link>;})}</div>}
