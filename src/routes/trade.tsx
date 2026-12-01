@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ChevronDown, MessageCircle } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { formatUsd, placeDemoOrder, useDemoAccount } from "@/lib/demo-account";
@@ -8,6 +8,7 @@ import { formatMarketPrice, useMarketData } from "@/lib/market-data";
 export const Route = createFileRoute("/trade")({ component: Trade });
 
 function Trade() {
+  const navigate = useNavigate();
   const account = useDemoAccount();
   const { assets, isLive } = useMarketData();
   const btc = assets.find((asset) => asset.symbol.toUpperCase() === "BTC") ?? assets[0];
@@ -56,7 +57,7 @@ function Trade() {
         </div>
         <div className="mt-3 grid grid-cols-3 gap-1.5">
           <Link to="/trade" className="rounded-lg bg-primary px-2 py-2.5 text-center text-xs font-bold text-primary-foreground">Crypto</Link>
-          <Link to="/trade/forex" className="rounded-lg bg-muted px-2 py-2.5 text-center text-xs font-bold text-muted-foreground hover:text-foreground">Forex</Link>
+          <Link to="/forex" className="rounded-lg bg-muted px-2 py-2.5 text-center text-xs font-bold text-muted-foreground hover:text-foreground">Forex</Link>
           <Link to="/trade/stocks" className="rounded-lg bg-muted px-2 py-2.5 text-center text-xs font-bold text-muted-foreground hover:text-foreground">Stocks</Link>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -76,7 +77,7 @@ function Trade() {
             <label className="block">
               <span className="mb-2 block text-sm font-semibold text-muted-foreground">Trade type:</span>
               <div className="relative">
-                <select value={tradeType} onChange={(e)=>setTradeType(e.target.value)} className="h-12 w-full appearance-none rounded-xl border border-border bg-background px-4 text-base font-semibold text-foreground outline-none focus:border-primary">
+                <select value={tradeType} onChange={(e)=>{ const next=e.target.value; setTradeType(next); if(next==="Forex") void navigate({ to: "/forex" }); if(next==="Stocks") void navigate({ to: "/trade/stocks" }); }} className="h-12 w-full appearance-none rounded-xl border border-border bg-background px-4 text-base font-semibold text-foreground outline-none focus:border-primary">
                   <option>Crypto</option>
                   <option>Stocks</option>
                   <option>Forex</option>
