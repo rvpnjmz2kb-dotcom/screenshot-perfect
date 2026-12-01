@@ -36,6 +36,12 @@ jobs:
       - name: Configure single-page app fallback
         run: cp .output/public/index.html .output/public/404.html
 
+      - name: Create static route entry points
+        run: |
+          mkdir -p .output/public/trade/forex .output/public/trade/stocks
+          cp .output/public/index.html .output/public/trade/forex/index.html
+          cp .output/public/index.html .output/public/trade/stocks/index.html
+
       - name: Publish static site
         uses: peaceiris/actions-gh-pages@v4
         with:
