@@ -137,7 +137,6 @@ export function KyvenShell({ children }: { children: ReactNode }) {
         </div>
         <div className="absolute bottom-4 left-3 right-3">
           <Link to="/settings" className="flex h-10 items-center gap-3 rounded-lg px-3 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"><Settings className="h-4 w-4" /> Settings</Link>
-          <div className="mt-3 rounded-xl border border-border bg-card p-3"><p className="text-[10px] uppercase tracking-wider text-white/30">Trading mode</p><div className="mt-2 flex items-center gap-2 text-xs text-card-foreground"><span className="h-2 w-2 rounded-full bg-emerald-400" /> Demo account</div></div>
         </div>
       </aside>
       <div className="lg:pl-[230px]">
