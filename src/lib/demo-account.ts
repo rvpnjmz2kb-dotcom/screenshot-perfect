@@ -322,11 +322,16 @@ export function seedDemoWallet(prices: Record<string, number>) {
     return false;
   }
   const targets = [
-    { symbol: "BTC", weight: 0.30 },
-    { symbol: "ETH", weight: 0.25 },
-    { symbol: "SOL", weight: 0.20 },
-    { symbol: "XRP", weight: 0.15 },
-    { symbol: "DOGE", weight: 0.10 },
+    { symbol: "BTC", weight: 0.24 },
+    { symbol: "ETH", weight: 0.18 },
+    { symbol: "SOL", weight: 0.13 },
+    { symbol: "XRP", weight: 0.10 },
+    { symbol: "DOGE", weight: 0.08 },
+    { symbol: "PEPE", weight: 0.07 },
+    { symbol: "BNB", weight: 0.07 },
+    { symbol: "AVAX", weight: 0.05 },
+    { symbol: "LINK", weight: 0.04 },
+    { symbol: "ADA", weight: 0.04 },
   ].filter((item) => Number.isFinite(prices[item.symbol]) && prices[item.symbol] > 0);
   if (targets.length === 0) return false;
   const weightTotal = targets.reduce((sum, item) => sum + item.weight, 0);
@@ -341,7 +346,7 @@ export function seedDemoWallet(prices: Record<string, number>) {
     id: `evt-wallet-${Date.now()}`,
     type: "trade",
     title: "Created demo crypto allocation",
-    detail: "Simulated BTC, ETH, SOL, XRP and DOGE balances",
+    detail: "Simulated BTC, ETH, SOL, XRP, DOGE, PEPE, BNB, AVAX, LINK and ADA balances",
     amount: -invested,
     status: "Completed",
     createdAt: now,
