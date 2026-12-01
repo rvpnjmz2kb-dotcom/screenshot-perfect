@@ -154,3 +154,14 @@
     color: var(--color-foreground);
   }
 }
+
+
+/* Kyven compact brokerage density */
+.kyven-compact {
+  zoom: 0.92;
+}
+@media (max-width: 640px) {
+  .kyven-compact {
+    zoom: 0.94;
+  }
+}
