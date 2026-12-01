@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeftRight, ArrowUpRight, ChevronRight, Download, History, Plus, Send, Wallet, X } from "lucide-react";
+import { ArrowLeftRight, History, Plus, Send, Wallet } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { addDemoHolding, formatUsd, removeDemoHolding, useDemoAccount } from "@/lib/demo-account";
 import { useMarketData } from "@/lib/market-data";
@@ -52,11 +52,18 @@ function WalletPage() {
 
           <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-border dark:bg-[#101116]">
             <div><p className="font-semibold">Wallet actions</p><p className="mt-1 text-xs text-gray-400 dark:text-muted-foreground/70">Manage your funds</p></div>
-            <div className="mt-5 grid grid-cols-2 gap-3">
-              <Link to="/deposit" className="rounded-xl border border-gray-200 p-4 text-xs font-medium transition hover:bg-gray-50 dark:border-border dark:hover:bg-muted/40"><Plus className="mb-3 h-4 w-4" />Deposit</Link>
-              <Link to="/withdraw" className="rounded-xl border border-gray-200 p-4 text-xs font-medium transition hover:bg-gray-50 dark:border-border dark:hover:bg-muted/40"><Send className="mb-3 h-4 w-4" />Withdraw</Link>
-              <Link to="/convert" className="rounded-xl border border-gray-200 p-4 text-xs font-medium transition hover:bg-gray-50 dark:border-border dark:hover:bg-muted/40"><ArrowLeftRight className="mb-3 h-4 w-4" />Swap</Link>
-              <Link to="/activity" className="rounded-xl border border-gray-200 p-4 text-xs font-medium transition hover:bg-gray-50 dark:border-border dark:hover:bg-muted/40"><History className="mb-3 h-4 w-4" />Activity</Link>
+            <div className="mt-5 grid grid-cols-4 gap-2">
+              {[
+                { label: "Deposit", icon: Plus, to: "/deposit" },
+                { label: "Withdraw", icon: Send, to: "/withdraw" },
+                { label: "Swap", icon: ArrowLeftRight, to: "/convert" },
+                { label: "Activity", icon: History, to: "/activity" },
+              ].map(({ label, icon: Icon, to }) => (
+                <Link key={label} to={to} className="flex min-w-0 flex-col items-center gap-2">
+                  <span className="grid h-12 w-12 place-items-center rounded-full bg-muted/80 sm:h-14 sm:w-14"><Icon className="h-5 w-5" /></span>
+                  <span className="text-[11px] font-semibold">{label}</span>
+                </Link>
+              ))}
             </div>
           </div>
         </section>
