@@ -109,7 +109,14 @@ export function KyvenShell({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  function switchAccountMode(mode: "demo" | "real") {\n    setAccountMode(mode);\n    window.localStorage.setItem("kyven-account-mode-v1", mode);\n    window.dispatchEvent(new Event("kyven-account-mode-change"));\n    setAccountMenuOpen(false);\n  }\n\n  async function signOut() {
+  function switchAccountMode(mode: "demo" | "real") {
+    setAccountMode(mode);
+    window.localStorage.setItem("kyven-account-mode-v1", mode);
+    window.dispatchEvent(new Event("kyven-account-mode-change"));
+    setAccountMenuOpen(false);
+  }
+
+  async function signOut() {
     await supabase.auth.signOut();
     await navigate({ to: "/" });
   }
