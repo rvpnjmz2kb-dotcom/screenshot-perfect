@@ -136,17 +136,6 @@ function Dashboard() {
             <section className="mt-3 rounded-[28px] border border-border bg-card px-5 py-12 text-center text-sm text-muted-foreground">{tab === "Overview" ? "Your portfolio overview will appear here." : "Asset categories will appear here."}</section>
           )}
 
-          <section className="mt-3 rounded-[28px] border border-border bg-card p-5 sm:p-7">
-            <div className="flex items-center justify-between">
-              <div><p className="text-[13px] text-muted-foreground">Trading progress</p><p className="mt-1 text-xl font-bold">0%</p></div>
-              <div className="text-right"><p className="text-[13px] text-muted-foreground">Signal strength</p><p className="mt-1 text-xl font-bold text-red-500">0%</p></div>
-            </div>
-            <div className="mt-5 grid grid-cols-15 gap-1.5">
-              {Array.from({ length: 15 }).map((_, i) => <span key={i} className="h-2 rounded-full bg-red-500/30" />)}
-            </div>
-            <div className="mt-4 h-2 rounded-full bg-muted"><div className="h-full w-0 rounded-full bg-primary" /></div>
-          </section>
-
           <section className="mt-3 overflow-hidden rounded-[28px] border border-border bg-card">
             <div className="flex items-center justify-between px-5 pt-5 sm:px-7">
               <div><p className="text-[13px] text-muted-foreground">Market</p><h2 className="mt-0.5 text-lg font-bold">{btc?.name ?? "Bitcoin"}</h2></div>
