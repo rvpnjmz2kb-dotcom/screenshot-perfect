@@ -3,4 +3,5 @@
 - [x] Add Lovable Cloud auth, profiles, demo account initialization, mock asset data, and owner-scoped trading storage.
 - [ ] Build login, registration, confirmation, password recovery, and protected app navigation.
 - [ ] Build the responsive Kyven terminal and its markets, trade, portfolio, discover, strategy, activity, and settings views.
+- [ ] Add the screenshot-inspired responsive paper trade ticket, account switcher, and settings controls.
 - [ ] Verify paper-trade calculations, the signed-in demo flow, page metadata, and mobile layout.
