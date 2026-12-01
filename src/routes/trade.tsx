@@ -46,6 +46,30 @@ function Trade() {
 
   return <KyvenShell>
     <div className="mx-auto w-full max-w-[700px] px-3 pb-20 pt-3 sm:px-4 sm:pt-4">
+      <section className="mb-3 rounded-2xl border border-border bg-card p-3 sm:p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Trade</p>
+            <h1 className="mt-1 text-lg font-bold">Choose a market</h1>
+          </div>
+          <span className="rounded-full bg-muted px-2.5 py-1 text-[10px] font-bold text-muted-foreground">Demo</span>
+        </div>
+        <div className="mt-3 grid grid-cols-3 gap-1.5">
+          <Link to="/trade" className="rounded-lg bg-primary px-2 py-2.5 text-center text-xs font-bold text-primary-foreground">Crypto</Link>
+          <Link to="/trade/forex" className="rounded-lg bg-muted px-2 py-2.5 text-center text-xs font-bold text-muted-foreground hover:text-foreground">Forex</Link>
+          <Link to="/trade/stocks" className="rounded-lg bg-muted px-2 py-2.5 text-center text-xs font-bold text-muted-foreground hover:text-foreground">Stocks</Link>
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <Link to="/trade/forex" className="rounded-xl border border-border bg-background p-3 transition hover:border-primary/50">
+            <p className="text-sm font-bold">Forex</p>
+            <p className="mt-1 text-[11px] text-muted-foreground">Major currency pairs</p>
+          </Link>
+          <Link to="/trade/stocks" className="rounded-xl border border-border bg-background p-3 transition hover:border-primary/50">
+            <p className="text-sm font-bold">Stocks</p>
+            <p className="mt-1 text-[11px] text-muted-foreground">US equities</p>
+          </Link>
+        </div>
+      </section>
       <section className="overflow-hidden rounded-2xl border border-border bg-card">
         <div className="px-3 pb-3 pt-4 sm:px-5">
           <div className="grid gap-3">
@@ -168,5 +192,5 @@ function Trade() {
 
       <Link to="/alerts" aria-label="Open trade messages" className="fixed bottom-20 right-4 z-30 grid h-11 w-11 place-items-center rounded-full bg-primary text-primary-foreground shadow-2xl lg:bottom-6 lg:right-8"><MessageCircle className="h-5 w-5"/></Link>
     </div>
-  </KyvenShell>;
+      <section className="mt-3 rounded-2xl border border-border bg-card p-3 sm:p-4">\n        <div className="flex items-center justify-between"><div><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">More markets</p><h2 className="mt-1 text-sm font-bold">More ways to trade</h2></div></div>\n        <div className="mt-3 grid grid-cols-2 gap-2">\n          <div className="rounded-xl border border-border bg-background p-3"><p className="text-sm font-bold">Copy Trading</p><p className="mt-1 text-[11px] text-muted-foreground">Mirror selected traders</p><span className="mt-2 inline-flex rounded-full bg-muted px-2 py-1 text-[9px] font-bold text-muted-foreground">SOON</span></div>\n          <div className="rounded-xl border border-border bg-background p-3"><p className="text-sm font-bold">AI Trading</p><p className="mt-1 text-[11px] text-muted-foreground">Automated strategies</p><span className="mt-2 inline-flex rounded-full bg-muted px-2 py-1 text-[9px] font-bold text-muted-foreground">SOON</span></div>\n          <div className="rounded-xl border border-border bg-background p-3"><p className="text-sm font-bold">TradeFi</p><p className="mt-1 text-[11px] text-muted-foreground">Yield opportunities</p><span className="mt-2 inline-flex rounded-full bg-muted px-2 py-1 text-[9px] font-bold text-muted-foreground">SOON</span></div>\n          <div className="rounded-xl border border-border bg-background p-3"><p className="text-sm font-bold">Meme Coin Trading</p><p className="mt-1 text-[11px] text-muted-foreground">High-volatility markets</p><span className="mt-2 inline-flex rounded-full bg-muted px-2 py-1 text-[9px] font-bold text-muted-foreground">NEW</span></div>\n        </div>\n      </section>\n    </div>\n  </KyvenShell>;
 }
