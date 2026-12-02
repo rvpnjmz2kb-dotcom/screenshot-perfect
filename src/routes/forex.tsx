@@ -5,8 +5,8 @@ import { KyvenShell } from "@/components/kyven/kyven-shell";
 
 export const Route = createFileRoute("/forex")({
   head: () => ({ meta: [
-    { title: "Forex Market Demo | Kyven Markets" },
-    { name: "description", content: "Explore forex currency pairs and practice with the simulated Kyven Markets trading interface." },
+    { title: "Forex Market Live | Kyven Markets" },
+    { name: "description", content: "Explore forex currency pairs and practice with the live connected brokerage trading interface." },
     { property: "og:title", content: "Forex Market Demo | Kyven Markets" },
     { property: "og:description", content: "Explore forex currency pairs and practice with the simulated Kyven Markets trading interface." },
     { property: "og:type", content: "website" },
@@ -58,7 +58,7 @@ function Forex() {
                 <p className="text-xs font-semibold text-muted-foreground">Currency pair</p>
                 <p className="mt-0.5 text-base font-bold">{label}</p>
               </div>
-              <span className="rounded-full bg-muted px-2.5 py-1 text-[10px] font-bold text-muted-foreground">DEMO</span>
+              <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold text-primary">LIVE</span>
             </div>
             <div className="mt-3 grid grid-cols-4 gap-1.5 sm:grid-cols-8">
               {pairs.map(([symbol, name]) => (
@@ -132,8 +132,8 @@ function Forex() {
               {message && <p className="rounded-xl border border-border bg-background p-3 text-xs text-muted-foreground">{message}</p>}
 
               <div className="grid grid-cols-2 gap-2">
-                <button onClick={() => setMessage("Demo buy order ready for " + label + ".")} className="h-11 rounded-xl bg-emerald-500 text-sm font-bold text-white">Buy</button>
-                <button onClick={() => setMessage("Demo sell order ready for " + label + ".")} className="h-11 rounded-xl bg-red-500 text-sm font-bold text-white">Sell</button>
+                <button onClick={() => setMessage("Connect a supported live brokerage account in Settings before placing real orders.")} className="h-11 rounded-xl bg-emerald-500 text-sm font-bold text-white">Buy</button>
+                <button onClick={() => setMessage("Connect a supported live brokerage account in Settings before placing real orders.")} className="h-11 rounded-xl bg-red-500 text-sm font-bold text-white">Sell</button>
               </div>
             </div>
           </div>
