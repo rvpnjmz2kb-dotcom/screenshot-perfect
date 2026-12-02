@@ -23,9 +23,10 @@ function WalletPage() {
   const { assets, isLive, updatedAt } = useMarketData();
 
   useEffect(() => {
+    if (account.holdings.length >= 10) return;
     const prices = Object.fromEntries(assets.map((asset) => [asset.symbol.toUpperCase(), asset.current_price]));
     seedDemoWallet(prices);
-  }, [assets]);
+  }, [account.holdings.length, assets]);
 
   const marketMap = useMemo(() => new Map(assets.map((asset) => [asset.symbol.toUpperCase(), asset])), [assets]);
   const holdings = useMemo(() => account.holdings.map((holding) => {
