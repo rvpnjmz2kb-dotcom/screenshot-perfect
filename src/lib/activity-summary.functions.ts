@@ -1,7 +1,17 @@
 import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
-import { createServerFn } from "@tanstack/react-start";
+import { createMiddleware, createServerFn } from "@tanstack/react-start";
+import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+const attachSupabaseAuth = createMiddleware({ type: "function" }).client(async ({ next }) => {
+  const { data } = await supabase.auth.getSession();
+  return next({
+    headers: data.session?.access_token
+      ? { Authorization: `Bearer ${data.session.access_token}` }
+      : {},
+  });
+});
 
 const activitySummaryInput = z.object({
   eventType: z.enum(["trade", "position", "deposit", "withdraw"]),
@@ -17,7 +27,7 @@ type SummaryResult =
   | { ok: false; message: string; retryable: boolean; retryAfterSeconds?: number };
 
 export const generateActivitySummary = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([attachSupabaseAuth, requireSupabaseAuth])
   .inputValidator((input: unknown) => activitySummaryInput.parse(input))
   .handler(async ({ data }): Promise<SummaryResult> => {
     let responseText = "";
