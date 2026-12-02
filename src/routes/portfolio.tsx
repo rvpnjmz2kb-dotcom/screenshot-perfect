@@ -4,6 +4,7 @@ import { ArrowLeftRight, History, Plus, Send, Wallet } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 
 import { useMarketData } from "@/lib/market-data";
+import { formatAccountCurrency } from "@/lib/account-currency";
 
 export const Route = createFileRoute("/portfolio")({
   head: () => ({ meta: [
@@ -48,7 +49,7 @@ function WalletPage() {
         <section>
           <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-border dark:bg-[#101116]">
             <div className="flex items-start justify-between gap-4">
-              <div><p className="text-sm text-gray-500 dark:text-muted-foreground">Total wallet balance</p><p className="mt-2 text-4xl font-semibold tracking-tight tabular-nums">{formatUsd(totalValue)}</p><p className="mt-2 text-xs text-gray-400 dark:text-muted-foreground/60">{isLive ? "Live market valuations" : "Indicative market valuations"}</p></div>
+              <div><p className="text-sm text-gray-500 dark:text-muted-foreground">Total wallet balance</p><p className="mt-2 text-4xl font-semibold tracking-tight tabular-nums">{formatAccountCurrency(totalValue)}</p><p className="mt-2 text-xs text-gray-400 dark:text-muted-foreground/60">{isLive ? "Live market valuations" : "Indicative market valuations"}</p></div>
               <Wallet className="h-5 w-5 text-gray-400 dark:text-muted-foreground/70" />
             </div>
             <div className="mt-5 border-t border-gray-100 pt-5 dark:border-border">
@@ -73,7 +74,7 @@ function WalletPage() {
           {topAssets.length ? <div className="divide-y divide-gray-100 dark:divide-white/[0.06]">
             {topAssets.map((holding) => <Link key={holding.symbol} to="/asset/$symbol" params={{ symbol: holding.symbol.toLowerCase() }} className="flex items-center justify-between gap-4 px-5 py-4 transition hover:bg-gray-50 dark:hover:bg-card/60">
               <div className="flex min-w-0 items-center gap-3">{assetIcon(holding.image, holding.symbol)}<div className="min-w-0"><p className="truncate text-sm font-semibold">{holding.name}</p><p className="mt-0.5 text-[11px] text-gray-400 dark:text-muted-foreground/60">{holding.quantity.toLocaleString("en-US", { maximumFractionDigits: 8 })} {holding.symbol}</p></div></div>
-              <div className="text-right"><p className="text-sm font-semibold tabular-nums">{formatUsd(holding.value)}</p><p className={holding.change >= 0 ? "mt-0.5 text-[11px] text-emerald-500" : "mt-0.5 text-[11px] text-red-500"}>{holding.change >= 0 ? "+" : ""}{holding.change.toFixed(2)}%</p></div>
+              <div className="text-right"><p className="text-sm font-semibold tabular-nums">{formatAccountCurrency(holding.value)}</p><p className={holding.change >= 0 ? "mt-0.5 text-[11px] text-emerald-500" : "mt-0.5 text-[11px] text-red-500"}>{holding.change >= 0 ? "+" : ""}{holding.change.toFixed(2)}%</p></div>
             </Link>)}
           </div> : <div className="px-5 py-14 text-center"><div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-gray-100 dark:bg-accent"><Wallet className="h-5 w-5 text-gray-400" /></div><p className="mt-4 text-sm font-semibold">No crypto holdings yet</p><p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-gray-400 dark:text-muted-foreground/70">Your wallet will show crypto balances here after funds are added or assets are swapped.</p><Link to="/deposit" className="mt-5 inline-flex rounded-xl bg-[#111827] px-4 py-2.5 text-xs font-semibold text-foreground dark:bg-white dark:text-black">Deposit crypto</Link></div>}
         </section>
