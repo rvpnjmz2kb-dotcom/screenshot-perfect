@@ -4,7 +4,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { refreshCurrencyRates } from "@/lib/account-currency";
 import { Activity, ArrowLeftRight, BarChart3, Compass, LayoutDashboard, Settings, Sparkles, Wallet, LineChart, Search, Bell, Menu, X, ChevronDown } from "lucide-react";
 import { addNotification, getUnreadNotificationCount } from "@/lib/notifications";
-import { getDemoAccount } from "@/lib/demo-account";
 import type { ReactNode } from "react";
 
 const nav = [
@@ -31,8 +30,6 @@ export function KyvenShell({ children }: { children: ReactNode }) {
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
-  const [accountMode, setAccountMode] = useState<"demo" | "real">("demo");
-  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -74,21 +71,6 @@ export function KyvenShell({ children }: { children: ReactNode }) {
   }, [navigate]);
 
   useEffect(() => {
-    const savedAccount = window.localStorage.getItem("kyven-account-mode-v1");
-    if (savedAccount === "real" || savedAccount === "demo") setAccountMode(savedAccount);
-    const onAccountModeChange = () => {
-      const next = window.localStorage.getItem("kyven-account-mode-v1");
-      if (next === "real" || next === "demo") setAccountMode(next);
-    };
-    window.addEventListener("kyven-account-mode-change", onAccountModeChange);
-    window.addEventListener("storage", onAccountModeChange);
-    return () => {
-      window.removeEventListener("kyven-account-mode-change", onAccountModeChange);
-      window.removeEventListener("storage", onAccountModeChange);
-    };
-  }, []);
-
-  useEffect(() => {
     const saved = window.localStorage.getItem("kyven-theme-v1");
     const next = saved === "light" ? "light" : "dark";
     setTheme(next);
@@ -101,35 +83,6 @@ export function KyvenShell({ children }: { children: ReactNode }) {
     document.documentElement.style.colorScheme = theme;
     window.localStorage.setItem("kyven-theme-v1", theme);
   }, [theme]);
-
-  useEffect(() => {
-    const refreshCount = () => setUnreadNotifications(getUnreadNotificationCount());
-    const syncAccountEvents = () => {
-      getDemoAccount().events.forEach(event => addNotification({
-        sourceId: `account-event:${event.id}`,
-        category: event.type === "deposit" ? "deposit" : event.type === "withdraw" ? "account" : "trading",
-        title: event.title,
-        detail: event.detail,
-      }));
-      refreshCount();
-    };
-    syncAccountEvents();
-    window.addEventListener("kyven-notifications-change", refreshCount);
-    window.addEventListener("kyven-demo-account-change", syncAccountEvents);
-    window.addEventListener("storage", syncAccountEvents);
-    return () => {
-      window.removeEventListener("kyven-notifications-change", refreshCount);
-      window.removeEventListener("kyven-demo-account-change", syncAccountEvents);
-      window.removeEventListener("storage", syncAccountEvents);
-    };
-  }, []);
-
-  function switchAccountMode(mode: "demo" | "real") {
-    setAccountMode(mode);
-    window.localStorage.setItem("kyven-account-mode-v1", mode);
-    window.dispatchEvent(new Event("kyven-account-mode-change"));
-    setAccountMenuOpen(false);
-  }
 
   async function signOut() {
     await supabase.auth.signOut();
@@ -161,7 +114,7 @@ export function KyvenShell({ children }: { children: ReactNode }) {
             {menuOpen&&<div className="absolute left-0 top-12 z-50 w-52 rounded-xl border border-border bg-popover p-2 shadow-2xl">{moreNav.map(item=>{const Icon=item.icon;const active=location.pathname.startsWith(item.to);return <Link key={item.label} to={item.to} onClick={()=>setMenuOpen(false)} className={active ? "flex h-10 items-center gap-3 rounded-lg bg-accent px-3 text-sm text-accent-foreground" : "flex h-10 items-center gap-3 rounded-lg px-3 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"}><Icon className="h-4 w-4"/>{item.label}</Link>;})}</div>}
             <div className="relative hidden sm:block"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input className="h-9 w-64 rounded-lg border border-border bg-muted/40 pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:border-white/15" placeholder="Search markets..." /></div>
           </div>
-          <div className="flex items-center gap-2 sm:gap-3"><div className="relative"><button onClick={()=>setAccountMenuOpen(open=>!open)} aria-haspopup="menu" aria-expanded={accountMenuOpen} aria-label={`Switch account, currently ${accountMode === "demo" ? "Demo" : "Real"} account`} className="flex h-11 min-w-[132px] items-center justify-between gap-2 rounded-xl border border-border bg-muted/40 px-3 text-left"><span className="min-w-0"><span className="block truncate text-sm font-bold">{accountMode === "demo" ? "$25,000 DEMO" : "$0.00 REAL"}</span><span className={`block text-[9px] font-semibold uppercase tracking-wider ${accountMode === "demo" ? "text-emerald-400" : "text-primary"}`}>{accountMode === "demo" ? "Simulated" : "Live account"}</span></span><ChevronDown className="h-4 w-4 shrink-0"/></button>{accountMenuOpen&&<div role="menu" className="absolute right-0 top-13 z-50 w-52 rounded-xl border border-border bg-popover p-2 shadow-2xl"><button role="menuitem" onClick={()=>switchAccountMode("demo")} className={`flex w-full items-center justify-between rounded-lg px-3 py-3 text-sm ${accountMode==="demo"?"bg-accent":"hover:bg-accent"}`}><span><span className="block font-semibold">Demo account</span><span className="text-[10px] text-muted-foreground">Practice with simulated funds</span></span>{accountMode==="demo"&&<span className="text-primary">✓</span>}</button><button role="menuitem" onClick={()=>switchAccountMode("real")} className={`mt-1 flex w-full items-center justify-between rounded-lg px-3 py-3 text-sm ${accountMode==="real"?"bg-accent":"hover:bg-accent"}`}><span><span className="block font-semibold">Real account</span><span className="text-[10px] text-muted-foreground">Live funds when connected</span></span>{accountMode==="real"&&<span className="text-primary">✓</span>}</button></div>}</div><Link to="/alerts" aria-label="Notifications" title="Notifications" className="relative grid h-10 w-10 place-items-center rounded-xl border border-border text-muted-foreground hover:bg-accent"><Bell className="h-4 w-4" />{unreadNotifications > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}</Link><div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-xs font-bold">{userEmail.slice(0,1).toUpperCase() || "K"}</div></div>
+          <div className="flex items-center gap-2 sm:gap-3"><Link to="/settings" className="flex h-11 min-w-[132px] items-center justify-between gap-2 rounded-xl border border-border bg-muted/40 px-3 text-left"><span className="min-w-0"><span className="block truncate text-sm font-bold">REAL ACCOUNT</span><span className="block text-[9px] font-semibold uppercase tracking-wider text-primary">Live trading</span></span><ChevronDown className="h-4 w-4 shrink-0"/></Link><Link to="/alerts" aria-label="Notifications" title="Notifications" className="relative grid h-10 w-10 place-items-center rounded-xl border border-border text-muted-foreground hover:bg-accent"><Bell className="h-4 w-4" />{unreadNotifications > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}</Link><div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-xs font-bold">{userEmail.slice(0,1).toUpperCase() || "K"}</div></div>
         </header>
         <main className="pb-20 lg:pb-0">{children}</main>
         <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-1 overflow-x-auto border-t border-border bg-background/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden">
