@@ -59,7 +59,22 @@ function AdminWallets() {
       return;
     }
     setUsers(data?.users ?? []);
-    setWallets(data?.wallets ?? []);
+    setWallets(
+      (data?.wallets ?? []).map((wallet: Record<string, unknown>) => ({
+        id: String(wallet.id),
+        userId: String(wallet.user_id),
+        userName: String(wallet.user_name ?? ""),
+        userEmail: String(wallet.user_email ?? ""),
+        asset: String(wallet.asset),
+        network: wallet.network as WalletNetwork,
+        address: String(wallet.address),
+        keyFormat: String(wallet.key_format ?? ""),
+        status: wallet.status as KyvenWallet["status"],
+        createdAt: String(wallet.created_at),
+        rotatedAt: wallet.rotated_at ? String(wallet.rotated_at) : null,
+        lastKeyAccessedAt: wallet.last_key_accessed_at ? String(wallet.last_key_accessed_at) : null,
+      })),
+    );
     setSelectedUserId((current) => current || data?.users?.[0]?.id || "");
     setLoading(false);
   }
