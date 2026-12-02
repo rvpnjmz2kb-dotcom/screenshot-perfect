@@ -339,8 +339,9 @@ export function seedDemoWallet(prices: Record<string, number>) {
     return false;
   }
 
-  const available = account.balance;
-  const allocation = Math.min(available * 0.5, 2500);
+  // Existing demo wallets may already have their cash balance allocated.
+  // Add a small simulated allocation for the newly introduced assets without requiring cash.
+  const allocation = Math.max(2500, Math.min(Math.max(account.balance, 0) * 0.2, 10000));
   const weightTotal = missing.reduce((sum, item) => sum + item.weight, 0);
   const now = new Date().toISOString();
   const additions: DemoHolding[] = missing.map((item) => {
@@ -366,7 +367,6 @@ export function seedDemoWallet(prices: Record<string, number>) {
 
   publish({
     ...account,
-    balance: account.balance - allocation,
     holdings: [...account.holdings, ...additions],
     events: [event, ...account.events],
   });
