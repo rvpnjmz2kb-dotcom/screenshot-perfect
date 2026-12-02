@@ -1,0 +1,1 @@
+import{o as e}from"./link-C_NVrLLH.js";import{t}from"./auth-page-CXIdzvaQ.js";var n=e(),r=()=>(0,n.jsx)(t,{mode:`signup`});export{r as component};
