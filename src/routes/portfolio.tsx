@@ -2,7 +2,7 @@ import { useEffect, useMemo } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeftRight, History, Plus, Send, Wallet } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
-import { formatUsd } from "@/lib/account-currency";
+
 import { useMarketData } from "@/lib/market-data";
 
 export const Route = createFileRoute("/portfolio")({
