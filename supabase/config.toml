@@ -1,1 +1,4 @@
 project_id = "tgdpndrbifvbyssenquq"
+
+[functions.kyven-wallets]
+verify_jwt = true
