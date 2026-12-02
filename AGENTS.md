@@ -31,3 +31,4 @@ use the editor.
 
 ## Kyven Markets architecture
 - Keep signed-in product pages under the shared TanStack auth layout, and route all paper-ledger mutations through authenticated server handlers and database routines so browser input cannot set prices, balances, or fills.
+- Generate activity summaries only through an authenticated server function with validated, minimal event fields, so client code never accesses AI credentials or changes paper-ledger data.

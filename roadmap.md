@@ -5,4 +5,5 @@
 - [ ] Build login, registration, confirmation, password recovery, and protected app navigation.
 - [ ] Build the responsive Kyven terminal and its markets, trade, portfolio, discover, strategy, activity, and settings views.
 - [ ] Add the screenshot-inspired responsive paper trade ticket, account switcher, and settings controls.
+- [ ] Add on-demand AI summaries to paper-trading activity records and verify the signed-in flow.
 - [ ] Verify paper-trade calculations, the signed-in demo flow, page metadata, and mobile layout.
