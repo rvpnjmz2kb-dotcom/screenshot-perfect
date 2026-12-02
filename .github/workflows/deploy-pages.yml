@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      deploy_wallet_backend:
+        description: "Deploy the Kyven wallet Edge Function and update its server-side secrets"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -13,6 +19,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  deploy-wallet-backend:
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy_wallet_backend == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deploy Kyven wallet Edge Function
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: npx supabase@latest functions deploy kyven-wallets --project-ref tgdpndrbifvbyssenquq
+
+      - name: Configure wallet encryption and admin secrets
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          KYVEN_WALLET_ENCRYPTION_KEY: ${{ secrets.KYVEN_WALLET_ENCRYPTION_KEY }}
+          KYVEN_ADMIN_USER_IDS: ${{ secrets.KYVEN_ADMIN_USER_IDS }}
+        run: |
+          npx supabase@latest secrets set \
+            KYVEN_WALLET_ENCRYPTION_KEY="$KYVEN_WALLET_ENCRYPTION_KEY" \
+            KYVEN_ADMIN_USER_IDS="$KYVEN_ADMIN_USER_IDS" \
+            --project-ref tgdpndrbifvbyssenquq
+
   build-and-deploy:
     runs-on: ubuntu-latest
     steps:
