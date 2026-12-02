@@ -313,19 +313,19 @@ export function convertDemoAsset(fromSymbol: string, toSymbol: string, amount: n
 }
 
 
-const WALLET_SEEDED_KEY = "kyven-demo-wallet-seeded-v2";
+const WALLET_SEEDED_KEY = "kyven-demo-wallet-seeded-v3";
 
 const DEMO_WALLET_TARGETS = [
-  { symbol: "BTC", weight: 0.24 },
-  { symbol: "ETH", weight: 0.18 },
-  { symbol: "SOL", weight: 0.13 },
-  { symbol: "XRP", weight: 0.10 },
-  { symbol: "DOGE", weight: 0.08 },
-  { symbol: "PEPE", weight: 0.07 },
-  { symbol: "BNB", weight: 0.07 },
-  { symbol: "AVAX", weight: 0.05 },
-  { symbol: "LINK", weight: 0.04 },
-  { symbol: "ADA", weight: 0.04 },
+  { symbol: "BTC", weight: 0.24, fallbackPrice: 91842.2 },
+  { symbol: "ETH", weight: 0.18, fallbackPrice: 3142.88 },
+  { symbol: "SOL", weight: 0.13, fallbackPrice: 137.46 },
+  { symbol: "XRP", weight: 0.10, fallbackPrice: 2.18 },
+  { symbol: "DOGE", weight: 0.08, fallbackPrice: 0.1684 },
+  { symbol: "PEPE", weight: 0.07, fallbackPrice: 0.00000942 },
+  { symbol: "BNB", weight: 0.07, fallbackPrice: 1021.4 },
+  { symbol: "AVAX", weight: 0.05, fallbackPrice: 29.84 },
+  { symbol: "LINK", weight: 0.04, fallbackPrice: 18.42 },
+  { symbol: "ADA", weight: 0.04, fallbackPrice: 0.72 },
 ];
 
 /** Ensure the demo wallet contains the expanded crypto allocation, including wallets created before the 10-asset update. */
@@ -333,10 +333,7 @@ export function seedDemoWallet(prices: Record<string, number>) {
   if (typeof window === "undefined") return false;
   const account = getDemoAccount();
   const existingSymbols = new Set(account.holdings.map((item) => item.symbol.toUpperCase()));
-  const missing = DEMO_WALLET_TARGETS.filter((item) => {
-    const price = prices[item.symbol];
-    return !existingSymbols.has(item.symbol) && typeof price === "number" && Number.isFinite(price) && price > 0;
-  });
+  const missing = DEMO_WALLET_TARGETS.filter((item) => !existingSymbols.has(item.symbol));
   if (missing.length === 0) {
     window.localStorage.setItem(WALLET_SEEDED_KEY, "1");
     return false;
@@ -347,16 +344,16 @@ export function seedDemoWallet(prices: Record<string, number>) {
   const allocation = Math.max(2500, Math.min(Math.max(account.balance, 0) * 0.2, 10000));
   const weightTotal = missing.reduce((sum, item) => sum + item.weight, 0);
   const now = new Date().toISOString();
-  const additions: DemoHolding[] = missing.flatMap((item) => {
-    const price = prices[item.symbol];
-    if (typeof price !== "number" || !Number.isFinite(price) || price <= 0) return [];
+  const additions: DemoHolding[] = missing.map((item) => {
+    const livePrice = prices[item.symbol];
+    const price = typeof livePrice === "number" && Number.isFinite(livePrice) && livePrice > 0 ? livePrice : item.fallbackPrice;
     const usdAmount = allocation * item.weight / weightTotal;
-    return [{
+    return {
       symbol: item.symbol,
       quantity: usdAmount / price,
       averageBuyPrice: price,
       updatedAt: now,
-    }];
+    };
   });
 
   const event: DemoEvent = {
