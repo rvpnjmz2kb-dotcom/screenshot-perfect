@@ -2,15 +2,14 @@ import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ChevronDown, MessageCircle } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
-import { formatUsd, placeDemoOrder, useDemoAccount } from "@/lib/demo-account";
 import { formatMarketPrice, useMarketData } from "@/lib/market-data";
 
 export const Route = createFileRoute("/trade")({
   head: () => ({ meta: [
-    { title: "Demo Trading Terminal | Kyven Markets" },
-    { name: "description", content: "Practice crypto trades, review open paper positions, and explore supported markets in Kyven Markets." },
-    { property: "og:title", content: "Demo Trading Terminal | Kyven Markets" },
-    { property: "og:description", content: "Practice crypto trades, review open paper positions, and explore supported markets in Kyven Markets." },
+    { title: "Live Trading Terminal | Kyven Markets" },
+    { name: "description", content: "Trade supported markets through connected live brokerage and exchange accounts in Kyven Markets." },
+    { property: "og:title", content: "Live Trading Terminal | Kyven Markets" },
+    { property: "og:description", content: "Trade supported markets through connected live brokerage and exchange accounts in Kyven Markets." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
   ] }),
@@ -19,7 +18,6 @@ export const Route = createFileRoute("/trade")({
 
 function Trade() {
   const navigate = useNavigate();
-  const account = useDemoAccount();
   const { assets, isLive } = useMarketData();
   const btc = assets.find((asset) => asset.symbol.toUpperCase() === "BTC") ?? assets[0];
   const [tradeType, setTradeType] = useState("Crypto");
@@ -31,29 +29,14 @@ function Trade() {
   const [stopLoss, setStopLoss] = useState("");
   const [takeProfit, setTakeProfit] = useState("");
   const [message, setMessage] = useState("");
-  const [accountMode, setAccountMode] = useState<"demo" | "real">("demo");
 
   const price = btc?.current_price ?? 0;
-  const balance = account.balance;
-  const insufficient = Number(amount) > balance;
   const leverageMarks = useMemo(() => Array.from({ length: 41 }, (_, index) => index * 2.5), []);
 
-  useEffect(() => {
-    const sync = () => setAccountMode(window.localStorage.getItem("kyven-account-mode-v1") === "real" ? "real" : "demo");
-    sync();
-    window.addEventListener("kyven-account-mode-change", sync);
-    return () => window.removeEventListener("kyven-account-mode-change", sync);
-  }, []);
-
   function submit() {
-    if (accountMode !== "demo") {
-      setMessage("Real account trading is not connected yet. Switch to Demo to place a simulated trade.");
-      return;
-    }
-    const quantity = price > 0 ? Number(amount) / price : 0;
-    const error = placeDemoOrder("Buy", quantity, leverage, `${asset}/USDT`, price);
-    setMessage(error ?? `Demo buy order placed for $${Number(amount).toFixed(2)}.`);
+    setMessage("Connect a supported live trading account in Settings before placing real orders.");
   }
+
 
   return <KyvenShell>
     <div className="mx-auto w-full max-w-[700px] px-3 pb-20 pt-3 sm:px-4 sm:pt-4">
@@ -63,7 +46,7 @@ function Trade() {
             <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Trade</p>
             <h1 className="mt-1 text-lg font-bold">Choose a market</h1>
           </div>
-          <span className="rounded-full bg-muted px-2.5 py-1 text-[10px] font-bold text-muted-foreground">Demo</span>
+          <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold text-primary">LIVE</span>
         </div>
         <div className="mt-3 grid grid-cols-3 gap-1.5">
           <Link to="/trade" className="rounded-lg bg-primary px-2 py-2.5 text-center text-xs font-bold text-primary-foreground">Crypto</Link>
@@ -111,7 +94,7 @@ function Trade() {
               <div className="flex items-end gap-3">
                 <span className="shrink-0 text-sm font-semibold text-muted-foreground">Current USD balance:</span>
                 <span className="mb-1 h-px flex-1 border-t-2 border-dashed border-border"/>
-                <strong className="shrink-0 text-sm">{formatUsd(balance)} USD</strong>
+                <strong className="shrink-0 text-sm">— USD</strong>
               </div>
               <div className="flex items-end gap-3">
                 <span className="shrink-0 text-sm font-semibold text-muted-foreground">Current BTC price</span>
