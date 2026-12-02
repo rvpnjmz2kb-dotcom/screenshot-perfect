@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, ChevronDown, Eye, EyeOff, Plus, Repeat2, Search, TrendingUp } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
-import { formatUsd } from "@/lib/account-currency";
+
 import { formatMarketPrice, useMarketData } from "@/lib/market-data";
 
 export const Route = createFileRoute("/app")({
@@ -115,7 +115,7 @@ function Dashboard() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-sm font-semibold">{row.value ? formatUsd(row.value) : "—"}</p>
+                      <p className="text-sm font-semibold">{row.value ? `${row.value.toFixed(2)}` : "—"}</p>
                       <p className="text-[11px] text-muted-foreground">{row.qty ? row.qty.toFixed(4) : "Not connected"}</p>
                     </div>
                   </div>
