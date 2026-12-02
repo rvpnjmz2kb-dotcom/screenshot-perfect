@@ -38,7 +38,14 @@ jobs:
 
       - name: Create static route entry points
         run: |
-          mkdir -p .output/public/forex .output/public/stocks .output/public/trade/forex .output/public/trade/stocks
+          mkdir -p .output/public/app .output/public/portfolio .output/public/activity .output/public/trade .output/public/alerts .output/public/convert .output/public/settings .output/public/forex .output/public/stocks .output/public/trade/forex .output/public/trade/stocks
+          cp .output/public/index.html .output/public/app/index.html
+          cp .output/public/index.html .output/public/portfolio/index.html
+          cp .output/public/index.html .output/public/activity/index.html
+          cp .output/public/index.html .output/public/trade/index.html
+          cp .output/public/index.html .output/public/alerts/index.html
+          cp .output/public/index.html .output/public/convert/index.html
+          cp .output/public/index.html .output/public/settings/index.html
           cp .output/public/index.html .output/public/forex/index.html
           cp .output/public/index.html .output/public/stocks/index.html
           cp .output/public/index.html .output/public/trade/forex/index.html
