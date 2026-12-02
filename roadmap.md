@@ -1,5 +1,6 @@
 # Kyven Markets MVP Roadmap
 
+- [x] Resolve the reported preview build errors and verify the mobile preview renders.
 - [x] Add Lovable Cloud auth, profiles, demo account initialization, mock asset data, and owner-scoped trading storage.
 - [ ] Build login, registration, confirmation, password recovery, and protected app navigation.
 - [ ] Build the responsive Kyven terminal and its markets, trade, portfolio, discover, strategy, activity, and settings views.

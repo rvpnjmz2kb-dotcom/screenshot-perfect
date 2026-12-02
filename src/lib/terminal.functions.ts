@@ -70,10 +70,10 @@ export const placePaperOrder = createServerFn({ method: "POST" })
       p_side: data.side,
       p_order_type: data.orderType,
       p_notional: data.notional,
-      p_limit_price: data.limitPrice ?? null,
+      ...(data.limitPrice != null ? { p_limit_price: data.limitPrice } : {}),
       p_leverage: data.leverage,
-      p_stop_loss: data.stopLoss ?? null,
-      p_take_profit: data.takeProfit ?? null,
+      ...(data.stopLoss != null ? { p_stop_loss: data.stopLoss } : {}),
+      ...(data.takeProfit != null ? { p_take_profit: data.takeProfit } : {}),
     });
 
     if (error) throw new Error(friendlyTradeError(error.message));

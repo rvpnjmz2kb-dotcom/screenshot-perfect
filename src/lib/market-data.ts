@@ -6,6 +6,8 @@ export type MarketAsset = {
   symbol: string;
   name: string;
   current_price: number;
+  high_24h?: number | null;
+  low_24h?: number | null;
   price_change_percentage_24h: number;
   total_volume: number;
   market_cap: number;

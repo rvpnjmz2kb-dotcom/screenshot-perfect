@@ -3,7 +3,17 @@ import { ArrowDownRight, ArrowUpRight, BarChart3, Flame, Search, Sparkles, Trend
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { formatCompactUsd, formatMarketPrice, useMarketData } from "@/lib/market-data";
 
-export const Route = createFileRoute("/discover")({ component: Discover });
+export const Route = createFileRoute("/discover")({
+  head: () => ({ meta: [
+    { title: "Crypto Market Discovery | Kyven Markets" },
+    { name: "description", content: "Find crypto market movers, compare price trends, and explore market activity in Kyven Markets." },
+    { property: "og:title", content: "Crypto Market Discovery | Kyven Markets" },
+    { property: "og:description", content: "Find crypto market movers, compare price trends, and explore market activity in Kyven Markets." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
+  component: Discover,
+});
 
 function Discover() {
   const { assets, isLive, updatedAt } = useMarketData();

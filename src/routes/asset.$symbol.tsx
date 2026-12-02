@@ -6,7 +6,21 @@ import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { formatUsd, useDemoAccount } from "@/lib/demo-account";
 import { formatMarketPrice, useMarketChart, useMarketData } from "@/lib/market-data";
 
-export const Route = createFileRoute("/asset/$symbol")({ component: AssetDetails });
+export const Route = createFileRoute("/asset/$symbol")({
+  head: ({ params }) => {
+    const title = `${params.symbol.toUpperCase()} Market Details | Kyven Markets`;
+    const description = `View the ${params.symbol.toUpperCase()} market price, chart, and demo balance in Kyven Markets.`;
+    return { meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ] };
+  },
+  component: AssetDetails,
+});
 
 const periods = [{ label: "1D", days: 1 }, { label: "7D", days: 7 }, { label: "30D", days: 30 }, { label: "90D", days: 90 }, { label: "1Y", days: 365 }];
 
@@ -21,7 +35,8 @@ function AssetDetails() {
   const quantity = symbol === "USDT" ? account.balance : holding?.quantity ?? 0;
   const balanceValue = quantity * price;
   const [period, setPeriod] = useState(1);
-  const { points, loading, chartLive } = useMarketChart(asset?.id ?? (symbol === "BTC" ? "bitcoin" : symbol.toLowerCase()), periods[period].days);
+  const selectedPeriod = periods.find((_, index) => index === period) ?? { label: "1D", days: 1 };
+  const { points, loading, chartLive } = useMarketChart(asset?.id ?? (symbol === "BTC" ? "bitcoin" : symbol.toLowerCase()), selectedPeriod.days);
   const firstPrice = points[0]?.price ?? price;
   const lastPrice = points[points.length - 1]?.price ?? price;
   const chartUp = lastPrice >= firstPrice;

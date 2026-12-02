@@ -2,7 +2,17 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpFromLine, ShieldCheck } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 
-export const Route = createFileRoute("/withdraw")({ component: Withdraw });
+export const Route = createFileRoute("/withdraw")({
+  head: () => ({ meta: [
+    { title: "Crypto Withdrawals | Kyven Markets" },
+    { name: "description", content: "Review withdrawal status and account-safety steps in Kyven Markets. Withdrawals are unavailable and no funds will be sent." },
+    { property: "og:title", content: "Crypto Withdrawals | Kyven Markets" },
+    { property: "og:description", content: "Review withdrawal status and account-safety steps in Kyven Markets. Withdrawals are unavailable and no funds will be sent." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
+  component: Withdraw,
+});
 
 function Withdraw() {
   return <KyvenShell><main className="mx-auto max-w-xl p-4 py-8 sm:p-7">

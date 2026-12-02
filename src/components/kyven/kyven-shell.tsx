@@ -46,7 +46,7 @@ export function KyvenShell({ children }: { children: ReactNode }) {
         setUserEmail(data.session.user.email ?? "");
         try {
           const savedProfile = JSON.parse(window.localStorage.getItem("kyven-profile-v1") ?? "{}") as Record<string, unknown>;
-          const signupCurrency = data.session.user.user_metadata?.account_currency;
+          const signupCurrency = data.session.user.user_metadata?.["account_currency"];
           const initialized = window.localStorage.getItem("kyven-signup-currency-initialized-v1");
           if (!initialized && typeof signupCurrency === "string") {
             window.localStorage.setItem("kyven-profile-v1", JSON.stringify({ ...savedProfile, currency: signupCurrency }));

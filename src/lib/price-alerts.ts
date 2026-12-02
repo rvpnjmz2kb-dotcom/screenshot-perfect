@@ -54,7 +54,7 @@ export function evaluatePriceAlerts(prices: Record<string, number>) {
   const updated = alerts.map((alert) => {
     if (alert.status !== "active") return alert;
     const price = prices[alert.symbol];
-    if (!Number.isFinite(price) || price <= 0) return alert;
+    if (typeof price !== "number" || !Number.isFinite(price) || price <= 0) return alert;
     const reached = alert.direction === "above" ? price >= alert.targetPrice : price <= alert.targetPrice;
     if (!reached) return alert;
     changed = true;

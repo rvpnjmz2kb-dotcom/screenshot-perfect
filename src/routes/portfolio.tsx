@@ -5,7 +5,17 @@ import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { formatUsd, seedDemoWallet, useDemoAccount } from "@/lib/demo-account";
 import { useMarketData } from "@/lib/market-data";
 
-export const Route = createFileRoute("/portfolio")({ component: WalletPage });
+export const Route = createFileRoute("/portfolio")({
+  head: () => ({ meta: [
+    { title: "Demo Portfolio | Kyven Markets" },
+    { name: "description", content: "Review simulated crypto holdings, balances, and portfolio activity in Kyven Markets." },
+    { property: "og:title", content: "Demo Portfolio | Kyven Markets" },
+    { property: "og:description", content: "Review simulated crypto holdings, balances, and portfolio activity in Kyven Markets." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
+  component: WalletPage,
+});
 
 
 function WalletPage() {

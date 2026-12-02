@@ -5,7 +5,17 @@ import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { formatUsd, placeDemoOrder, useDemoAccount } from "@/lib/demo-account";
 import { formatMarketPrice, useMarketData } from "@/lib/market-data";
 
-export const Route = createFileRoute("/trade")({ component: Trade });
+export const Route = createFileRoute("/trade")({
+  head: () => ({ meta: [
+    { title: "Demo Trading Terminal | Kyven Markets" },
+    { name: "description", content: "Practice crypto trades, review open paper positions, and explore supported markets in Kyven Markets." },
+    { property: "og:title", content: "Demo Trading Terminal | Kyven Markets" },
+    { property: "og:description", content: "Practice crypto trades, review open paper positions, and explore supported markets in Kyven Markets." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
+  component: Trade,
+});
 
 function Trade() {
   const navigate = useNavigate();

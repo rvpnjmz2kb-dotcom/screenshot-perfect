@@ -5,7 +5,17 @@ import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { convertDemoAsset, formatUsd, useDemoAccount } from "@/lib/demo-account";
 import { formatMarketPrice, useMarketData } from "@/lib/market-data";
 
-export const Route = createFileRoute("/convert")({ component: Convert });
+export const Route = createFileRoute("/convert")({
+  head: () => ({ meta: [
+    { title: "Demo Crypto Swap | Kyven Markets" },
+    { name: "description", content: "Swap supported assets inside your Kyven Markets simulated wallet using indicative market prices." },
+    { property: "og:title", content: "Demo Crypto Swap | Kyven Markets" },
+    { property: "og:description", content: "Swap supported assets inside your Kyven Markets simulated wallet using indicative market prices." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
+  component: Convert,
+});
 
 function Convert() {
   const account = useDemoAccount();
@@ -24,7 +34,7 @@ function Convert() {
     setAmount(fromBalance > 0 ? String(Number((fromBalance * percent).toFixed(8))) : "");
     setError(""); setMessage("");
   }
-  function AssetIcon({ asset }: { asset?: typeof options[number] }) {
+  function AssetIcon({ asset }: { asset?: (typeof options)[number] | undefined }) {
     const marketAsset = assets.find(a => a.symbol.toUpperCase() === asset?.symbol);
     return <span className="grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-full bg-white/[0.07] text-xs font-semibold">{marketAsset?.image ? <img src={marketAsset.image} alt={asset?.symbol ?? ""} className="h-full w-full object-cover"/> : <span>{asset?.symbol.slice(0,1) ?? "?"}</span>}</span>;
   }

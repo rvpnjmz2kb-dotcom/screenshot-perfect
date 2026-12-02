@@ -4,7 +4,17 @@ import { ArrowDownLeft, ArrowUpRight, Search, CheckCircle2, Clock3, Activity as 
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { formatEventTime, formatUsd, useDemoAccount } from "@/lib/demo-account";
 
-export const Route = createFileRoute("/activity")({ component: Activity });
+export const Route = createFileRoute("/activity")({
+  head: () => ({ meta: [
+    { title: "Trading Activity | Kyven Markets" },
+    { name: "description", content: "Review completed paper trades, simulated account movements, and activity in Kyven Markets." },
+    { property: "og:title", content: "Trading Activity | Kyven Markets" },
+    { property: "og:description", content: "Review completed paper trades, simulated account movements, and activity in Kyven Markets." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
+  component: Activity,
+});
 
 function Activity() {
   const account = useDemoAccount();

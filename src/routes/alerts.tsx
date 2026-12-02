@@ -4,7 +4,17 @@ import { Bell, CheckCheck, CircleCheck, CreditCard, ShieldAlert, Trash2, UserRou
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { deleteNotification, getNotifications, markAllNotificationsRead, markNotificationRead, type KyvenNotification } from "@/lib/notifications";
 
-export const Route = createFileRoute("/alerts")({ component: Notifications });
+export const Route = createFileRoute("/alerts")({
+  head: () => ({ meta: [
+    { title: "Notifications & Alerts | Kyven Markets" },
+    { name: "description", content: "Manage trading, account, and market notifications in the Kyven Markets interface." },
+    { property: "og:title", content: "Notifications & Alerts | Kyven Markets" },
+    { property: "og:description", content: "Manage trading, account, and market notifications in the Kyven Markets interface." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
+  component: Notifications,
+});
 
 const filters = ["All", "Unread", "Deposits", "Account", "Trading", "Important"] as const;
 type Filter = typeof filters[number];

@@ -5,7 +5,17 @@ import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { formatUsd, useDemoAccount } from "@/lib/demo-account";
 import { formatMarketPrice, useMarketData } from "@/lib/market-data";
 
-export const Route = createFileRoute("/app")({ component: Dashboard });
+export const Route = createFileRoute("/app")({
+  head: () => ({ meta: [
+    { title: "Demo Dashboard | Kyven Markets" },
+    { name: "description", content: "Review your simulated balance, crypto holdings, and market performance in the Kyven Markets dashboard." },
+    { property: "og:title", content: "Demo Dashboard | Kyven Markets" },
+    { property: "og:description", content: "Review your simulated balance, crypto holdings, and market performance in the Kyven Markets dashboard." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
+  component: Dashboard,
+});
 
 const assets = [
   { symbol: "BTC", name: "Bitcoin" },

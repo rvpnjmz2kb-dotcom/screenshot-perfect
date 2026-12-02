@@ -153,9 +153,10 @@ export function placeDemoLimitOrder(side: "Buy" | "Sell", quantity: number, leve
 export function evaluateDemoLimitOrders(prices: Record<string, number>) {
   const account = getDemoAccount();
   const filled = account.pendingOrders.flatMap((order) => {
-    const base = order.symbol.split("/")[0].toUpperCase();
+    const base = order.symbol.split("/")[0]?.toUpperCase();
+    if (!base) return [];
     const price = prices[base];
-    if (!Number.isFinite(price) || price <= 0) return [];
+    if (typeof price !== "number" || !Number.isFinite(price) || price <= 0) return [];
     const reached = order.side === "Buy" ? price <= order.limitPrice : price >= order.limitPrice;
     return reached ? [{ order, price }] : [];
   });
@@ -171,8 +172,8 @@ export function evaluateDemoLimitOrders(prices: Record<string, number>) {
     leverage: order.leverage,
     margin: order.margin,
     openedAt: now,
-    stopLoss: order.stopLoss,
-    takeProfit: order.takeProfit,
+    stopLoss: order.stopLoss ?? null,
+    takeProfit: order.takeProfit ?? null,
   }));
   const events: DemoEvent[] = filled.map(({ order, price }) => ({
     id: `evt-fill-${order.id}`,
@@ -217,7 +218,7 @@ export function closeDemoPosition(id: string, markPrice?: number, reason: "manua
   const account = getDemoAccount();
   const position = account.positions.find((item) => item.id === id);
   if (!position) return;
-  const exitPrice = Number.isFinite(markPrice) && (markPrice ?? 0) > 0 ? markPrice! : position.entryPrice;
+  const exitPrice = typeof markPrice === "number" && Number.isFinite(markPrice) && markPrice > 0 ? markPrice : position.entryPrice;
   const direction = position.side === "Buy" ? 1 : -1;
   const pnl = (exitPrice - position.entryPrice) * position.quantity * direction;
   const now = new Date().toISOString();
@@ -239,10 +240,11 @@ export function closeDemoPosition(id: string, markPrice?: number, reason: "manua
 /** Evaluate every open demo position against the latest available market quotes. */
 export function evaluateDemoRiskLevels(prices: Record<string, number>) {
   const account = getDemoAccount();
-  const triggered = account.positions.flatMap((position) => {
-    const base = position.symbol.split("/")[0].toUpperCase();
+  const triggered = account.positions.flatMap((position): { id: string; price: number; reason: "stop-loss" | "take-profit" }[] => {
+    const base = position.symbol.split("/")[0]?.toUpperCase();
+    if (!base) return [];
     const price = prices[base];
-    if (!Number.isFinite(price) || price <= 0) return [];
+    if (typeof price !== "number" || !Number.isFinite(price) || price <= 0) return [];
     const stopHit = position.stopLoss != null && (position.side === "Buy" ? price <= position.stopLoss : price >= position.stopLoss);
     const targetHit = position.takeProfit != null && (position.side === "Buy" ? price >= position.takeProfit : price <= position.takeProfit);
     if (stopHit) return [{ id: position.id, price, reason: "stop-loss" as const }];
@@ -331,9 +333,10 @@ export function seedDemoWallet(prices: Record<string, number>) {
   if (typeof window === "undefined") return false;
   const account = getDemoAccount();
   const existingSymbols = new Set(account.holdings.map((item) => item.symbol.toUpperCase()));
-  const missing = DEMO_WALLET_TARGETS.filter(
-    (item) => !existingSymbols.has(item.symbol) && Number.isFinite(prices[item.symbol]) && prices[item.symbol] > 0,
-  );
+  const missing = DEMO_WALLET_TARGETS.filter((item) => {
+    const price = prices[item.symbol];
+    return !existingSymbols.has(item.symbol) && typeof price === "number" && Number.isFinite(price) && price > 0;
+  });
   if (missing.length === 0) {
     window.localStorage.setItem(WALLET_SEEDED_KEY, "1");
     return false;
@@ -344,15 +347,16 @@ export function seedDemoWallet(prices: Record<string, number>) {
   const allocation = Math.max(2500, Math.min(Math.max(account.balance, 0) * 0.2, 10000));
   const weightTotal = missing.reduce((sum, item) => sum + item.weight, 0);
   const now = new Date().toISOString();
-  const additions: DemoHolding[] = missing.map((item) => {
-    const usdAmount = allocation * item.weight / weightTotal;
+  const additions: DemoHolding[] = missing.flatMap((item) => {
     const price = prices[item.symbol];
-    return {
+    if (typeof price !== "number" || !Number.isFinite(price) || price <= 0) return [];
+    const usdAmount = allocation * item.weight / weightTotal;
+    return [{
       symbol: item.symbol,
       quantity: usdAmount / price,
       averageBuyPrice: price,
       updatedAt: now,
-    };
+    }];
   });
 
   const event: DemoEvent = {

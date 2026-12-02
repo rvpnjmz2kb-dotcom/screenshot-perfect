@@ -3,7 +3,17 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowDownToLine, ArrowLeft, ShieldCheck } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 
-export const Route = createFileRoute("/deposit")({ component: Deposit });
+export const Route = createFileRoute("/deposit")({
+  head: () => ({ meta: [
+    { title: "Crypto Deposits | Kyven Markets" },
+    { name: "description", content: "Review USDT deposit networks in Kyven Markets. No deposit address is active; do not send funds." },
+    { property: "og:title", content: "Crypto Deposits | Kyven Markets" },
+    { property: "og:description", content: "Review USDT deposit networks in Kyven Markets. No deposit address is active; do not send funds." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
+  component: Deposit,
+});
 
 const networks = [
   { value: "TRC20", label: "TRON (TRC20)" },

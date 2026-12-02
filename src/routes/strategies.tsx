@@ -4,7 +4,17 @@ import { Plus, Play, Pause, Trash2, Activity, X, Zap } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { useMarketData } from "@/lib/market-data";
 
-export const Route=createFileRoute("/strategies")({component:Strategies});
+export const Route=createFileRoute("/strategies")({
+  head: () => ({ meta: [
+    { title: "Demo Trading Strategies | Kyven Markets" },
+    { name: "description", content: "Create and monitor simulated market strategies in the Kyven Markets trading workspace." },
+    { property: "og:title", content: "Demo Trading Strategies | Kyven Markets" },
+    { property: "og:description", content: "Create and monitor simulated market strategies in the Kyven Markets trading workspace." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
+  component: Strategies,
+});
 
 type Strategy = { id:string; name:string; symbol:string; setup:string; timeframe:string; risk:string; active:boolean; createdAt:string };
 const KEY="kyven-strategies-v1";

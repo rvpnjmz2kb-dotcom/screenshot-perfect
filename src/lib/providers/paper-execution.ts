@@ -1,11 +1,10 @@
 import type {
   OrderAction,
-  PaperOrderInput,
-  PaperExecutionResult,
   PlacePaperOrder,
   PositionAction,
 } from "./contracts";
 import type { ExecutionProvider } from "./contracts";
+import type { PaperExecutionResult, PaperOrderInput } from "@/lib/trading/types";
 
 export class PaperExecutionProvider implements ExecutionProvider {
   constructor(

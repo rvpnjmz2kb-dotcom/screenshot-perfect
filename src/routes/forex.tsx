@@ -3,7 +3,17 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 
-export const Route = createFileRoute("/forex")({ component: Forex });
+export const Route = createFileRoute("/forex")({
+  head: () => ({ meta: [
+    { title: "Forex Market Demo | Kyven Markets" },
+    { name: "description", content: "Explore forex currency pairs and practice with the simulated Kyven Markets trading interface." },
+    { property: "og:title", content: "Forex Market Demo | Kyven Markets" },
+    { property: "og:description", content: "Explore forex currency pairs and practice with the simulated Kyven Markets trading interface." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
+  component: Forex,
+});
 
 const pairs = [
   ["FX_IDC:EURUSD", "EUR/USD"],
@@ -17,7 +27,7 @@ const pairs = [
 ] as const;
 
 function Forex() {
-  const [pair, setPair] = useState(pairs[0][0]);
+  const [pair, setPair] = useState<(typeof pairs)[number][0]>("FX_IDC:EURUSD");
   const [amount, setAmount] = useState("100");
   const [leverage, setLeverage] = useState(5);
   const [useRisk, setUseRisk] = useState(false);

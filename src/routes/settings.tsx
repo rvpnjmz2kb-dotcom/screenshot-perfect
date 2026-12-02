@@ -6,7 +6,17 @@ import { supportedCurrencies } from "@/lib/currencies";
 import { notifyCurrencyChange } from "@/lib/account-currency";
 import { supabase } from "@/integrations/supabase/client";
 
-export const Route = createFileRoute("/settings")({ component: Settings });
+export const Route = createFileRoute("/settings")({
+  head: () => ({ meta: [
+    { title: "Settings | Kyven Markets" },
+    { name: "description", content: "Manage your profile, notifications, appearance, and account access in Kyven Markets." },
+    { property: "og:title", content: "Settings | Kyven Markets" },
+    { property: "og:description", content: "Manage your profile, notifications, appearance, and account access in Kyven Markets." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
+  component: Settings,
+});
 
 type Profile = { name: string; email: string; currency: string };
 type Notifications = { fills: boolean; prices: boolean; security: boolean };

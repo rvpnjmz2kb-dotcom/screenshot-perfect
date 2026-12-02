@@ -4,12 +4,22 @@ import { ArrowDown, ArrowUp, BarChart3, Flame, Search, Star, TrendingUp } from "
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { formatCompactUsd, formatMarketPrice, useMarketData } from "@/lib/market-data";
 
-export const Route = createFileRoute("/markets")({ component: Markets });
+export const Route = createFileRoute("/markets")({
+  head: () => ({ meta: [
+    { title: "Crypto Markets | Kyven Markets" },
+    { name: "description", content: "Compare crypto prices, market moves, trading volume, and saved assets in Kyven Markets." },
+    { property: "og:title", content: "Crypto Markets | Kyven Markets" },
+    { property: "og:description", content: "Compare crypto prices, market moves, trading volume, and saved assets in Kyven Markets." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
+  component: Markets,
+});
 
 const tabs = ["All", "Crypto", "Perpetuals", "Memecoins", "Watchlist"];
 const memeSymbols = new Set(["doge", "pepe"]);
 
-function Sparkline({ values, positive }: { values?: number[]; positive: boolean }) {
+function Sparkline({ values, positive }: { values?: number[] | undefined; positive: boolean }) {
   if (!values || values.length < 2) return <span className="text-xs text-muted-foreground/40">—</span>;
   const min = Math.min(...values);
   const max = Math.max(...values);

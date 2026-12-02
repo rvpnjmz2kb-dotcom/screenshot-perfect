@@ -16,17 +16,19 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as ConvertRouteImport } from './routes/convert'
 import { Route as DepositRouteImport } from './routes/deposit'
 import { Route as DiscoverRouteImport } from './routes/discover'
+import { Route as ForexRouteImport } from './routes/forex'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MarketsRouteImport } from './routes/markets'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as StocksRouteImport } from './routes/stocks'
 import { Route as StrategiesRouteImport } from './routes/strategies'
 import { Route as TradeRouteImport } from './routes/trade'
-import { Route as ForexTradeRouteImport } from './routes/trade/forex'
-import { Route as StocksTradeRouteImport } from './routes/trade/stocks'
 import { Route as WithdrawRouteImport } from './routes/withdraw'
 import { Route as AssetSymbolRouteImport } from './routes/asset.$symbol'
+import { Route as TradeForexRouteImport } from './routes/trade/forex'
+import { Route as TradeStocksRouteImport } from './routes/trade/stocks'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -63,6 +65,11 @@ const DiscoverRoute = DiscoverRouteImport.update({
   path: '/discover',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ForexRoute = ForexRouteImport.update({
+  id: '/forex',
+  path: '/forex',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -88,6 +95,11 @@ const SignupRoute = SignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StocksRoute = StocksRouteImport.update({
+  id: '/stocks',
+  path: '/stocks',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StrategiesRoute = StrategiesRouteImport.update({
   id: '/strategies',
   path: '/strategies',
@@ -96,16 +108,6 @@ const StrategiesRoute = StrategiesRouteImport.update({
 const TradeRoute = TradeRouteImport.update({
   id: '/trade',
   path: '/trade',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ForexTradeRoute = ForexTradeRouteImport.update({
-  id: '/trade/forex',
-  path: '/trade/forex',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StocksTradeRoute = StocksTradeRouteImport.update({
-  id: '/trade/stocks',
-  path: '/trade/stocks',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WithdrawRoute = WithdrawRouteImport.update({
@@ -118,6 +120,16 @@ const AssetSymbolRoute = AssetSymbolRouteImport.update({
   path: '/asset/$symbol',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TradeForexRoute = TradeForexRouteImport.update({
+  id: '/forex',
+  path: '/forex',
+  getParentRoute: () => TradeRoute,
+} as any)
+const TradeStocksRoute = TradeStocksRouteImport.update({
+  id: '/stocks',
+  path: '/stocks',
+  getParentRoute: () => TradeRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -127,17 +139,19 @@ export interface FileRoutesByFullPath {
   '/convert': typeof ConvertRoute
   '/deposit': typeof DepositRoute
   '/discover': typeof DiscoverRoute
+  '/forex': typeof ForexRoute
   '/login': typeof LoginRoute
   '/markets': typeof MarketsRoute
   '/portfolio': typeof PortfolioRoute
   '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
+  '/stocks': typeof StocksRoute
   '/strategies': typeof StrategiesRoute
-  '/trade': typeof TradeRoute
-  '/trade/forex': typeof ForexTradeRoute
-  '/trade/stocks': typeof StocksTradeRoute
+  '/trade': typeof TradeRouteWithChildren
   '/withdraw': typeof WithdrawRoute
   '/asset/$symbol': typeof AssetSymbolRoute
+  '/trade/forex': typeof TradeForexRoute
+  '/trade/stocks': typeof TradeStocksRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -147,15 +161,19 @@ export interface FileRoutesByTo {
   '/convert': typeof ConvertRoute
   '/deposit': typeof DepositRoute
   '/discover': typeof DiscoverRoute
+  '/forex': typeof ForexRoute
   '/login': typeof LoginRoute
   '/markets': typeof MarketsRoute
   '/portfolio': typeof PortfolioRoute
   '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
+  '/stocks': typeof StocksRoute
   '/strategies': typeof StrategiesRoute
-  '/trade': typeof TradeRoute
+  '/trade': typeof TradeRouteWithChildren
   '/withdraw': typeof WithdrawRoute
   '/asset/$symbol': typeof AssetSymbolRoute
+  '/trade/forex': typeof TradeForexRoute
+  '/trade/stocks': typeof TradeStocksRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -166,15 +184,19 @@ export interface FileRoutesById {
   '/convert': typeof ConvertRoute
   '/deposit': typeof DepositRoute
   '/discover': typeof DiscoverRoute
+  '/forex': typeof ForexRoute
   '/login': typeof LoginRoute
   '/markets': typeof MarketsRoute
   '/portfolio': typeof PortfolioRoute
   '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
+  '/stocks': typeof StocksRoute
   '/strategies': typeof StrategiesRoute
-  '/trade': typeof TradeRoute
+  '/trade': typeof TradeRouteWithChildren
   '/withdraw': typeof WithdrawRoute
   '/asset/$symbol': typeof AssetSymbolRoute
+  '/trade/forex': typeof TradeForexRoute
+  '/trade/stocks': typeof TradeStocksRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -186,15 +208,19 @@ export interface FileRouteTypes {
     | '/convert'
     | '/deposit'
     | '/discover'
+    | '/forex'
     | '/login'
     | '/markets'
     | '/portfolio'
     | '/settings'
     | '/signup'
+    | '/stocks'
     | '/strategies'
     | '/trade'
     | '/withdraw'
     | '/asset/$symbol'
+    | '/trade/forex'
+    | '/trade/stocks'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -204,15 +230,19 @@ export interface FileRouteTypes {
     | '/convert'
     | '/deposit'
     | '/discover'
+    | '/forex'
     | '/login'
     | '/markets'
     | '/portfolio'
     | '/settings'
     | '/signup'
+    | '/stocks'
     | '/strategies'
     | '/trade'
     | '/withdraw'
     | '/asset/$symbol'
+    | '/trade/forex'
+    | '/trade/stocks'
   id:
     | '__root__'
     | '/'
@@ -222,15 +252,19 @@ export interface FileRouteTypes {
     | '/convert'
     | '/deposit'
     | '/discover'
+    | '/forex'
     | '/login'
     | '/markets'
     | '/portfolio'
     | '/settings'
     | '/signup'
+    | '/stocks'
     | '/strategies'
     | '/trade'
     | '/withdraw'
     | '/asset/$symbol'
+    | '/trade/forex'
+    | '/trade/stocks'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -241,15 +275,15 @@ export interface RootRouteChildren {
   ConvertRoute: typeof ConvertRoute
   DepositRoute: typeof DepositRoute
   DiscoverRoute: typeof DiscoverRoute
+  ForexRoute: typeof ForexRoute
   LoginRoute: typeof LoginRoute
   MarketsRoute: typeof MarketsRoute
   PortfolioRoute: typeof PortfolioRoute
   SettingsRoute: typeof SettingsRoute
   SignupRoute: typeof SignupRoute
+  StocksRoute: typeof StocksRoute
   StrategiesRoute: typeof StrategiesRoute
-  TradeRoute: typeof TradeRoute
-  ForexTradeRoute: typeof ForexTradeRoute
-  StocksTradeRoute: typeof StocksTradeRoute
+  TradeRoute: typeof TradeRouteWithChildren
   WithdrawRoute: typeof WithdrawRoute
   AssetSymbolRoute: typeof AssetSymbolRoute
 }
@@ -305,6 +339,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DiscoverRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/forex': {
+      id: '/forex'
+      path: '/forex'
+      fullPath: '/forex'
+      preLoaderRoute: typeof ForexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -340,6 +381,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/stocks': {
+      id: '/stocks'
+      path: '/stocks'
+      fullPath: '/stocks'
+      preLoaderRoute: typeof StocksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/strategies': {
       id: '/strategies'
       path: '/strategies'
@@ -352,20 +400,6 @@ declare module '@tanstack/react-router' {
       path: '/trade'
       fullPath: '/trade'
       preLoaderRoute: typeof TradeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/trade/forex': {
-      id: '/trade/forex'
-      path: '/trade/forex'
-      fullPath: '/trade/forex'
-      preLoaderRoute: typeof ForexTradeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/trade/stocks': {
-      id: '/trade/stocks'
-      path: '/trade/stocks'
-      fullPath: '/trade/stocks'
-      preLoaderRoute: typeof StocksTradeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/withdraw': {
@@ -382,8 +416,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AssetSymbolRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/trade/forex': {
+      id: '/trade/forex'
+      path: '/forex'
+      fullPath: '/trade/forex'
+      preLoaderRoute: typeof TradeForexRouteImport
+      parentRoute: typeof TradeRoute
+    }
+    '/trade/stocks': {
+      id: '/trade/stocks'
+      path: '/stocks'
+      fullPath: '/trade/stocks'
+      preLoaderRoute: typeof TradeStocksRouteImport
+      parentRoute: typeof TradeRoute
+    }
   }
 }
+
+interface TradeRouteChildren {
+  TradeForexRoute: typeof TradeForexRoute
+  TradeStocksRoute: typeof TradeStocksRoute
+}
+
+const TradeRouteChildren: TradeRouteChildren = {
+  TradeForexRoute: TradeForexRoute,
+  TradeStocksRoute: TradeStocksRoute,
+}
+
+const TradeRouteWithChildren = TradeRoute._addFileChildren(TradeRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -393,15 +453,15 @@ const rootRouteChildren: RootRouteChildren = {
   ConvertRoute: ConvertRoute,
   DepositRoute: DepositRoute,
   DiscoverRoute: DiscoverRoute,
+  ForexRoute: ForexRoute,
   LoginRoute: LoginRoute,
   MarketsRoute: MarketsRoute,
   PortfolioRoute: PortfolioRoute,
   SettingsRoute: SettingsRoute,
   SignupRoute: SignupRoute,
+  StocksRoute: StocksRoute,
   StrategiesRoute: StrategiesRoute,
-  TradeRoute: TradeRoute,
-  ForexTradeRoute: ForexTradeRoute,
-  StocksTradeRoute: StocksTradeRoute,
+  TradeRoute: TradeRouteWithChildren,
   WithdrawRoute: WithdrawRoute,
   AssetSymbolRoute: AssetSymbolRoute,
 }

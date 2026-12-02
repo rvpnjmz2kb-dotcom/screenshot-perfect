@@ -7,6 +7,10 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: "Kyven Markets | Trade With Ease" },
       { name: "description", content: "A modern crypto trading platform for discovering markets, managing risk and practicing trades." },
+      { property: "og:title", content: "Kyven Markets | Trade With Ease" },
+      { property: "og:description", content: "Discover crypto markets, manage demo portfolios, and practice trades with Kyven Markets." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: LandingPage,
@@ -15,6 +19,7 @@ export const Route = createFileRoute("/")({
 function LandingPage() {
   const { assets } = useMarketData();
   const markets = assets.slice(0, 6);
+  const topMarket = markets[0];
 
   return (
     <main className="min-h-screen bg-[#f7f8fa] text-[#111318]">
@@ -41,13 +46,13 @@ function LandingPage() {
         <div className="max-w-[600px]"><p className="text-xs font-semibold uppercase tracking-[.18em] text-[#92969e]">Everything you need</p><h2 className="mt-4 text-4xl font-semibold tracking-[-.045em] sm:text-5xl">All the tools you need to trade.</h2></div>
         <div className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-black/[.07] bg-black/[.07] sm:grid-cols-2 lg:grid-cols-3">
           {[
-            [Wallet,"Wallet & assets","Manage your crypto balances and move between supported assets."],
-            [Zap,"Real-time trading","Experience the thrill of real-time trading with seamless execution and tight spreads."],
-            [LineChart,"Live markets","Track prices and market changes from one unified view."],
-            [Zap,"AI trading","Use AI-powered trading tools to analyze markets and help shape your next trade."],
-            [BarChart3,"Market discovery","Search, compare and explore crypto markets quickly."],
-            [ShieldCheck,"Smart brokerage","Keep markets, trades, wallet and activity connected in one account."],
-          ].map(([Icon,title,body]) => <div key={String(title)} className="bg-white p-7 sm:p-8"><Icon className="h-5 w-5 text-[#111318]"/><h3 className="mt-7 text-[17px] font-semibold">{String(title)}</h3><p className="mt-2 text-sm leading-6 text-[#7c8088]">{String(body)}</p></div>)}
+          { icon: Wallet, title: "Wallet & assets", body: "Manage your crypto balances and move between supported assets." },
+          { icon: Zap, title: "Real-time trading", body: "Experience the thrill of real-time trading with seamless execution and tight spreads." },
+          { icon: LineChart, title: "Live markets", body: "Track prices and market changes from one unified view." },
+          { icon: Zap, title: "AI trading", body: "Use AI-powered trading tools to analyze markets and help shape your next trade." },
+          { icon: BarChart3, title: "Market discovery", body: "Search, compare and explore crypto markets quickly." },
+          { icon: ShieldCheck, title: "Smart brokerage", body: "Keep markets, trades, wallet and activity connected in one account." },
+        ].map(({ icon: Icon, title, body }) => <div key={title} className="bg-white p-7 sm:p-8"><Icon className="h-5 w-5 text-[#111318]"/><h3 className="mt-7 text-[17px] font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-[#7c8088]">{body}</p></div>)}
         </div>
       </section>
 
@@ -80,7 +85,7 @@ function LandingPage() {
               <button className="rounded-2xl bg-emerald-500 px-5 py-4 text-left text-white transition hover:bg-emerald-600"><span className="block text-[10px] font-semibold uppercase tracking-[.14em] text-white/70">Buy BTC</span><span className="mt-1 block text-lg font-semibold">Market</span><span className="mt-1 block text-[10px] text-white/70">Available balance $24,862.40</span></button>
               <button className="rounded-2xl bg-rose-500 px-5 py-4 text-left text-white transition hover:bg-rose-600"><span className="block text-[10px] font-semibold uppercase tracking-[.14em] text-white/70">Sell BTC</span><span className="mt-1 block text-lg font-semibold">Market</span><span className="mt-1 block text-[10px] text-white/70">Available balance $24,862.40</span></button>
             </div>
-            <div className="mt-5 grid grid-cols-3 gap-4 text-xs"><div><span className="text-[#9b9ea6]">24h High</span><p className="mt-1 font-medium">{markets[0] ? formatMarketPrice(markets[0].high_24h) : "—"}</p></div><div><span className="text-[#9b9ea6]">24h Low</span><p className="mt-1 font-medium">{markets[0] ? formatMarketPrice(markets[0].low_24h) : "—"}</p></div><div><span className="text-[#9b9ea6]">Market</span><p className="mt-1 font-medium">Crypto</p></div></div>
+            <div className="mt-5 grid grid-cols-3 gap-4 text-xs"><div><span className="text-[#9b9ea6]">24h High</span><p className="mt-1 font-medium">{topMarket?.high_24h != null ? formatMarketPrice(topMarket.high_24h) : "—"}</p></div><div><span className="text-[#9b9ea6]">24h Low</span><p className="mt-1 font-medium">{topMarket?.low_24h != null ? formatMarketPrice(topMarket.low_24h) : "—"}</p></div><div><span className="text-[#9b9ea6]">Market</span><p className="mt-1 font-medium">Crypto</p></div></div>
           </div>
           <div><p className="text-xs font-semibold uppercase tracking-[.18em] text-[#92969e]">Live market intelligence</p><h2 className="mt-4 text-4xl font-semibold tracking-[-.05em] sm:text-5xl">See the market before you trade it.</h2><p className="mt-5 max-w-[460px] text-sm leading-6 text-[#737780]">Follow live crypto prices, market movement and trends from a clean trading view built to help you make better decisions.</p><Link to="/markets" className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#111318] px-6 py-3.5 text-sm font-semibold text-white">Explore markets <ArrowRight className="h-4 w-4"/></Link></div>
         </div>
