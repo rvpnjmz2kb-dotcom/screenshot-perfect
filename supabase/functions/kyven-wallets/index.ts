@@ -69,9 +69,7 @@ function generateWallet(network: Network) {
     };
   }
 
-  const privateKey = secp256k1.utils.randomPrivateKey
-    ? secp256k1.utils.randomPrivateKey()
-    : randomBytes(32);
+  const privateKey = secp256k1.utils.randomSecretKey();
 
   if (network === "BTC") {
     return {
