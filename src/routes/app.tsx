@@ -2,15 +2,15 @@ import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, ChevronDown, Eye, EyeOff, Plus, Repeat2, Search, TrendingUp } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
-import { formatUsd, useDemoAccount } from "@/lib/demo-account";
+import { formatUsd } from "@/lib/account-currency";
 import { formatMarketPrice, useMarketData } from "@/lib/market-data";
 
 export const Route = createFileRoute("/app")({
   head: () => ({ meta: [
-    { title: "Demo Dashboard | Kyven Markets" },
-    { name: "description", content: "Review your simulated balance, crypto holdings, and market performance in the Kyven Markets dashboard." },
-    { property: "og:title", content: "Demo Dashboard | Kyven Markets" },
-    { property: "og:description", content: "Review your simulated balance, crypto holdings, and market performance in the Kyven Markets dashboard." },
+    { title: "Live Dashboard | Kyven Markets" },
+    { name: "description", content: "Review live market data and connected trading account balances in Kyven Markets." },
+    { property: "og:title", content: "Live Dashboard | Kyven Markets" },
+    { property: "og:description", content: "Review live market data and connected trading account balances in Kyven Markets." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
   ] }),
@@ -27,7 +27,6 @@ const assets = [
 ];
 
 function Dashboard() {
-  const account = useDemoAccount();
   const { assets: liveAssets } = useMarketData();
   const [visible, setVisible] = useState(true);
   const [tab, setTab] = useState<"Assets" | "Overview" | "Categories">("Assets");
@@ -49,11 +48,7 @@ function Dashboard() {
     return () => window.removeEventListener("kyven-account-mode-change", sync);
   }, []);
 
-  const holdingsValue = account.holdings.reduce((sum, h) => {
-    const market = liveAssets.find((a) => a.symbol.toUpperCase() === h.symbol.toUpperCase());
-    return sum + h.quantity * (market?.current_price ?? h.averageBuyPrice);
-  }, 0);
-  const total = account.balance + holdingsValue;
+  const total = 0;
 
   const rows = useMemo(() => assets.map((item) => {
     const market = liveAssets.find((a) => a.symbol.toUpperCase() === item.symbol);
@@ -74,10 +69,10 @@ function Dashboard() {
                 <div>
                   <p className="text-[13px] font-medium text-muted-foreground">Total balance</p>
                   <div className="mt-1 flex items-center gap-2">
-                    <h1 className="text-[34px] font-bold tracking-[-0.04em] sm:text-[40px]">{visible ? formatUsd(total) : "••••••"}</h1>
+                    <h1 className="text-[34px] font-bold tracking-[-0.04em] sm:text-[40px]">{visible ? "—" : "••••••"}</h1>
                     <button onClick={() => setVisible(v => !v)} className="text-muted-foreground">{visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
                   </div>
-                  <p className="mt-1 text-xs font-medium text-emerald-500">+0.00% <span className="text-muted-foreground">today</span></p>
+                  <p className="mt-1 text-xs font-medium text-muted-foreground">Connect a live account to view your balance</p>
                 </div>
                 <button className="grid h-9 w-9 place-items-center rounded-full border border-border text-muted-foreground"><Search className="h-4 w-4" /></button>
               </div>
@@ -126,7 +121,7 @@ function Dashboard() {
                     </div>
                     <div className="text-right">
                       <p className="text-sm font-semibold">{row.value ? formatUsd(row.value) : "—"}</p>
-                      <p className="text-[11px] text-muted-foreground">{row.qty ? row.qty.toFixed(4) : "0"} {row.symbol}</p>
+                      <p className="text-[11px] text-muted-foreground">{row.qty ? row.qty.toFixed(4) : "Not connected"}</p>
                     </div>
                   </div>
                 ))}
@@ -168,68 +163,14 @@ function Dashboard() {
             </div>
           </section>
 
-          <section className="mt-3 overflow-hidden rounded-[28px] border border-border bg-card">
-            <div className="px-5 py-5 sm:px-7">
-              <div className="flex items-center justify-between">
-                <div><p className="text-[11px] font-medium text-muted-foreground">Trade</p><h2 className="mt-0.5 text-lg font-bold">Place an order</h2></div>
-                <div className="rounded-full bg-muted px-3 py-1 text-[10px] font-semibold">{accountMode === "real" ? "REAL" : "DEMO"}</div>
+          <section className="mt-3 overflow-hidden rounded-[28px] border border-primary/20 bg-card">
+            <div className="p-5 sm:p-7">
+              <div className="flex items-center justify-between gap-4">
+                <div><p className="text-[11px] font-medium text-muted-foreground">Live trading</p><h2 className="mt-0.5 text-lg font-bold">Connect your trading account</h2></div>
+                <span className="rounded-full bg-primary/10 px-3 py-1 text-[10px] font-semibold text-primary">REAL</span>
               </div>
-              <div className="mt-4 grid grid-cols-2 gap-2">
-                {["Crypto","Forex"].map((type) => <button key={type} onClick={() => setTradeType(type)} className={tradeType === type ? "rounded-xl bg-primary py-3 text-xs font-bold text-primary-foreground" : "rounded-xl bg-muted py-3 text-xs font-bold text-muted-foreground"}>{type}</button>)}
-              </div>
-              <div className="mt-3 rounded-xl border border-border p-4">
-                <div className="flex items-center justify-between text-xs text-muted-foreground"><span>Amount</span><span>USD balance: {formatUsd(accountMode === "real" ? 0 : account.balance)}</span></div>
-                <div className="mt-2 flex items-center gap-3">
-                  <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" className="min-w-0 flex-1 bg-transparent text-2xl font-bold outline-none" />
-                  <div className="flex items-center gap-1 rounded-lg bg-muted px-3 py-2 text-xs font-bold">BTC <ChevronDown className="h-3 w-3" /></div>
-                </div>
-                <p className="mt-1 text-[10px] text-muted-foreground">BTC price: {btc ? formatMarketPrice(btc.current_price) : "—"}</p>
-              </div>
-              <div className="mt-3 rounded-xl border border-border p-4">
-                <div className="flex items-center justify-between"><span className="text-xs font-semibold sm:text-sm">Leverage</span><span className="text-xs font-bold">{leverage}x</span></div>
-                <div className="mt-2">
-                  <div className="relative h-7">
-                    <div className="pointer-events-none absolute inset-x-0 top-1/2 flex h-8 -translate-y-1/2 items-center justify-between">
-                      {leverageMarks.map((mark) => <span key={mark} className={mark % 25 === 0 ? "h-8 w-px bg-muted-foreground/80" : "h-4 w-px bg-muted-foreground/60"} />)}
-                    </div>
-                    <input aria-label="Homepage leverage" type="range" min="0" max="100" step="2.5" value={leverage} onChange={(e) => setLeverage(Number(e.target.value))} className="relative z-10 h-6 w-full cursor-pointer appearance-none bg-transparent accent-primary" />
-                  </div>
-                  <div className="mt-1 flex justify-between text-[9px] font-bold text-muted-foreground"><span>0x</span><span>25x</span><span>50x</span><span>75x</span><span>100x</span></div>
-                </div>
-              </div>
-              <div className="mt-3 flex items-center justify-between gap-3">
-                <span className="text-xs font-semibold">Use TP/SL</span>
-                <label className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full bg-muted" aria-label="Toggle TP/SL">
-                  <input type="checkbox" checked={useRisk} onChange={(e) => setUseRisk(e.target.checked)} className="peer sr-only" />
-                  <span className="h-4 w-4 translate-x-1 rounded-full bg-foreground transition peer-checked:translate-x-6 peer-checked:bg-primary" />
-                </label>
-              </div>
-              {useRisk && (
-                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <label className="block rounded-xl border border-border p-3">
-                    <span className="text-[10px] text-muted-foreground">Stop Loss</span>
-                    <div className="mt-2 flex items-center rounded-lg bg-muted px-3 py-2">
-                      <input inputMode="decimal" value={stopLoss} onChange={(e) => setStopLoss(e.target.value.replace(/[^0-9.]/g,""))} placeholder={btc ? btc.current_price.toFixed(3) : "0.000"} className="min-w-0 flex-1 bg-transparent text-sm font-bold outline-none" />
-                      <span className="text-xs font-bold">BTC</span>
-                    </div>
-                  </label>
-                  <label className="block rounded-xl border border-border p-3">
-                    <span className="text-[10px] text-muted-foreground">Take Profit</span>
-                    <div className="mt-2 flex items-center rounded-lg bg-muted px-3 py-2">
-                      <input inputMode="decimal" value={takeProfit} onChange={(e) => setTakeProfit(e.target.value.replace(/[^0-9.]/g,""))} placeholder={btc ? btc.current_price.toFixed(3) : "0.000"} className="min-w-0 flex-1 bg-transparent text-sm font-bold outline-none" />
-                      <span className="text-xs font-bold">BTC</span>
-                    </div>
-                  </label>
-                </div>
-              )}
-              <div className="mt-3">
-                <div className="rounded-xl border border-border p-3"><p className="text-[10px] text-muted-foreground">Duration</p><select value={duration} onChange={(e) => setDuration(e.target.value)} className="mt-2 w-full bg-transparent text-xs font-bold outline-none"><option>2 minutes</option><option>5 minutes</option><option>15 minutes</option><option>1 hour</option></select></div>
-              </div>
-              <button type="button" onClick={() => {}} className="mt-4 w-full rounded-xl bg-emerald-500 py-4 text-sm font-bold text-white">Buy BTC</button>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                <Link to="/trade" className="rounded-xl border border-border py-3 text-center text-xs font-bold">Advanced Trade</Link>
-                <Link to="/convert" className="rounded-xl bg-muted py-3 text-center text-xs font-bold">Convert</Link>
-              </div>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">Kyven does not create or display simulated balances. Connect an approved brokerage or exchange account before placing real orders.</p>
+              <Link to="/settings" className="mt-4 inline-flex rounded-xl bg-primary px-4 py-3 text-xs font-bold text-primary-foreground">Connect account</Link>
             </div>
           </section>
 
