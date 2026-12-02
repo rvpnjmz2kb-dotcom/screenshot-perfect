@@ -1,10 +1,8 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-import { ArrowDownLeft, ArrowUpRight, Search, CheckCircle2, Clock3, Activity as ActivityIcon, TrendingUp, Target, BarChart3, Sparkles, LoaderCircle, RotateCcw } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Search, CheckCircle2, Clock3, Activity as ActivityIcon, TrendingUp, Target, BarChart3 } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { formatEventTime, formatUsd, useDemoAccount } from "@/lib/demo-account";
-import { generateActivitySummary } from "@/lib/activity-summary.functions";
 
 export const Route = createFileRoute("/activity")({
   head: () => ({ meta: [
@@ -22,33 +20,7 @@ function Activity() {
   const account = useDemoAccount();
   const [filter, setFilter] = useState("All");
   const [search, setSearch] = useState("");
-  const summarize = useServerFn(generateActivitySummary);
-  const [summaryState, setSummaryState] = useState<Record<string, { status: "idle" | "loading" | "success" | "error"; text?: string; retryable?: boolean }>>({});
-
-  const handleSummarize = async (event: (typeof account.events)[number]) => {
-    setSummaryState((current) => ({ ...current, [event.id]: { status: "loading" } }));
-    try {
-      const result = await summarize({
-        data: {
-          eventType: event.type as "trade" | "position" | "deposit" | "withdraw",
-          title: event.title,
-          detail: event.detail,
-          amount: event.amount,
-          status: event.status as "Completed" | "Pending",
-          createdAt: event.createdAt,
-        },
-      });
-      if (result.ok) {
-        setSummaryState((current) => ({ ...current, [event.id]: { status: "success", text: result.summary } }));
-      } else {
-        setSummaryState((current) => ({ ...current, [event.id]: { status: "error", text: result.message, retryable: result.retryable } }));
-      }
-    } catch {
-      setSummaryState((current) => ({ ...current, [event.id]: { status: "error", text: "The summary could not be generated. You can try again.", retryable: true } }));
-    }
-  };
-
-  // Only completed position exits count as realized trading performance.
+undefined  // Only completed position exits count as realized trading performance.
   // Deposits, withdrawals, conversions, order placements and margin movements are excluded.
   const closedTrades = useMemo(
     () => account.events.filter((event) => /^(Closed:|Stop loss triggered:|Take profit reached:)/i.test(event.title)),
@@ -80,9 +52,9 @@ function Activity() {
     <div className="mt-4 overflow-hidden rounded-2xl border border-white/[.07] bg-white/[.025]">
       <div className="hidden grid-cols-[1fr_140px_120px] border-b border-white/[.07] px-5 py-3 text-[10px] uppercase tracking-wider text-muted-foreground/50 sm:grid"><span>Event</span><span>Amount</span><span>Status</span></div>
       {filtered.map((event) => <div key={event.id} className="grid gap-3 border-b border-white/[.06] p-5 last:border-0 sm:grid-cols-[1fr_140px_120px] sm:items-center">
-        <div className="flex items-start gap-3">{event.type === "deposit" ? <ArrowDownLeft className="mt-1 h-4 w-4 text-emerald-400"/> : event.type === "withdraw" ? <ArrowUpRight className="mt-1 h-4 w-4 text-amber-400"/> : <ActivityIcon className="mt-1 h-4 w-4 text-foreground/45"/>}<div className="min-w-0"><p className="text-sm font-medium">{event.title}</p><p className="mt-1 text-xs text-muted-foreground/60">{event.detail} · {formatEventTime(event.createdAt)}</p>{summaryState[event.id]?.status === "success" && <div className="mt-3 rounded-lg border border-primary/15 bg-primary/5 px-3 py-2"><div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-primary/80"><Sparkles className="h-3 w-3"/>AI summary</div><p className="mt-1 text-xs leading-5 text-foreground/70">{summaryState[event.id].text}</p></div>}{summaryState[event.id]?.status === "error" && <p className="mt-2 text-[11px] text-amber-400/90">{summaryState[event.id].text}</p>}</div></div>
+        <div className="flex items-start gap-3">{event.type === "deposit" ? <ArrowDownLeft className="mt-1 h-4 w-4 text-emerald-400"/> : event.type === "withdraw" ? <ArrowUpRight className="mt-1 h-4 w-4 text-amber-400"/> : <ActivityIcon className="mt-1 h-4 w-4 text-foreground/45"/>}<div className="min-w-0"><p className="text-sm font-medium">{event.title}</p><p className="mt-1 text-xs text-muted-foreground/60">{event.detail} · {formatEventTime(event.createdAt)}</p></div></div>
         <p className={`text-sm tabular-nums ${event.amount > 0 ? "text-emerald-400" : event.amount < 0 ? "text-foreground" : "text-muted-foreground/70"}`}>{event.amount > 0 ? "+" : event.amount < 0 ? "−" : ""}{formatUsd(Math.abs(event.amount))}</p>
-        <div className="flex items-center justify-between gap-2 sm:flex-col sm:items-end"><span className={`inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-1 text-[10px] ${event.status === "Completed" ? "bg-emerald-400/10 text-emerald-400" : "bg-amber-400/10 text-amber-400"}`}>{event.status === "Completed" ? <CheckCircle2 className="h-3 w-3"/> : <Clock3 className="h-3 w-3"/>}{event.status}</span>{summaryState[event.id]?.status === "loading" ? <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground/60"><LoaderCircle className="h-3 w-3 animate-spin"/>Summarizing</span> : summaryState[event.id]?.status === "error" && summaryState[event.id]?.retryable ? <button type="button" onClick={() => void handleSummarize(event)} className="inline-flex items-center gap-1 text-[10px] font-medium text-primary hover:underline"><RotateCcw className="h-3 w-3"/>Retry</button> : summaryState[event.id]?.status !== "success" ? <button type="button" onClick={() => void handleSummarize(event)} className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[10px] font-medium text-foreground/70 hover:bg-white/[.04]"><Sparkles className="h-3 w-3"/>Summarize</button> : null}</div>
+        <div className="flex items-center justify-between gap-2 sm:flex-col sm:items-end"><span className={`inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-1 text-[10px] ${event.status === "Completed" ? "bg-emerald-400/10 text-emerald-400" : "bg-amber-400/10 text-amber-400"}`}>{event.status === "Completed" ? <CheckCircle2 className="h-3 w-3"/> : <Clock3 className="h-3 w-3"/>}{event.status}</span></div>
       </div>)}
       {filtered.length === 0 && <div className="p-12 text-center"><Clock3 className="mx-auto mb-3 h-6 w-6 text-muted-foreground/40"/><p className="text-sm text-foreground/45">{search || filter !== "All" ? "No matching activity." : "Your activity will appear here."}</p><p className="mt-1 text-xs text-muted-foreground/50">Place or close a demo trade to create your first history entry.</p></div>}
     </div>
