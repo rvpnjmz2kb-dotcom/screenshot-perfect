@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, ChevronDown, Eye, EyeOff, Plus, Repeat2, Search, TrendingUp } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
@@ -50,12 +50,7 @@ function Dashboard() {
 
   const total = 0;
 
-  const rows = useMemo(() => assets.map((item) => {
-    const market = liveAssets.find((a) => a.symbol.toUpperCase() === item.symbol);
-    const holding = account.holdings.find((h) => h.symbol.toUpperCase() === item.symbol);
-    const qty = holding?.quantity ?? 0;
-    return { ...item, market, qty, value: qty * (market?.current_price ?? holding?.averageBuyPrice ?? 0) };
-  }), [liveAssets, account.holdings]);
+  const rows = useMemo(() => liveAssets.slice(0, 6).map((item) => ({ ...item, qty: 0, value: 0 })), [liveAssets]);
 
 
 
