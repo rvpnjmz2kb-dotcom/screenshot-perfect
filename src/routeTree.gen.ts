@@ -26,6 +26,7 @@ import { Route as StocksRouteImport } from './routes/stocks'
 import { Route as StrategiesRouteImport } from './routes/strategies'
 import { Route as TradeRouteImport } from './routes/trade'
 import { Route as WithdrawRouteImport } from './routes/withdraw'
+import { Route as AdminWalletsRouteImport } from './routes/admin/wallets'
 import { Route as AssetSymbolRouteImport } from './routes/asset.$symbol'
 import { Route as TradeForexRouteImport } from './routes/trade/forex'
 import { Route as TradeStocksRouteImport } from './routes/trade/stocks'
@@ -115,6 +116,11 @@ const WithdrawRoute = WithdrawRouteImport.update({
   path: '/withdraw',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminWalletsRoute = AdminWalletsRouteImport.update({
+  id: '/admin/wallets',
+  path: '/admin/wallets',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AssetSymbolRoute = AssetSymbolRouteImport.update({
   id: '/asset/$symbol',
   path: '/asset/$symbol',
@@ -149,6 +155,7 @@ export interface FileRoutesByFullPath {
   '/strategies': typeof StrategiesRoute
   '/trade': typeof TradeRouteWithChildren
   '/withdraw': typeof WithdrawRoute
+  '/admin/wallets': typeof AdminWalletsRoute
   '/asset/$symbol': typeof AssetSymbolRoute
   '/trade/forex': typeof TradeForexRoute
   '/trade/stocks': typeof TradeStocksRoute
@@ -171,6 +178,7 @@ export interface FileRoutesByTo {
   '/strategies': typeof StrategiesRoute
   '/trade': typeof TradeRouteWithChildren
   '/withdraw': typeof WithdrawRoute
+  '/admin/wallets': typeof AdminWalletsRoute
   '/asset/$symbol': typeof AssetSymbolRoute
   '/trade/forex': typeof TradeForexRoute
   '/trade/stocks': typeof TradeStocksRoute
@@ -194,6 +202,7 @@ export interface FileRoutesById {
   '/strategies': typeof StrategiesRoute
   '/trade': typeof TradeRouteWithChildren
   '/withdraw': typeof WithdrawRoute
+  '/admin/wallets': typeof AdminWalletsRoute
   '/asset/$symbol': typeof AssetSymbolRoute
   '/trade/forex': typeof TradeForexRoute
   '/trade/stocks': typeof TradeStocksRoute
@@ -218,6 +227,7 @@ export interface FileRouteTypes {
     | '/strategies'
     | '/trade'
     | '/withdraw'
+    | '/admin/wallets'
     | '/asset/$symbol'
     | '/trade/forex'
     | '/trade/stocks'
@@ -240,6 +250,7 @@ export interface FileRouteTypes {
     | '/strategies'
     | '/trade'
     | '/withdraw'
+    | '/admin/wallets'
     | '/asset/$symbol'
     | '/trade/forex'
     | '/trade/stocks'
@@ -262,6 +273,7 @@ export interface FileRouteTypes {
     | '/strategies'
     | '/trade'
     | '/withdraw'
+    | '/admin/wallets'
     | '/asset/$symbol'
     | '/trade/forex'
     | '/trade/stocks'
@@ -285,6 +297,7 @@ export interface RootRouteChildren {
   StrategiesRoute: typeof StrategiesRoute
   TradeRoute: typeof TradeRouteWithChildren
   WithdrawRoute: typeof WithdrawRoute
+  AdminWalletsRoute: typeof AdminWalletsRoute
   AssetSymbolRoute: typeof AssetSymbolRoute
 }
 
@@ -409,6 +422,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WithdrawRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/wallets': {
+      id: '/admin/wallets'
+      path: '/admin/wallets'
+      fullPath: '/admin/wallets'
+      preLoaderRoute: typeof AdminWalletsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/asset/$symbol': {
       id: '/asset/$symbol'
       path: '/asset/$symbol'
@@ -463,6 +483,7 @@ const rootRouteChildren: RootRouteChildren = {
   StrategiesRoute: StrategiesRoute,
   TradeRoute: TradeRouteWithChildren,
   WithdrawRoute: WithdrawRoute,
+  AdminWalletsRoute: AdminWalletsRoute,
   AssetSymbolRoute: AssetSymbolRoute,
 }
 export const routeTree = rootRouteImport
