@@ -31,6 +31,7 @@ export type Database = {
           updated_at: string
           volume_24h: number
         }
+        ComputedFields: never
         Insert: {
           base_asset: string
           category: string
@@ -76,6 +77,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           available?: number
           currency?: string
@@ -113,6 +115,100 @@ export type Database = {
           },
         ]
       }
+      kyven_wallet_audit_logs: {
+        Row: {
+          action: string
+          actor_user_id: string
+          address: string | null
+          created_at: string
+          id: string
+          metadata: NonNullable<Json>
+          network: string | null
+          wallet_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_user_id: string
+          address?: string | null
+          created_at?: string
+          id?: string
+          metadata?: NonNullable<Json>
+          network?: string | null
+          wallet_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string
+          address?: string | null
+          created_at?: string
+          id?: string
+          metadata?: NonNullable<Json>
+          network?: string | null
+          wallet_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kyven_wallet_audit_logs_wallet_id_fkey"
+            columns: ["wallet_id"]
+            isOneToOne: false
+            referencedRelation: "kyven_wallets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kyven_wallets: {
+        Row: {
+          address: string
+          asset: string
+          created_at: string
+          encrypted_private_key: string
+          encryption_iv: string
+          id: string
+          key_format: string
+          last_key_accessed_at: string | null
+          network: string
+          rotated_at: string | null
+          status: string
+          user_email: string | null
+          user_id: string
+          user_name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          asset: string
+          created_at?: string
+          encrypted_private_key: string
+          encryption_iv: string
+          id?: string
+          key_format: string
+          last_key_accessed_at?: string | null
+          network: string
+          rotated_at?: string | null
+          status?: string
+          user_email?: string | null
+          user_id: string
+          user_name?: string | null
+        }
+        Update: {
+          address?: string
+          asset?: string
+          created_at?: string
+          encrypted_private_key?: string
+          encryption_iv?: string
+          id?: string
+          key_format?: string
+          last_key_accessed_at?: string | null
+          network?: string
+          rotated_at?: string | null
+          status?: string
+          user_email?: string | null
+          user_id?: string
+          user_name?: string | null
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           body: string
@@ -122,6 +218,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -167,6 +264,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           asset_symbol: string
           created_at?: string
@@ -227,6 +325,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -268,6 +367,7 @@ export type Database = {
           take_profit: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           asset_symbol: string
           close_price?: number | null
@@ -333,6 +433,7 @@ export type Database = {
           timeframe: string
           volume: number
         }
+        ComputedFields: never
         Insert: {
           asset_symbol: string
           candle_time: string
@@ -372,17 +473,18 @@ export type Database = {
           display_name: string
           email: string | null
           id: string
-          preferences: Json
+          preferences: NonNullable<Json>
           updated_at: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
           display_name?: string
           email?: string | null
           id: string
-          preferences?: Json
+          preferences?: NonNullable<Json>
           updated_at?: string
           username: string
         }
@@ -392,7 +494,7 @@ export type Database = {
           display_name?: string
           email?: string | null
           id?: string
-          preferences?: Json
+          preferences?: NonNullable<Json>
           updated_at?: string
           username?: string
         }
@@ -414,6 +516,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           asset_symbol?: string | null
           created_at?: string
@@ -472,6 +575,7 @@ export type Database = {
           user_id: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           condition_type: string
           created_at?: string
@@ -525,6 +629,7 @@ export type Database = {
           side: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           asset_symbol: string
@@ -593,6 +698,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           asset_symbol: string
           created_at?: string
