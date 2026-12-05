@@ -53,7 +53,7 @@ function Settings() {
   }
 
   return <KyvenShell><div className="mx-auto max-w-[1000px] p-4 sm:p-8">
-    <div><p className="text-xs font-medium uppercase tracking-[.18em] text-muted-foreground/60">Preferences</p><h1 className="mt-2 text-3xl font-semibold">Settings</h1><p className="mt-2 text-sm text-muted-foreground">Manage your local profile preferences and notification settings.</p></div>
+    <div><p className="text-xs font-medium uppercase tracking-[.18em] text-muted-foreground/60">Preferences</p><h1 className="mt-2 text-3xl font-semibold">Settings</h1><p className="mt-2 text-sm text-muted-foreground">Manage your profile, notification, security, and appearance preferences.</p></div>
 
     <section className="mt-8 rounded-2xl border border-white/[.07] bg-white/[.025] p-5 sm:p-6">
       <div className="flex items-center gap-3"><User className="h-5 w-5 text-foreground/45"/><div><h2 className="font-medium">Profile</h2><p className="text-xs text-muted-foreground/70">Basic details saved on this device</p></div></div>
@@ -62,7 +62,6 @@ function Settings() {
         <label className="text-xs text-foreground/45">Email address<input type="email" value={profile.email} onChange={event=>setProfile(current=>({...current,email:event.target.value}))} placeholder="you@example.com" autoComplete="email" className="mt-2 h-11 w-full rounded-xl border border-border bg-accent px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground/40 focus:border-white/25"/></label>
       </div>
       <div className="mt-4 max-w-sm"><label className="text-xs text-foreground/45">Account currency<select value={profile.currency} onChange={event=>setProfile(current=>({...current,currency:event.target.value}))} className="mt-2 h-11 w-full rounded-xl border border-border bg-[#111318] px-3 text-sm text-foreground outline-none focus:border-white/25">{supportedCurrencies.map(item=><option key={item.code} value={item.code}>{item.name} ({item.code})</option>)}</select></label></div>
-      <p className="mt-2 max-w-xl text-[11px] leading-5 text-muted-foreground/60">Live balances and positions will be read from your connected brokerage or exchange account. No simulated funds are used.</p>
       {notice && <p className="mt-3 text-xs text-amber-300">{notice}</p>}
       <div className="mt-4 flex flex-wrap items-center gap-3"><button onClick={saveProfile} className="rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-black hover:bg-white/90">{saved ? "Saved" : "Save changes"}</button>{saved && <span className="inline-flex items-center gap-1.5 text-xs text-emerald-400"><CheckCircle2 className="h-3.5 w-3.5"/>Saved on this device</span>}</div>
     </section>
@@ -70,14 +69,6 @@ function Settings() {
     <section className="mt-4 rounded-2xl border border-white/[.07] bg-white/[.025] p-5 sm:p-6">
       <div className="flex items-center gap-3"><FileCheck2 className="h-5 w-5 text-foreground/45"/><div><h2 className="font-medium">Identity verification</h2><p className="text-xs text-muted-foreground/70">Identity verification is required before live trading and withdrawals can be enabled.</p></div></div>
       <div className="mt-5 flex flex-col gap-3 rounded-xl border border-border bg-white/[.02] p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-medium">Verification provider</p><p className="mt-1 text-xs text-amber-300">Not connected</p><p className="mt-1 text-xs text-muted-foreground/60">KYC onboarding must be completed before live financial services are enabled.</p></div><span className="w-fit rounded-lg border border-border px-3 py-2 text-xs text-muted-foreground/70">Coming later</span></div>
-    </section>
-
-    <section className="mt-4 rounded-2xl border border-primary/20 bg-primary/[.03] p-5 sm:p-6">
-      <div className="flex items-center gap-3"><KeyRound className="h-5 w-5 text-primary"/><div><h2 className="font-medium">Trading connections</h2><p className="text-xs text-muted-foreground/70">Connect the live accounts that hold and execute your funds.</p></div></div>
-      <div className="mt-5 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-xl border border-border bg-background p-4"><p className="text-sm font-semibold">Crypto exchange</p><p className="mt-1 text-xs text-muted-foreground">Kraken API is the initial crypto execution target. API credentials must be stored server-side and restricted to trading permissions.</p><span className="mt-3 inline-flex rounded-lg border border-amber-400/20 bg-amber-400/5 px-3 py-1.5 text-[11px] font-semibold text-amber-300">Connection required</span></div>
-        <div className="rounded-xl border border-border bg-background p-4"><p className="text-sm font-semibold">Stocks & Forex</p><p className="mt-1 text-xs text-muted-foreground">Interactive Brokers is the initial brokerage integration target for stocks and forex, subject to account and third-party API approval.</p><span className="mt-3 inline-flex rounded-lg border border-amber-400/20 bg-amber-400/5 px-3 py-1.5 text-[11px] font-semibold text-amber-300">Connection required</span></div>
-      </div>
     </section>
 
     <section className="mt-4 rounded-2xl border border-white/[.07] bg-white/[.025] p-5 sm:p-6">
