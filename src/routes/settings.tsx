@@ -55,18 +55,12 @@ function Settings() {
   return <KyvenShell><div className="mx-auto max-w-[1000px] p-4 sm:p-8">
     <div><p className="text-xs font-medium uppercase tracking-[.18em] text-muted-foreground/60">Preferences</p><h1 className="mt-2 text-3xl font-semibold">Settings</h1><p className="mt-2 text-sm text-muted-foreground">Manage your profile, notification, security, and appearance preferences.</p></div>
 
-    <section className="mt-8 rounded-2xl border border-white/[.07] bg-white/[.025] p-5 sm:p-6">
-      <div className="flex items-center gap-3"><User className="h-5 w-5 text-foreground/45"/><div><h2 className="font-medium">Profile</h2><p className="text-xs text-muted-foreground/70">Basic details saved on this device</p></div></div>
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <label className="text-xs text-foreground/45">Full name<input value={profile.name} onChange={event=>setProfile(current=>({...current,name:event.target.value}))} placeholder="Enter your name" autoComplete="name" className="mt-2 h-11 w-full rounded-xl border border-border bg-accent px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground/40 focus:border-white/25"/></label>
-        <label className="text-xs text-foreground/45">Email address<input type="email" value={profile.email} onChange={event=>setProfile(current=>({...current,email:event.target.value}))} placeholder="you@example.com" autoComplete="email" className="mt-2 h-11 w-full rounded-xl border border-border bg-accent px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground/40 focus:border-white/25"/></label>
+    <section className="mt-8 rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3"><User className="h-5 w-5 text-muted-foreground"/><div><h2 className="font-medium">Profile</h2><p className="text-xs text-muted-foreground">Update the same personal details shown when you open your profile icon.</p></div></div>
+        <a href="/profile" className="inline-flex items-center rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground transition hover:opacity-90">Edit profile</a>
       </div>
-      <div className="mt-4 max-w-sm"><label className="text-xs text-foreground/45">Account currency<select value={profile.currency} onChange={event=>setProfile(current=>({...current,currency:event.target.value}))} className="mt-2 h-11 w-full rounded-xl border border-border bg-[#111318] px-3 text-sm text-foreground outline-none focus:border-white/25">{supportedCurrencies.map(item=><option key={item.code} value={item.code}>{item.name} ({item.code})</option>)}</select></label></div>
-      {notice && <p className="mt-3 text-xs text-amber-300">{notice}</p>}
-      <div className="mt-4 flex flex-wrap items-center gap-3"><button onClick={saveProfile} className="rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-black hover:bg-white/90">{saved ? "Saved" : "Save changes"}</button>{saved && <span className="inline-flex items-center gap-1.5 text-xs text-emerald-400"><CheckCircle2 className="h-3.5 w-3.5"/>Saved on this device</span>}</div>
     </section>
-
-
 
     <section className="mt-4 rounded-2xl border border-white/[.07] bg-white/[.025] p-5 sm:p-6">
       <div className="flex items-center gap-3"><Shield className="h-5 w-5 text-foreground/45"/><div><h2 className="font-medium">Security</h2><p className="text-xs text-muted-foreground/70">Custody and account protection status.</p></div></div>
