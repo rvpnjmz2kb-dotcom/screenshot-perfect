@@ -26,6 +26,7 @@ export function KyvenShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const [authReady, setAuthReady] = useState(false);
   const [userEmail, setUserEmail] = useState("");
+  const [profileInitial, setProfileInitial] = useState("K");
   const [authIssue, setAuthIssue] = useState("");
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -41,6 +42,8 @@ export function KyvenShell({ children }: { children: ReactNode }) {
         if (error) throw error;
         if (!data.session) { void navigate({ to: "/login" }); return; }
         setUserEmail(data.session.user.email ?? "");
+        const metadataName = data.session.user.user_metadata?.full_name ?? data.session.user.user_metadata?.name;
+        setProfileInitial(typeof metadataName === "string" && metadataName.trim() ? metadataName.trim().charAt(0).toUpperCase() : (data.session.user.email?.charAt(0).toUpperCase() || "K"));
         try {
           const savedProfile = JSON.parse(window.localStorage.getItem("kyven-profile-v1") ?? "{}") as Record<string, unknown>;
           const signupCurrency = data.session.user.user_metadata?.["account_currency"];
@@ -62,6 +65,8 @@ export function KyvenShell({ children }: { children: ReactNode }) {
         if (!active) return;
         if (!session) { void navigate({ to: "/login" }); return; }
         setUserEmail(session.user.email ?? "");
+        const metadataName = session.user.user_metadata?.full_name ?? session.user.user_metadata?.name;
+        setProfileInitial(typeof metadataName === "string" && metadataName.trim() ? metadataName.trim().charAt(0).toUpperCase() : (session.user.email?.charAt(0).toUpperCase() || "K"));
       }).data.subscription;
     } catch (error) {
       setAuthIssue(error instanceof Error ? error.message : "Authentication is unavailable.");
@@ -114,7 +119,7 @@ export function KyvenShell({ children }: { children: ReactNode }) {
             {menuOpen&&<div className="absolute left-0 top-12 z-50 w-52 rounded-xl border border-border bg-popover p-2 shadow-2xl">{moreNav.map(item=>{const Icon=item.icon;const active=location.pathname.startsWith(item.to);return <Link key={item.label} to={item.to} onClick={()=>setMenuOpen(false)} className={active ? "flex h-10 items-center gap-3 rounded-lg bg-accent px-3 text-sm text-accent-foreground" : "flex h-10 items-center gap-3 rounded-lg px-3 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"}><Icon className="h-4 w-4"/>{item.label}</Link>;})}</div>}
             <div className="relative hidden sm:block"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input className="h-9 w-64 rounded-lg border border-border bg-muted/40 pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:border-white/15" placeholder="Search markets..." /></div>
           </div>
-          <div className="flex items-center gap-2 sm:gap-3"><Link to="/settings" className="flex h-11 min-w-[132px] items-center justify-between gap-2 rounded-xl border border-border bg-muted/40 px-3 text-left"><span className="min-w-0"><span className="block truncate text-sm font-bold">REAL ACCOUNT</span><span className="block text-[9px] font-semibold uppercase tracking-wider text-primary">Live trading</span></span><ChevronDown className="h-4 w-4 shrink-0"/></Link><Link to="/alerts" aria-label="Notifications" title="Notifications" className="relative grid h-10 w-10 place-items-center rounded-xl border border-border text-muted-foreground hover:bg-accent"><Bell className="h-4 w-4" />{unreadNotifications > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}</Link><div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-xs font-bold">{userEmail.slice(0,1).toUpperCase() || "K"}</div></div>
+          <div className="flex items-center gap-2 sm:gap-3"><Link to="/settings" className="flex h-11 min-w-[132px] items-center justify-between gap-2 rounded-xl border border-border bg-muted/40 px-3 text-left"><span className="min-w-0"><span className="block truncate text-sm font-bold">REAL ACCOUNT</span><span className="block text-[9px] font-semibold uppercase tracking-wider text-primary">Live trading</span></span><ChevronDown className="h-4 w-4 shrink-0"/></Link><Link to="/alerts" aria-label="Notifications" title="Notifications" className="relative grid h-10 w-10 place-items-center rounded-xl border border-border text-muted-foreground hover:bg-accent"><Bell className="h-4 w-4" />{unreadNotifications > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}</Link><Link to="/profile" aria-label="Open profile" title="Profile" className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-xs font-bold text-white shadow-sm transition hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{profileInitial}</Link></div>
         </header>
         <main className="pb-20 lg:pb-0">{children}</main>
         <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-1 overflow-x-auto border-t border-border bg-background/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden">
