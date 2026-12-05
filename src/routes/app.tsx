@@ -156,9 +156,6 @@ function Dashboard() {
             </div>
           </section>
 
-          <div className="mt-4 flex items-center justify-between px-1 text-[11px] text-muted-foreground">
-            <span>Kyven Markets</span><span>Professional trading workspace</span>
-          </div>
         </div>
       </div>
     </KyvenShell>
