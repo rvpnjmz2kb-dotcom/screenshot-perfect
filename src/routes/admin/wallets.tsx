@@ -15,6 +15,19 @@ import {
 } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { supabase } from "@/integrations/supabase/client";
+
+async function walletApi(method: "GET" | "POST", body?: Record<string, unknown>) {
+  const { data: sessionData } = await supabase.auth.getSession();
+  const token = sessionData.session?.access_token;
+  if (!token) return { data: null, error: new Error("Please sign in again.") };
+  const response = await fetch("/api/wallets", {
+    method,
+    headers: { Authorization: `Bearer ${token}`, ...(body ? { "Content-Type": "application/json" } : {}) },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  const data = await response.json().catch(() => ({}));
+  return response.ok ? { data, error: null } : { data: null, error: new Error(data.error ?? "Wallet request failed") };
+}
 import { walletNetworks, type KyvenWallet, type WalletNetwork } from "@/lib/wallets";
 
 type AdminUser = { id: string; name: string; email: string };
@@ -52,7 +65,7 @@ function AdminWallets() {
 
   async function loadWallets() {
     setLoading(true);
-    const { data, error } = await supabase.functions.invoke("kyven-wallets", { method: "GET" });
+    const { data, error } = await walletApi("GET");
     if (error) {
       setNotice(error.message);
       setLoading(false);
