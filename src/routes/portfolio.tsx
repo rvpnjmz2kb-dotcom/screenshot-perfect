@@ -9,7 +9,7 @@ import { formatAccountCurrency } from "@/lib/account-currency";
 export const Route = createFileRoute("/portfolio")({
   head: () => ({ meta: [
     { title: "Live Wallet | Kyven Markets" },
-    { name: "description", content: "View live balances and holdings from your connected trading accounts in Kyven Markets." },
+    { name: "description", content: "View cryptocurrency holdings and market valuations in Kyven Markets." },
     { property: "og:title", content: "Live Wallet | Kyven Markets" },
     { property: "og:description", content: "View live balances and holdings from your connected trading accounts in Kyven Markets." },
     { property: "og:type", content: "website" },
@@ -79,7 +79,7 @@ function WalletPage() {
           </div> : <div className="px-5 py-14 text-center"><div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-gray-100 dark:bg-accent"><Wallet className="h-5 w-5 text-gray-400" /></div><p className="mt-4 text-sm font-semibold">No crypto holdings yet</p><p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-gray-400 dark:text-muted-foreground/70">Your wallet will show crypto balances here after funds are added or assets are swapped.</p><Link to="/deposit" className="mt-5 inline-flex rounded-xl bg-[#111827] px-4 py-2.5 text-xs font-semibold text-foreground dark:bg-white dark:text-black">Deposit crypto</Link></div>}
         </section>
 
-        <div className="mt-4 flex items-center justify-between gap-4 px-1"><p className="text-[11px] text-gray-400 dark:text-muted-foreground/50">{updatedAt ? "Market data updated " + new Date(updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Market data"} · Connect a live trading account to display real balances.</p><Link to="/activity" className="shrink-0 text-xs font-medium text-gray-500 hover:text-black dark:text-foreground/45 dark:hover:text-foreground">View activity</Link></div>
+        <div className="mt-4 flex items-center justify-between gap-4 px-1"><p className="text-[11px] text-gray-400 dark:text-muted-foreground/50">{updatedAt ? "Market data updated " + new Date(updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Market data"}</p><Link to="/activity" className="shrink-0 text-xs font-medium text-gray-500 hover:text-black dark:text-foreground/45 dark:hover:text-foreground">View activity</Link></div>
       </div>
     </div>
   </KyvenShell>;
