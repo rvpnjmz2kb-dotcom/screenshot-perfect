@@ -54,7 +54,6 @@ function ProfilePage() {
       full_name: fields.fullName.trim(),
       username: fields.username.trim(),
       phone: fields.phone.trim(),
-      country: fields.country.trim(),
     }});
     setSaving(false);
     if (updateError) { setError(updateError.message); return; }
@@ -79,7 +78,7 @@ function ProfilePage() {
           <label className="text-xs font-medium text-muted-foreground"><span className="inline-flex items-center gap-2"><AtSign className="h-3.5 w-3.5"/>Username</span><input value={fields.username} onChange={e=>change("username",e.target.value)} placeholder="Choose a username" className={inputClass}/></label>
           <label className="text-xs font-medium text-muted-foreground"><span className="inline-flex items-center gap-2"><Mail className="h-3.5 w-3.5"/>Email address</span><input value={email} readOnly className={inputClass+" opacity-70"}/><span className="mt-1 block text-[11px]">Email changes are managed by your sign-in provider.</span></label>
           <label className="text-xs font-medium text-muted-foreground"><span className="inline-flex items-center gap-2"><Phone className="h-3.5 w-3.5"/>Phone number</span><input value={fields.phone} onChange={e=>change("phone",e.target.value)} placeholder="Phone number" className={inputClass}/></label>
-          <label className="text-xs font-medium text-muted-foreground sm:col-span-2"><span className="inline-flex items-center gap-2"><MapPin className="h-3.5 w-3.5"/>Country or region</span><input value={fields.country} onChange={e=>change("country",e.target.value)} placeholder="Country or region" className={inputClass}/></label>
+          <label className="text-xs font-medium text-muted-foreground sm:col-span-2"><span className="inline-flex items-center gap-2"><MapPin className="h-3.5 w-3.5"/>Country or region</span><input value={fields.country || "Not provided at signup"} readOnly aria-readonly="true" className={inputClass+" cursor-not-allowed opacity-70"}/><span className="mt-1 block text-[11px]">Automatically taken from the country selected when you created your account.</span></label>
 
         </div>
         {error && <p className="mt-4 text-sm text-red-500">{error}</p>}
