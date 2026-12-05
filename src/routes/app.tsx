@@ -158,17 +158,6 @@ function Dashboard() {
             </div>
           </section>
 
-          <section className="mt-3 overflow-hidden rounded-[28px] border border-primary/20 bg-card">
-            <div className="p-5 sm:p-7">
-              <div className="flex items-center justify-between gap-4">
-                <div><p className="text-[11px] font-medium text-muted-foreground">Live trading</p><h2 className="mt-0.5 text-lg font-bold">Connect your trading account</h2></div>
-                <span className="rounded-full bg-primary/10 px-3 py-1 text-[10px] font-semibold text-primary">REAL</span>
-              </div>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">Kyven does not create or display simulated balances. Connect an approved brokerage or exchange account before placing real orders.</p>
-              <Link to="/settings" className="mt-4 inline-flex rounded-xl bg-primary px-4 py-3 text-xs font-bold text-primary-foreground">Connect account</Link>
-            </div>
-          </section>
-
           <div className="mt-4 flex items-center justify-between px-1 text-[11px] text-muted-foreground">
             <span>Kyven Markets</span><span>Professional trading workspace</span>
           </div>
