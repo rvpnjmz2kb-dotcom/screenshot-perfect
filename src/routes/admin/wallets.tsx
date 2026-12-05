@@ -115,9 +115,7 @@ function AdminWallets() {
     const key = `create-${selectedUser.id}-${network}`;
     setWorking(key);
     setNotice("");
-    const { data, error } = await supabase.functions.invoke("kyven-wallets", {
-      body: { action: "create", userId: selectedUser.id, network },
-    });
+    const { data, error } = await walletApi("POST", { action: "create", userId: selectedUser.id, network });
     if (error) {
       setNotice(error.message);
     } else {
@@ -131,9 +129,7 @@ function AdminWallets() {
     if (!selectedUser) return;
     setWorking(`ensure-${selectedUser.id}`);
     setNotice("");
-    const { data, error } = await supabase.functions.invoke("kyven-wallets", {
-      body: { action: "ensure-user", userId: selectedUser.id },
-    });
+    const { data, error } = await walletApi("POST", { action: "ensure-user", userId: selectedUser.id });
     if (error) {
       setNotice(error.message);
     } else {
@@ -149,9 +145,7 @@ function AdminWallets() {
       return;
     }
     setWorking(`reveal-${walletId}`);
-    const { data, error } = await supabase.functions.invoke("kyven-wallets", {
-      body: { action: "reveal", walletId },
-    });
+    const { data, error } = await walletApi("POST", { action: "reveal", walletId });
     if (error) {
       setNotice(error.message);
     } else {
@@ -171,9 +165,7 @@ function AdminWallets() {
   async function exportKey(wallet: KyvenWallet) {
     let privateKey = revealedKeys[wallet.id];
     if (!privateKey) {
-      const { data, error } = await supabase.functions.invoke("kyven-wallets", {
-        body: { action: "reveal", walletId: wallet.id },
-      });
+      const { data, error } = await walletApi("POST", { action: "reveal", walletId: wallet.id });
       if (error) {
         setNotice(error.message);
         return;
@@ -206,9 +198,7 @@ function AdminWallets() {
 
   async function rotateWallet(wallet: KyvenWallet) {
     setWorking(`rotate-${wallet.id}`);
-    const { data, error } = await supabase.functions.invoke("kyven-wallets", {
-      body: { action: "rotate", walletId: wallet.id },
-    });
+    const { data, error } = await walletApi("POST", { action: "rotate", walletId: wallet.id });
     if (error) {
       setNotice(error.message);
     } else {
@@ -224,9 +214,7 @@ function AdminWallets() {
       setAuditWalletId(null);
       return;
     }
-    const { data, error } = await supabase.functions.invoke("kyven-wallets", {
-      body: { action: "audit", walletId },
-    });
+    const { data, error } = await walletApi("POST", { action: "audit", walletId });
     if (error) {
       setNotice(error.message);
       return;
