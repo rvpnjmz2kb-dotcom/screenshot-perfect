@@ -8,7 +8,7 @@ import { formatMarketPrice, useMarketData } from "@/lib/market-data";
 export const Route = createFileRoute("/app")({
   head: () => ({ meta: [
     { title: "Live Dashboard | Kyven Markets" },
-    { name: "description", content: "Review live market data and connected trading account balances in Kyven Markets." },
+    { name: "description", content: "Review crypto assets, market prices, and portfolio activity in Kyven Markets." },
     { property: "og:title", content: "Live Dashboard | Kyven Markets" },
     { property: "og:description", content: "Review live market data and connected trading account balances in Kyven Markets." },
     { property: "og:type", content: "website" },
@@ -67,7 +67,6 @@ function Dashboard() {
                     <h1 className="text-[34px] font-bold tracking-[-0.04em] sm:text-[40px]">{visible ? "—" : "••••••"}</h1>
                     <button onClick={() => setVisible(v => !v)} className="text-muted-foreground">{visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
                   </div>
-                  <p className="mt-1 text-xs font-medium text-muted-foreground">Connect a live account to view your balance</p>
                 </div>
                 <button className="grid h-9 w-9 place-items-center rounded-full border border-border text-muted-foreground"><Search className="h-4 w-4" /></button>
               </div>
@@ -108,7 +107,7 @@ function Dashboard() {
                 {rows.map((row) => (
                   <div key={row.symbol} className="flex items-center justify-between px-5 py-4 sm:px-7">
                     <div className="flex items-center gap-3">
-                      <span className="grid h-10 w-10 place-items-center rounded-full bg-muted text-xs font-bold">{row.symbol.slice(0, 1)}</span>
+                      {row.image ? <img src={row.image} alt={`${row.name} logo`} className="h-10 w-10 rounded-full object-cover" /> : <span className="grid h-10 w-10 place-items-center rounded-full bg-muted text-xs font-bold">{row.symbol.slice(0, 1)}</span>}
                       <div>
                         <p className="text-sm font-semibold">{row.name}</p>
                         <p className="text-[11px] text-muted-foreground">{row.symbol}</p>
@@ -116,7 +115,6 @@ function Dashboard() {
                     </div>
                     <div className="text-right">
                       <p className="text-sm font-semibold">{row.value ? `${row.value.toFixed(2)}` : "—"}</p>
-                      <p className="text-[11px] text-muted-foreground">{row.qty ? row.qty.toFixed(4) : "Not connected"}</p>
                     </div>
                   </div>
                 ))}
