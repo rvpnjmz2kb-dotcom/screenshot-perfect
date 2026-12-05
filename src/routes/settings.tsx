@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bell, CheckCircle2, FileCheck2, KeyRound, LogOut, Moon, Shield, Smartphone, Sun, User } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { supportedCurrencies } from "@/lib/currencies";
@@ -58,7 +58,7 @@ function Settings() {
     <section className="mt-8 rounded-2xl border border-border bg-card p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3"><User className="h-5 w-5 text-muted-foreground"/><div><h2 className="font-medium">Profile</h2><p className="text-xs text-muted-foreground">Update the same personal details shown when you open your profile icon.</p></div></div>
-        <a href="/profile" className="inline-flex items-center rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground transition hover:opacity-90">Edit profile</a>
+        <Link to="/profile" className="inline-flex items-center rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground transition hover:opacity-90">Edit profile</Link>
       </div>
     </section>
 
