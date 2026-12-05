@@ -67,7 +67,7 @@ jobs:
 
       - name: Create static route entry points
         run: |
-          mkdir -p .output/public/app .output/public/portfolio .output/public/activity .output/public/trade .output/public/alerts .output/public/convert .output/public/settings .output/public/forex .output/public/stocks .output/public/trade/forex .output/public/trade/stocks .output/public/admin/wallets
+          mkdir -p .output/public/app .output/public/portfolio .output/public/activity .output/public/trade .output/public/alerts .output/public/convert .output/public/settings .output/public/forex .output/public/stocks .output/public/trade/forex .output/public/trade/stocks .output/public/admin/wallets .output/public/profile
           cp .output/public/index.html .output/public/app/index.html
           cp .output/public/index.html .output/public/portfolio/index.html
           cp .output/public/index.html .output/public/activity/index.html
@@ -80,6 +80,7 @@ jobs:
           cp .output/public/index.html .output/public/trade/forex/index.html
           cp .output/public/index.html .output/public/trade/stocks/index.html
           cp .output/public/index.html .output/public/admin/wallets/index.html
+          cp .output/public/index.html .output/public/profile/index.html
 
       - name: Publish static site
         uses: peaceiris/actions-gh-pages@v4
