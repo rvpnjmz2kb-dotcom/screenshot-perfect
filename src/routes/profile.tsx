@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { CheckCircle2, UserRound, Mail, Phone, MapPin, AtSign, FileText, ShieldCheck } from "lucide-react";
+import { CheckCircle2, UserRound, Mail, Phone, MapPin, AtSign, ShieldCheck } from "lucide-react";
 import { KyvenShell } from "@/components/kyven/kyven-shell";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -12,11 +12,11 @@ export const Route = createFileRoute("/profile")({
   component: ProfilePage,
 });
 
-type ProfileFields = { fullName: string; username: string; phone: string; country: string; bio: string };
+type ProfileFields = { fullName: string; username: string; phone: string; country: string };
 
 function ProfilePage() {
   const [email, setEmail] = useState("");
-  const [fields, setFields] = useState<ProfileFields>({ fullName: "", username: "", phone: "", country: "", bio: "" });
+  const [fields, setFields] = useState<ProfileFields>({ fullName: "", username: "", phone: "", country: "" });
   const [createdAt, setCreatedAt] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -37,7 +37,6 @@ function ProfilePage() {
         username: String(metadata.username ?? ""),
         phone: String(metadata.phone ?? ""),
         country: String(metadata.country ?? ""),
-        bio: String(metadata.bio ?? ""),
       });
       setLoading(false);
     }).catch(() => { if (active) { setError("Unable to load your profile."); setLoading(false); } });
@@ -56,7 +55,6 @@ function ProfilePage() {
       username: fields.username.trim(),
       phone: fields.phone.trim(),
       country: fields.country.trim(),
-      bio: fields.bio.trim(),
     }});
     setSaving(false);
     if (updateError) { setError(updateError.message); return; }
@@ -82,7 +80,7 @@ function ProfilePage() {
           <label className="text-xs font-medium text-muted-foreground"><span className="inline-flex items-center gap-2"><Mail className="h-3.5 w-3.5"/>Email address</span><input value={email} readOnly className={inputClass+" opacity-70"}/><span className="mt-1 block text-[11px]">Email changes are managed by your sign-in provider.</span></label>
           <label className="text-xs font-medium text-muted-foreground"><span className="inline-flex items-center gap-2"><Phone className="h-3.5 w-3.5"/>Phone number</span><input value={fields.phone} onChange={e=>change("phone",e.target.value)} placeholder="Phone number" className={inputClass}/></label>
           <label className="text-xs font-medium text-muted-foreground sm:col-span-2"><span className="inline-flex items-center gap-2"><MapPin className="h-3.5 w-3.5"/>Country or region</span><input value={fields.country} onChange={e=>change("country",e.target.value)} placeholder="Country or region" className={inputClass}/></label>
-          <label className="text-xs font-medium text-muted-foreground sm:col-span-2"><span className="inline-flex items-center gap-2"><FileText className="h-3.5 w-3.5"/>About</span><textarea value={fields.bio} onChange={e=>change("bio",e.target.value)} rows={4} maxLength={240} placeholder="A short introduction (optional)" className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/50"/></label>
+
         </div>
         {error && <p className="mt-4 text-sm text-red-500">{error}</p>}
         {message && <p className="mt-4 inline-flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400"><CheckCircle2 className="h-4 w-4"/>{message}</p>}
