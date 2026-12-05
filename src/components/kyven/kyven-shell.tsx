@@ -76,6 +76,16 @@ export function KyvenShell({ children }: { children: ReactNode }) {
   }, [navigate]);
 
   useEffect(() => {
+    const refreshProfileInitial = async () => {
+      const { data } = await supabase.auth.getUser();
+      const metadataName = data.user?.user_metadata?.full_name ?? data.user?.user_metadata?.name;
+      setProfileInitial(typeof metadataName === "string" && metadataName.trim() ? metadataName.trim().charAt(0).toUpperCase() : (data.user?.email?.charAt(0).toUpperCase() || "K"));
+    };
+    window.addEventListener("kyven-profile-change", refreshProfileInitial);
+    return () => window.removeEventListener("kyven-profile-change", refreshProfileInitial);
+  }, []);
+
+  useEffect(() => {
     const saved = window.localStorage.getItem("kyven-theme-v1");
     const next = saved === "light" ? "light" : "dark";
     setTheme(next);
